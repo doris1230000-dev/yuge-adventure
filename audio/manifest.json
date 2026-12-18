@@ -21,7 +21,8 @@
     "socks": "english/words/socks.mp3",
     "spoon": "english/words/spoon.mp3",
     "water": "english/words/water.mp3",
-    "apple": "english/words/apple.mp3"
+    "apple": "english/words/apple.mp3",
+    "table": "english/words/table.mp3"
   },
   "teacher": [
     "english/teacher/english_start.mp3",
@@ -46,10 +47,12 @@
     "effects/attack1.mp3",
     "effects/attack2.mp3",
     "effects/click.mp3",
-    "effects/treasure.mp3",
+    "effects/dragon_laugh.mp3",
+    "effects/levelup.mp3",
     "effects/monster.mp3",
-    "effects/victory.mp3",
-    "effects/levelup.mp3"
+    "effects/reward.mp3",
+    "effects/treasure.mp3",
+    "effects/victory.mp3"
   ],
   "present": {
     "english/words/ball.mp3": true,
@@ -73,6 +76,9 @@
     "english/words/water.mp3": true,
     "effects/attack1.mp3": true,
     "effects/attack2.mp3": true,
-    "english/words/apple.mp3": true
+    "english/words/apple.mp3": true,
+    "english/words/table.mp3": true,
+    "effects/dragon_laugh.mp3": true,
+    "effects/reward.mp3": true
   }
 }

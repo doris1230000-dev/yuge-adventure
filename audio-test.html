@@ -3,6 +3,7 @@
 <h2>語音相容性測試</h2>
 <div><button onclick="play('apple')">播放 Apple</button><button onclick="play('cat')">播放 Cat</button><button onclick="play('dog')">播放 Dog</button></div>
 <div><button onclick="replay()">重播目前語音</button><button onclick="stop()">停止播放</button><button onclick="seq()">連續播放三段</button></div>
+<div><button onclick="fx(1)">播放攻擊 1</button><button onclick="fx(2)">播放攻擊 2</button><button onclick="play('table')">播放 Table</button></div>
 <div id="s">狀態：待命</div>
 <script>
 var a=new Audio(),cur='',list=[];
@@ -13,4 +14,5 @@ function replay(){if(!cur){say('還沒有播放過語音');return}stopAll();load
 function stop(){stopAll();say('已停止')}
 function stopAll(){list=[];a.pause();a.removeAttribute('src');a.load()}
 function seq(){stopAll();list=['audio/english/words/apple.mp3','audio/english/words/cat.mp3','audio/english/words/dog.mp3'];var f=list.shift();cur=f;load(f);a.play().catch(function(e){say('播放失敗：'+e.name)})}
+function fx(n){var f=new Audio("audio/effects/attack"+n+".mp3");f.play().then(function(){say("播放攻擊 "+n+"：成功")}).catch(function(e){say("攻擊 "+n+" 播放失敗："+e.name+"（先點任一按鈕再試）")})}
 </script></body></html>
