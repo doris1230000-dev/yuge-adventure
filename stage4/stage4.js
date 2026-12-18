@@ -1,0 +1,752 @@
+/* =========================================================
+ * 勇者大冒險 第四階段：氣球尋物挑戰（整合版）
+ * - 題目：直接讀取原遊戲英文第 1～3 階段題庫（window.__braveApi.banks），不另建題庫
+ * - 夥伴 / 敵人：原遊戲怪獸資料 kt、地區怪獸池 hg、原圖 /game/<id>.png
+ * - 數值：原公式 Kt / k2 / gg / Vc / pg；獎勵：原 qg 野生戰勝利規則；捕捉：原 rd 規則
+ * - 存檔：原正式存檔 bpmf-hero-v2（透過原本的 Bt 寫入）
+ * - 個人化錯題紀錄：新 key bpmf-wordstats-v1（獨立、可版本升級，不動原存檔結構）
+ * 為了相容較舊的電視瀏覽器：不使用 async/await、?.、??。
+ * ========================================================= */
+(function () {
+  'use strict';
+
+  var AUDIO_DIR = 'audio/lauren/';
+  var LS_KEY = 'bpmf-wordstats-v1';
+  var STATS_VERSION = 1;
+  var ROUND_LEN = 5;
+  var MASTER_STREAK = 3; // 連續 3 個不同回合第一次就答對 → 降低出現頻率
+  var TIERS = {
+    '初級': { name: '初級', n: 4, zone: 'dawn', speed: 42 },
+    '中級': { name: '中級', n: 6, zone: 'creek', speed: 48 },
+    '進階': { name: '進階', n: 8, zone: 'castle', speed: 52 },
+    '高級': { name: '高級', n: 0, zone: 'frost', speed: 56 } // n：9～12 隨機
+  };
+  var TIER_ORDER = ['初級', '中級', '進階', '高級'];
+
+  function api() { return window.__braveApi || null; }
+  function $(id) { return document.getElementById(id); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function img(p) { var A = api(); return A && A.img ? A.img(p) : (window.__img ? window.__img(p) : p); }
+
+  /* =========================================================
+   * 單字表：由原題庫組成（英文、中文、圖片、Lauren 音檔、階段、穩定 id）
+   * ========================================================= */
+  var WORDS = null, BY_KEY = {};
+  function words() {
+    if (WORDS) return WORDS;
+    var A = api();
+    if (!A || !A.banks) return [];
+    WORDS = [];
+    var stages = [['stage1', 1], ['stage2', 2], ['stage3', 3]];
+    stages.forEach(function (st) {
+      (A.banks[st[0]] || []).forEach(function (q) {
+        var key = String(q.en || '').toLowerCase();
+        if (!key) return;
+        var w = BY_KEY[key];
+        if (!w) {
+          w = { key: key, id: 'en-' + key, en: q.en, zh: q.zh, img: q.img, stage: st[1], refs: [], audio: AUDIO_DIR + 'find_' + key + '.mp3' };
+          BY_KEY[key] = w; WORDS.push(w);
+        }
+        w.refs.push(st[0] + ':' + q.id);
+      });
+    });
+    return WORDS;
+  }
+
+  /* =========================================================
+   * 個人化錯題紀錄
+   * ========================================================= */
+  var Stats = (function () {
+    var data = null;
+    function blank() { return { v: STATS_VERSION, round: 0, words: {} }; }
+    function load() {
+      if (data) return data;
+      try { data = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { data = null; }
+      if (!data || typeof data !== 'object' || typeof data.words !== 'object') data = blank();
+      // 版本相容：未來若升級欄位，在這裡遷移；目前 v1 只補齊缺少的欄位
+      if (data.v !== STATS_VERSION) data.v = STATS_VERSION;
+      if (typeof data.round !== 'number') data.round = 0;
+      return data;
+    }
+    function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch (e) {} }
+    function rec(key) {
+      var d = load(), w = BY_KEY[key];
+      var r = d.words[key];
+      if (!r) r = d.words[key] = { wrong: 0, right: 0, hints: 0, replays: 0, streak: 0, last: null, lastAt: 0, stage: w ? w.stage : 0 };
+      ['wrong', 'right', 'hints', 'replays', 'streak'].forEach(function (f) { if (typeof r[f] !== 'number') r[f] = 0; });
+      if (w) r.stage = w.stage;
+      return r;
+    }
+    function answer(key, ok, src) {
+      var r = rec(key);
+      if (ok) { r.right++; } else { r.wrong++; r.streak = 0; }
+      r.last = ok ? 'right' : 'wrong'; r.lastAt = Date.now(); r.src = src;
+      save();
+    }
+    function hint(key) { var r = rec(key); r.hints++; save(); }
+    function replay(key) { var r = rec(key); r.replays++; save(); }
+    // 一個第四階段回合結束：本回合第一次就答對 → streak+1；有答錯 → streak 歸零（answer 已處理）
+    function endRound(results) {
+      var d = load(); d.round++;
+      Object.keys(results).forEach(function (k) {
+        var r = rec(k);
+        if (results[k] === 'first') r.streak++;
+        else r.streak = 0;
+      });
+      save();
+    }
+    function get(key) { var d = load(); return d.words[key] || null; }
+    return { load: load, answer: answer, hint: hint, replay: replay, endRound: endRound, get: get, all: function () { return load().words; } };
+  })();
+
+  // 原遊戲英文第 1～3 階段每次作答時呼叫（由 index.html 中的一行掛勾觸發）
+  window.__braveWordLog = function (q, ans, mode) {
+    try {
+      if (!q) return;
+      words();
+      var key = String(q.word || q.speak || '').toLowerCase();
+      // 只記錄英文第 1～3 階段的單字（綜合題庫模式中出現的同一批單字也一起記錄；注音 / 其他題目不記錄）
+      if (!BY_KEY[key]) return;
+      if (!/^stage[123]$/.test(String(mode)) && !q.meaning) return;
+      var ok = ans === q.answer;
+      Stats.answer(key, ok, mode);
+      if (!ok) Stats.hint(key); // 原遊戲答錯時會自動顯示提示並重播單字
+    } catch (e) {}
+  };
+
+  /* ---------- 已學過的單字：依原進度（魔王 / 已到達的地區）決定 ---------- */
+  function learned() {
+    var A = api(), s = A && A.get(), list = words();
+    if (!s) return list.filter(function (w) { return w.stage === 1; });
+    var zi = 0; A.Pa.forEach(function (z, i) { if (z.id === s.zone) zi = i; });
+    var bd = s.bossDefeated || {};
+    var reach = { 1: true, 2: !!bd.dawn || zi >= 1, 3: !!bd.creek || zi >= 2 };
+    var st = Stats.all();
+    return list.filter(function (w) { return reach[w.stage] || !!st[w.key]; });
+  }
+
+  /* ---------- 出題優先順序 ---------- */
+  function score(w) {
+    var r = Stats.get(w.key);
+    if (!r) return 0;
+    var s = 0, att = r.right + r.wrong;
+    if (r.wrong > 0) s += 1000 + r.wrong * 100;     // 1. 答錯過 2. 錯越多越前面
+    s += r.hints * 40;                               // 3. 使用過提示
+    if (att > 0) s += (1 - r.right / att) * 200;     // 4. 正確率越低越前面
+    if (r.streak >= MASTER_STREAK) s *= 0.1;         // 熟練：降低（紀錄保留，再答錯會回升）
+    return s;
+  }
+  function pickRound() {
+    var pool = learned();
+    var scored = shuffle(pool).map(function (w) { return { w: w, s: score(w) }; });
+    scored.sort(function (a, b) { return b.s - a.s; });
+    var weak = scored.filter(function (x) { return x.s >= 40; });
+    var n = Math.min(ROUND_LEN, pool.length);
+    // 避免單調：可以的話至少保留 1 題給其他已學單字
+    var maxWeak = pool.length > ROUND_LEN ? ROUND_LEN - 1 : ROUND_LEN;
+    var chosen = weak.slice(0, maxWeak).map(function (x) { return x.w; });
+    var rest = shuffle(pool.filter(function (w) { return chosen.indexOf(w) < 0; }));
+    while (chosen.length < n && rest.length) chosen.push(rest.shift());
+    return shuffle(chosen);
+  }
+  function distractors(answer, count, pool) {
+    return shuffle(pool.filter(function (w) { return w.key !== answer.key; })).slice(0, count);
+  }
+
+  /* =========================================================
+   * 語音（Lauren 真人語音，單一 audio 元素；不使用瀏覽器 TTS）
+   * ========================================================= */
+  var Voice = (function () {
+    var el = null, token = 0, cache = {};
+    function ensure() { if (!el) { el = new Audio(); el.preload = 'auto'; } return el; }
+    function muted() { var A = api(); return !!(A && A.muted && A.muted()); }
+    // 在使用者點擊的事件裡呼叫：iPhone / 電視需要「同步」的 play() 才能解鎖之後的播放
+    var unlocking = false;
+    function unlock() {
+      var a = ensure();
+      unlocking = true;
+      try {
+        a.muted = true; a.src = AUDIO_DIR + 'great_job.mp3';
+        var p = a.play();
+        var done = function () { if (unlocking) { unlocking = false; try { a.pause(); } catch (e) {} } a.muted = false; };
+        if (p && p.then) p.then(done, done); else done();
+      } catch (e) { unlocking = false; a.muted = false; }
+    }
+    function preload(list) {
+      list.forEach(function (src) { if (cache[src]) return; var x = new Audio(); x.preload = 'auto'; x.src = src; cache[src] = x; });
+    }
+    function play(src) {
+      var my = ++token, btn = $('s4-btn-replay');
+      return new Promise(function (resolve) {
+        if (!src || muted()) return resolve(false);
+        var a = ensure(), done = false;
+        function finish(ok) { if (done) return; done = true; if (my === token && btn) btn.classList.remove('s4-playing'); resolve(ok); }
+        unlocking = false;
+        try { a.pause(); } catch (e) {}
+        a.muted = false;
+        a.onended = function () { finish(true); };
+        a.onerror = function () { Voice.failed[src] = 'missing'; finish(false); };
+        a.src = src;
+        if (btn) btn.classList.add('s4-playing');
+        var p = a.play();
+        if (p && p.catch) p.catch(function (e) { Voice.failed[src] = (e && e.name) || 'blocked'; finish(false); });
+        setTimeout(function () { finish(true); }, 6000);
+      });
+    }
+    function stop() { token++; try { if (el) el.pause(); } catch (e) {} var b = $('s4-btn-replay'); if (b) b.classList.remove('s4-playing'); }
+    return { play: play, stop: stop, unlock: unlock, preload: preload, failed: {} };
+  })();
+
+  /* ---------- 輕量合成音效：沿用原遊戲 at()；氣球破掉等額外音用 WebAudio ---------- */
+  var ctx = null;
+  function sfxUnlock() { var C = window.AudioContext || window.webkitAudioContext; if (!C) return; if (!ctx) ctx = new C(); if (ctx.state === 'suspended') ctx.resume(); }
+  function tone(freq, dur, type, vol, slideTo, delay) {
+    var A = api(); if (!ctx || (A && A.muted())) return;
+    var t = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function sfx(kind) {
+    var A = api();
+    if (kind === 'pop') { tone(900, 0.08, 'square', 0.08, 300); return; }
+    if (kind === 'whoosh') { tone(500, 0.35, 'sine', 0.1, 1500); return; }
+    if (kind === 'combo') { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.15, 'square', 0.06, null, i * 0.07); }); return; }
+    if (A && A.sfx) A.sfx(kind); // ok / bad / hit / win / catch / tap / coin：原遊戲音效
+  }
+
+  /* =========================================================
+   * 畫面
+   * ========================================================= */
+  var root = null, stage = null, scale = 1;
+  function build() {
+    if (root) return;
+    root = document.createElement('div');
+    root.id = 's4';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-label', '第四階段：氣球尋物挑戰');
+    root.innerHTML =
+      '<div id="s4-stage">' +
+        '<div id="s4-battlefield">' +
+          '<img class="s4-bg" id="s4-bg" alt="">' +
+          '<div id="s4-hud">' +
+            '<div class="s4-hp-card s4-ally"><div class="s4-hp-name"><span id="s4-my-name"></span><span class="s4-lv" id="s4-my-lv"></span><span class="s4-type" id="s4-my-type"></span></div>' +
+              '<div class="s4-hp-bar"><div class="s4-hp-fill" id="s4-my-fill"></div></div><div class="s4-hp-num">HP <span id="s4-my-hp"></span> / <span id="s4-my-max"></span></div></div>' +
+            '<div class="s4-hud-center"><div class="s4-round-pill">第 <span id="s4-q-now">1</span> / <span id="s4-q-total">5</span> 題</div>' +
+              '<div class="s4-combo-pill" id="s4-combo-pill">COMBO <span id="s4-combo">0</span></div></div>' +
+            '<div class="s4-hp-card s4-enemy"><div class="s4-hp-name"><span class="s4-type" id="s4-foe-type"></span><span id="s4-foe-name"></span></div>' +
+              '<div class="s4-hp-bar"><div class="s4-hp-ghost" id="s4-foe-ghost"></div><div class="s4-hp-fill" id="s4-foe-fill"></div></div><div class="s4-hp-num">HP <span id="s4-foe-hp"></span> / <span id="s4-foe-max"></span></div></div>' +
+          '</div>' +
+          '<div class="s4-monster s4-hero s4-idle" id="s4-hero"><div class="s4-aura"></div><img id="s4-hero-img" alt=""></div>' +
+          '<div class="s4-monster s4-enemy s4-idle" id="s4-foe"><img id="s4-foe-img" alt=""></div>' +
+          '<div id="s4-fx-layer"></div>' +
+          '<div class="s4-skill" id="s4-skill"></div>' +
+          '<div class="s4-banner" id="s4-banner"></div>' +
+          '<div id="s4-combo-burst"></div>' +
+        '</div>' +
+        '<div id="s4-choices"></div>' +
+        '<div id="s4-panel"><div class="s4-panel-head s4-panel-head">' +
+          '<div class="s4-mission-title"><span class="s4-mag">🎈</span>FIND IT!<small id="s4-tier-label"></small></div>' +
+          '<div class="s4-panel-btns">' +
+            '<button class="s4-btn-voice s4-hint" id="s4-btn-hint" type="button"><span class="s4-spk">💡</span>提示</button>' +
+            '<button class="s4-btn-voice" id="s4-btn-replay" type="button"><span class="s4-spk">🔊</span>再聽一次</button>' +
+          '</div></div></div>' +
+        '<button class="s4-btn-back" id="s4-btn-back" type="button">← 回地圖</button>' +
+        // 開始畫面
+        '<div class="s4-overlay" id="s4-start"><div class="s4-title-card">' +
+          '<div class="s4-title-sub">第四階段：氣球尋物挑戰</div>' +
+          '<div class="s4-title-mons"><img id="s4-st-hero" alt=""><span>VS</span><img id="s4-st-foe" alt=""></div>' +
+          '<div class="s4-title-tag" id="s4-st-tag"></div>' +
+          '<div class="s4-diff" id="s4-diff"></div>' +
+          '<div class="s4-btn-row"><button class="s4-btn-sub" id="s4-st-back" type="button">回地圖</button>' +
+          '<button class="s4-btn-big" id="s4-st-go" type="button">開始戰鬥！</button></div>' +
+          '<div class="s4-title-hint">聽 Lauren 老師說英文 → 點破裝著答案的氣球 🎈</div>' +
+        '</div></div>' +
+        // 結果畫面
+        '<div class="s4-overlay" id="s4-result"><div class="s4-result-card">' +
+          '<div class="s4-result-ribbon">VICTORY!</div>' +
+          '<div class="s4-result-title" id="s4-r-title">打贏了！</div>' +
+          '<div class="s4-stars" id="s4-stars"><span>★</span><span>★</span><span>★</span></div>' +
+          '<div class="s4-words" id="s4-r-words"></div>' +
+          '<div class="s4-result-note" id="s4-r-note"></div>' +
+          '<div class="s4-catch-msg" id="s4-r-catch"></div>' +
+          '<div class="s4-btn-row"><button class="s4-btn-sub" id="s4-r-map" type="button">回地圖</button>' +
+          '<button class="s4-btn-sub s4-catch" id="s4-r-ball" type="button">丟衝擊球</button>' +
+          '<button class="s4-btn-big" id="s4-r-again" type="button">再玩一次</button></div>' +
+        '</div></div>' +
+      '</div>';
+    document.body.appendChild(root);
+    stage = $('s4-stage');
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+    $('s4-btn-replay').addEventListener('click', onReplay);
+    $('s4-btn-hint').addEventListener('click', onHint);
+    $('s4-btn-back').addEventListener('click', close);
+    $('s4-st-back').addEventListener('click', close);
+    $('s4-r-map').addEventListener('click', close);
+    $('s4-st-go').addEventListener('click', function () { begin(); });
+    $('s4-r-again').addEventListener('click', function () { showStart(S ? S.tier.name : '初級'); });
+    $('s4-r-ball').addEventListener('click', throwBall);
+    // 鍵盤 / 電視遙控器：第四階段開啟時，按鍵不傳給地圖
+    window.addEventListener('keydown', onKey, true);
+  }
+  function fit() {
+    if (!stage) return;
+    scale = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = 'scale(' + scale + ')';
+  }
+  function centerOf(el) {
+    var s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+    return { x: (r.left + r.width / 2 - s.left) / scale, y: (r.top + r.height / 2 - s.top) / scale };
+  }
+  function restartAnim(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function setPose(el, pose, ms) {
+    ['s4-idle', 's4-charge', 's4-attack', 's4-hit', 's4-hurt', 's4-taunt'].forEach(function (c) { el.classList.remove(c); });
+    void el.offsetWidth; el.classList.add('s4-' + pose);
+    if (ms) setTimeout(function () { el.classList.remove('s4-' + pose); if (!el.classList.contains('s4-defeat') && !el.classList.contains('s4-victory')) el.classList.add('s4-idle'); }, ms);
+  }
+  function banner(text, bad) { var b = $('s4-banner'); b.textContent = text; b.className = 's4-banner' + (bad ? ' s4-bad' : ''); void b.offsetWidth; b.classList.add('s4-show'); }
+  function skillText(t) { var b = $('s4-skill'); b.textContent = t; b.className = 's4-skill'; void b.offsetWidth; b.classList.add('s4-show'); }
+  function overlay(id, on) { $(id).classList.toggle('s4-show', !!on); }
+
+  /* =========================================================
+   * 開啟 / 關閉
+   * ========================================================= */
+  var S = null, isOpen = false;
+  function open(label) {
+    var A = api();
+    if (!A || !A.get()) return;
+    build(); words();
+    isOpen = true;
+    root.classList.add('s4-open');
+    fit();
+    sfxUnlock();
+    showStart(TIERS[label] ? label : '初級');
+  }
+  function close() {
+    stopBalloons(); Voice.stop();
+    if (S) S.dead = true;
+    S = null; isOpen = false;
+    if (root) root.classList.remove('s4-open');
+    var A = api(); if (A && A.toMap && A.screen() !== 'map') A.toMap();
+  }
+
+  var pickedTier = '初級', pendingFoe = null;
+  function zoneIdx(zid) { var A = api(), k = 0; A.Pa.forEach(function (z, i) { if (z.id === zid) k = i; }); return k; }
+  function chooseFoe(tier) {
+    var A = api(), s = A.get();
+    var pool = (A.hg[TIERS[tier].zone] || []).filter(function (id) { return id !== 'magicdragon' && A.kt[id]; });
+    if (!pool.length) pool = Object.keys(A.kt).filter(function (id) { return id !== 'magicdragon'; });
+    var notMine = pool.filter(function (id) { return s.mons[id] == null; });
+    var list = notMine.length ? notMine : pool;
+    return list[Math.floor(Math.random() * list.length)];
+  }
+  function showStart(tier) {
+    var A = api(), s = A.get();
+    stopBalloons(); Voice.stop();
+    S = null;
+    overlay('s4-result', false);
+    pickedTier = tier;
+    pendingFoe = chooseFoe(tier);
+    $('s4-st-hero').src = img('/game/' + s.lead + '.png');
+    $('s4-st-foe').src = img('/game/' + pendingFoe + '.png');
+    $('s4-st-tag').textContent = A.kt[s.lead].n + '  VS  ' + A.kt[pendingFoe].n;
+    var d = $('s4-diff'); d.innerHTML = '';
+    TIER_ORDER.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = t === tier ? 's4-on' : '';
+      b.innerHTML = t + '<small>' + (TIERS[t].n ? TIERS[t].n : '9～12') + ' 顆氣球</small>';
+      b.addEventListener('click', function () { sfx('tap'); showStart(t); });
+      d.appendChild(b);
+    });
+    prepField();
+    overlay('s4-start', true);
+    setTimeout(function () { try { $('s4-st-go').focus(); } catch (e) {} }, 50);
+  }
+
+  /* ---------- 戰場（原怪獸資料 + 原公式） ---------- */
+  function prepField() {
+    var A = api(), s = A.get(), lead = A.kt[s.lead], foe = A.kt[pendingFoe];
+    var xp = s.mons[s.lead] || 0, zi = zoneIdx(TIERS[pickedTier].zone);
+    $('s4-bg').src = img('/game/zone-' + (TIERS[pickedTier].zone === 'frost' ? 'title' : TIERS[pickedTier].zone) + '.jpg');
+    $('s4-hero-img').src = img('/game/' + s.lead + '.png');
+    $('s4-foe-img').src = img('/game/' + pendingFoe + '.png');
+    $('s4-my-name').textContent = lead.n; $('s4-my-lv').textContent = 'Lv.' + A.Kt(xp); $('s4-my-type').textContent = lead.t;
+    $('s4-foe-name').textContent = foe.n; $('s4-foe-type').textContent = foe.t;
+    var my = A.k2(lead, xp), fh = A.Vc(foe, zi);
+    $('s4-my-hp').textContent = my; $('s4-my-max').textContent = my; $('s4-my-fill').style.width = '100%';
+    $('s4-foe-hp').textContent = fh; $('s4-foe-max').textContent = fh; $('s4-foe-fill').style.width = '100%'; $('s4-foe-ghost').style.width = '100%';
+    $('s4-hero').className = 's4-monster s4-hero s4-idle'; $('s4-foe').className = 's4-monster s4-enemy s4-idle';
+    $('s4-tier-label').textContent = pickedTier;
+    $('s4-q-now').textContent = '1'; $('s4-q-total').textContent = ROUND_LEN; $('s4-combo').textContent = '0';
+    $('s4-combo-pill').classList.remove('s4-on');
+  }
+
+  function begin() {
+    var A = api(), s = A.get();
+    // 在點擊事件中同步解鎖音訊（iPhone / LG 電視）
+    A.unlock(); sfxUnlock(); Voice.unlock();
+    overlay('s4-start', false);
+    var tier = TIERS[pickedTier], foeId = pendingFoe, zi = zoneIdx(tier.zone);
+    var qs = pickRound();
+    var lead = A.kt[s.lead], xp = s.mons[s.lead] || 0;
+    // 與原 ad()：遇到的怪獸記入圖鑑「看過」
+    var seen = {}; for (var k in s.seen) seen[k] = s.seen[k]; seen[foeId] = 1;
+    A.set(Object.assign({}, s, { seen: seen }));
+    S = {
+      tier: tier, foe: foeId, zi: zi, qs: qs, q: 0, combo: 0, maxCombo: 0, mistakes: 0, hints: 0,
+      foeMax: A.Vc(A.kt[foeId], zi), myMax: A.k2(lead, xp), busy: true, frozen: false, results: {}, wrongNow: 0, dead: false
+    };
+    S.foeHp = S.foeMax; S.myHp = S.myMax;
+    $('s4-q-total').textContent = qs.length;
+    var list = qs.map(function (w) { return w.audio; }).concat([AUDIO_DIR + 'try_again.mp3', AUDIO_DIR + 'awesome.mp3', AUDIO_DIR + 'combo.mp3', AUDIO_DIR + 'victory.mp3', AUDIO_DIR + 'intro.mp3']);
+    Voice.preload(list);
+    updateHud();
+    var me = S;
+    setPose($('s4-foe'), 'taunt', 650);
+    Voice.play(AUDIO_DIR + 'intro.mp3').then(function () { if (me === S && !me.dead) startQuestion(); });
+  }
+
+  function updateHud() {
+    if (!S) return;
+    $('s4-q-now').textContent = Math.min(S.q + 1, S.qs.length);
+    $('s4-my-hp').textContent = S.myHp; $('s4-my-fill').style.width = (100 * S.myHp / S.myMax) + '%';
+    $('s4-foe-hp').textContent = S.foeHp;
+    $('s4-foe-fill').style.width = (100 * S.foeHp / S.foeMax) + '%'; $('s4-foe-ghost').style.width = (100 * S.foeHp / S.foeMax) + '%';
+    $('s4-combo').textContent = S.combo;
+    $('s4-combo-pill').classList.toggle('s4-on', S.combo > 0);
+  }
+  function cur() { return S.qs[S.q]; }
+
+  /* =========================================================
+   * 氣球：裝著題目圖片，從天空慢慢飄落（6 歲孩子的速度，沒有倒數計時）
+   * ========================================================= */
+  var COLORS = ['#ff6b6b', '#4dabff', '#ffc93c', '#7ed957', '#c77dff', '#ff8fc8'];
+  var balloons = [], rafId = 0, lastT = 0;
+  function balloonCount() { return S.tier.n || (9 + Math.floor(Math.random() * 4)); }
+  function renderBalloons() {
+    var w = cur(), n = Math.min(balloonCount(), learned().length);
+    var opts = shuffle([w].concat(distractors(w, n - 1, learned())));
+    var box = $('s4-choices'); box.innerHTML = ''; balloons = [];
+    var lanes = Math.min(opts.length, 6), rows = Math.ceil(opts.length / lanes);
+    var size = opts.length <= 4 ? 1 : opts.length <= 6 ? 0.92 : opts.length <= 8 ? 0.82 : 0.72;
+    var laneW = 1360 / lanes, order = shuffle(opts.map(function (_, i) { return i; }));
+    opts.forEach(function (o, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 's4-balloon';
+      b.setAttribute('data-key', o.key);
+      b.setAttribute('aria-label', '氣球 ' + (i + 1));
+      b.style.setProperty('--c', COLORS[i % COLORS.length]);
+      b.innerHTML = '<span class="s4-skin"><img src="' + img(o.img) + '" alt=""></span><span class="s4-knot"></span><span class="s4-string"></span>';
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); onPick(b); });
+      b.addEventListener('click', function (e) { if (e.detail === 0) onPick(b); }); // 遙控器 OK 鍵
+      box.appendChild(b);
+      var slot = order[i], lane = slot % lanes, row = Math.floor(slot / lanes);
+      balloons.push({
+        el: b, key: o.key, s: size, alive: true,
+        baseX: 120 + laneW * lane + laneW / 2 - 95 + (Math.random() - 0.5) * laneW * 0.2,
+        y: -40 - row * 330 - Math.random() * 80 - (lane % 2) * 90,
+        v: S.tier.speed * (0.85 + Math.random() * 0.3), ph: Math.random() * 6.28
+      });
+    });
+    place(0);
+    if (!rafId) { lastT = performance.now(); rafId = requestAnimationFrame(tick); }
+  }
+  function place(dt) {
+    balloons.forEach(function (o) {
+      if (!o.alive) return;
+      if (dt) { o.y += o.v * dt; o.ph += dt * 1.4; if (o.y > 760) o.y = -300 - Math.random() * 100; }
+      var x = o.baseX + Math.sin(o.ph) * 24;
+      o.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px) rotate(' + (Math.sin(o.ph) * 5).toFixed(1) + 'deg) scale(' + o.s + ')';
+    });
+  }
+  function tick(t) {
+    var dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+    if (S && !S.frozen) place(dt);
+    rafId = balloons.length ? requestAnimationFrame(tick) : 0;
+  }
+  function stopBalloons() { balloons = []; var b = $('s4-choices'); if (b) b.innerHTML = ''; }
+  function balloonOf(el) { for (var i = 0; i < balloons.length; i++) if (balloons[i].el === el) return balloons[i]; return null; }
+
+  function speak() { return Voice.play(cur().audio); }
+  function startQuestion() {
+    S.busy = true; S.wrongNow = 0;
+    updateHud();
+    renderBalloons();
+    var me = S;
+    return wait(700).then(function () { if (me !== S) return; S.busy = false; speak(); focusFirst(); });
+  }
+  function focusFirst() { var b = $('s4-choices').firstChild; if (b && document.activeElement && document.activeElement.tagName !== 'BODY' && root.contains(document.activeElement)) { try { b.focus(); } catch (e) {} } }
+
+  function onReplay() {
+    sfxUnlock();
+    if (!S || S.busy || S.q >= S.qs.length) return;
+    Stats.replay(cur().key);
+    speak();
+  }
+  function onHint() {
+    if (!S || S.busy || S.q >= S.qs.length) return;
+    useHint();
+    speak();
+  }
+  function useHint() {
+    var w = cur();
+    if (!S.results[w.key + ':hint']) { Stats.hint(w.key); S.results[w.key + ':hint'] = 1; S.hints++; }
+    balloons.forEach(function (o) { if (o.key === w.key) o.el.classList.add('s4-hint-glow'); });
+  }
+
+  function onPick(btn) {
+    if (!S || S.busy || btn.classList.contains('s4-wrong') || btn.classList.contains('s4-popped')) return;
+    sfx('tap');
+    if (btn.getAttribute('data-key') === cur().key) correct(btn); else wrong(btn);
+  }
+
+  function wrong(btn) {
+    var w = cur();
+    S.mistakes++; S.wrongNow++; S.combo = 0;
+    S.results[w.key] = 'wrong';
+    Stats.answer(w.key, false, 'stage4');
+    updateHud();
+    btn.classList.add('s4-wrong');
+    var o = balloonOf(btn);
+    sfx('bad');
+    setTimeout(function () { if (o) o.alive = false; btn.classList.add('s4-gone'); }, 700);
+    banner('TRY AGAIN!', true);
+    setPose($('s4-foe'), 'taunt', 650);
+    // 溫和：答錯不扣血（與原遊戲相同），答錯 2 次自動給提示
+    if (S.wrongNow >= 2) useHint();
+    var me = S;
+    Voice.play(AUDIO_DIR + 'try_again.mp3').then(function () { if (me === S && !S.busy) speak(); });
+  }
+
+  function correct(btn) {
+    var A = api(), w = cur(), me = S;
+    S.busy = true; Voice.stop();
+    if (!S.results[w.key]) S.results[w.key] = 'first';
+    Stats.answer(w.key, true, 'stage4');
+    S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo);
+    S.frozen = true;
+    Array.prototype.forEach.call($('s4-choices').children, function (c) { if (c !== btn) c.classList.add('s4-leave'); });
+
+    // 原 Gg()：答對 → correct+1、主力夥伴 +5 經驗；傷害 gg()；第 3 題倍數且 Lv.3 以上為大招
+    var s = A.get(), xp = s.mons[s.lead] || 0, lead = A.kt[s.lead];
+    var crit = A.Kt(xp) >= 3 && (s.correct + 1) % 3 === 0;
+    var dmg = A.gg(lead, xp, crit);
+    var left = S.qs.length - S.q;
+    // 【整合衝突處理】原敵方 HP 不一定能在 5 題內打完 → 「氣球終結補正」：每題至少打掉「剩餘 HP ÷ 剩餘題數」
+    dmg = Math.max(dmg, Math.ceil(S.foeHp / left));
+    dmg = Math.min(dmg, S.foeHp);
+    var skill = lead.s[crit ? 1 : 0], lvUp = A.Kt(xp + 5) > A.Kt(xp);
+    var mons = {}; for (var k in s.mons) mons[k] = s.mons[k]; mons[s.lead] = xp + 5;
+    A.set(Object.assign({}, s, { correct: s.correct + 1, mons: mons }));
+
+    var skin = btn.querySelector('.s4-skin'), c = centerOf(skin);
+    var ring = document.createElement('div'); ring.className = 's4-pop-ring'; ring.style.left = c.x + 'px'; ring.style.top = c.y + 'px';
+    stage.appendChild(ring); setTimeout(function () { ring.remove(); }, 500);
+    btn.classList.add('s4-popped', 's4-correct');
+    sfx('pop'); sfx('ok');
+    banner('GREAT JOB!');
+    wait(450).then(function () {
+      if (me !== S) throw 0;
+      setPose($('s4-hero'), 'charge');
+      return wait(500);
+    }).then(function () {
+      if (me !== S) throw 0;
+      setPose($('s4-hero'), 'attack', 520);
+      skillText(skill + (lvUp ? '！升級到 Lv.' + A.Kt(xp + 5) + '！' : '！'));
+      A.attack();
+      var pr = flyItem(skin, w);
+      btn.style.visibility = 'hidden';
+      return pr;
+    }).then(function () {
+      if (me !== S) throw 0;
+      hitFoe(dmg, crit);
+      S.foeHp -= dmg;
+      $('s4-my-lv').textContent = 'Lv.' + A.Kt(xp + 5);
+      updateHud();
+      if (S.combo >= 2) return wait(350).then(function () { comboFx(S.combo, S.combo >= 4); });
+    }).then(function () {
+      if (me !== S) throw 0;
+      // 原遊戲：沒打倒時敵人會反擊（pg），我方 HP 最低保持 1，不會輸
+      if (S.foeHp > 0) {
+        return wait(350).then(function () {
+          S.myHp = Math.max(1, S.myHp - A.pg(S.zi));
+          setPose($('s4-foe'), 'taunt', 500);
+          setTimeout(function () { setPose($('s4-hero'), 'hurt', 500); sfx('hit'); updateHud(); }, 250);
+          return wait(500);
+        });
+      }
+    }).then(function () {
+      if (me !== S) throw 0;
+      var praise = S.combo >= 3 && S.foeHp > 0 ? 'combo.mp3' : (S.q % 2 ? 'awesome.mp3' : 'great_job.mp3');
+      return Voice.play(AUDIO_DIR + praise);
+    }).then(function () {
+      if (me !== S) throw 0;
+      S.q++; S.frozen = false; stopBalloons();
+      if (S.q >= S.qs.length || S.foeHp <= 0) return victory();
+      startQuestion();
+    }).catch(function () {});
+  }
+
+  function flyItem(from, w) {
+    return new Promise(function (resolve) {
+      var a = centerOf(from), b = centerOf($('s4-foe')); b.y -= 30;
+      var f = document.createElement('div'); f.className = 's4-fly';
+      f.innerHTML = '<img src="' + img(w.img) + '" alt="">';
+      f.style.left = (a.x - 75) + 'px'; f.style.top = (a.y - 75) + 'px';
+      stage.appendChild(f); sfx('whoosh');
+      var dx = b.x - a.x, dy = b.y - a.y, end = function () { f.remove(); resolve(); };
+      if (f.animate) {
+        var an = f.animate([
+          { transform: 'translate(0,0) scale(1) rotate(0)' },
+          { transform: 'translate(' + dx * 0.5 + 'px,' + (dy * 0.5 - 220) + 'px) scale(1.3) rotate(200deg)', offset: 0.5 },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.7) rotate(420deg)' }
+        ], { duration: 650, easing: 'ease-in', fill: 'forwards' });
+        an.onfinish = end;
+      } else {
+        f.style.transition = 'transform .65s ease-in';
+        requestAnimationFrame(function () { f.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.7) rotate(420deg)'; });
+        setTimeout(end, 680);
+      }
+    });
+  }
+  function hitFoe(dmg, crit) {
+    var fx = $('s4-fx-layer'), c = centerOf($('s4-foe'));
+    sfx('hit');
+    setPose($('s4-foe'), 'hit', 600);
+    restartAnim($('s4-battlefield'), 's4-shake');
+    var b = document.createElement('div'); b.className = 's4-burst'; b.style.left = c.x + 'px'; b.style.top = (c.y - 20) + 'px'; fx.appendChild(b);
+    for (var i = 0; i < 10; i++) {
+      var s = document.createElement('div'); s.className = 's4-spark';
+      var ang = (Math.PI * 2 * i) / 10, r = 140 + Math.random() * 60;
+      s.style.left = c.x + 'px'; s.style.top = (c.y - 20) + 'px';
+      s.style.setProperty('--dx', Math.cos(ang) * r + 'px'); s.style.setProperty('--dy', Math.sin(ang) * r + 'px');
+      s.style.background = i % 2 ? '#ffe14a' : '#ff8a3a';
+      fx.appendChild(s);
+    }
+    var d = document.createElement('div'); d.className = 's4-dmg';
+    d.innerHTML = '-' + dmg + (crit ? '<small>大招！</small>' : '');
+    d.style.left = (c.x - 70) + 'px'; d.style.top = (c.y - 190) + 'px';
+    fx.appendChild(d);
+    setTimeout(function () { fx.innerHTML = ''; }, 1200);
+  }
+  function comboFx(n, mega) {
+    var el = $('s4-combo-burst');
+    el.textContent = n + ' COMBO!' + (mega ? ' 🔥' : '');
+    el.className = mega ? 's4-mega' : '';
+    void el.offsetWidth; el.classList.add('s4-show');
+    restartAnim($('s4-combo-pill'), 's4-pop');
+    sfx('combo');
+  }
+
+  /* =========================================================
+   * 勝利 → 原遊戲獎勵規則（與野生怪獸戰鬥勝利 qg() 相同數值）
+   * ========================================================= */
+  function victory() {
+    var A = api(), me = S;
+    S.busy = true;
+    Stats.endRound(roundResults());
+    $('s4-foe').className = 's4-monster s4-enemy s4-defeat';
+    return wait(900).then(function () {
+      if (me !== S) return;
+      $('s4-hero').className = 's4-monster s4-hero s4-victory';
+      banner('VICTORY!'); sfx('win');
+      grantReward();
+      Voice.play(AUDIO_DIR + 'victory.mp3');
+      return wait(2000).then(function () { if (me === S) showResult(); });
+    });
+  }
+  function roundResults() {
+    var r = {};
+    S.qs.forEach(function (w) { r[w.key] = S.results[w.key] === 'first' && !S.results[w.key + ':hint'] ? 'first' : 'retry'; });
+    return r;
+  }
+  function grantReward() {
+    var A = api(), v = A.get();
+    var ball = (v.wins + 1) % 2 === 0;
+    var zw = {}; for (var k in (v.zoneWins || {})) zw[k] = v.zoneWins[k]; zw.balloon = (zw.balloon || 0) + 1;
+    var mons = {}; for (var m in v.mons) mons[m] = v.mons[m]; mons[v.lead] = (mons[v.lead] || 0) + 15;
+    A.set(Object.assign({}, v, { zoneWins: zw, wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: mons }));
+    var items = [{ kind: 'coin', n: 30 }];
+    if (ball) items.push({ kind: 'ball', n: 1 });
+    items.push({ kind: 'food', n: 1 }, { kind: 'xp', n: 15 });
+    S.reward = items;
+    A.reward(items, '打贏了！獲得獎勵');
+  }
+  function showResult() {
+    var A = api(), v = A.get();
+    var stars = S.mistakes === 0 && S.hints === 0 ? 3 : S.mistakes <= 2 ? 2 : 1;
+    var se = $('s4-stars').children;
+    for (var i = 0; i < 3; i++) se[i].className = i < stars ? 's4-on' : '';
+    $('s4-r-title').textContent = '打贏了 ' + A.kt[S.foe].n + '！';
+    var box = $('s4-r-words'); box.innerHTML = '';
+    S.qs.forEach(function (w) {
+      var miss = S.results[w.key] !== 'first';
+      var el = document.createElement('div'); el.className = 's4-word' + (miss ? ' s4-miss' : '');
+      el.innerHTML = '<img src="' + img(w.img) + '" alt="">' + w.en + ' <b>' + w.zh + '</b>';
+      box.appendChild(el);
+    });
+    $('s4-r-note').textContent = '金幣 +30　怪獸食物 +1　經驗值 +15' + (S.reward && S.reward.length === 4 ? '　衝擊球 +1' : '') + '　（最高 COMBO ' + S.maxCombo + '）';
+    $('s4-r-catch').textContent = '';
+    var canCatch = v.mons[S.foe] == null && S.foe !== 'magicdragon';
+    var bb = $('s4-r-ball');
+    bb.style.display = canCatch ? '' : 'none';
+    bb.disabled = v.balls <= 0;
+    bb.textContent = '丟衝擊球（剩 ' + v.balls + ' 顆）';
+    overlay('s4-result', true);
+    setTimeout(function () { try { (canCatch && v.balls > 0 ? bb : $('s4-r-again')).focus(); } catch (e) {} }, 60);
+  }
+  // 原 rd()：消耗 1 顆衝擊球；敵人 HP 為 0 時必定成功；+20 金幣、加入隊伍、圖鑑登錄
+  function throwBall() {
+    var A = api(), v = A.get();
+    if (!S || v.balls <= 0 || v.mons[S.foe] != null) return;
+    var foe = S.foe;
+    var mons = {}; for (var m in v.mons) mons[m] = v.mons[m]; mons[foe] = 0;
+    var seen = {}; for (var k in v.seen) seen[k] = v.seen[k]; seen[foe] = 1;
+    A.set(Object.assign({}, v, { balls: v.balls - 1, gold: v.gold + 20, mons: mons, seen: seen }));
+    sfx('catch');
+    A.reward([{ kind: 'coin', n: 20 }], A.kt[foe].n + ' 加入了！');
+    $('s4-r-ball').style.display = 'none';
+    $('s4-r-catch').textContent = '🎉 ' + A.kt[foe].n + ' 加入了你的隊伍！';
+  }
+
+  /* ---------- 鍵盤 / 遙控器 ---------- */
+  function onKey(e) {
+    if (!isOpen) return;
+    e.stopPropagation(); // 不讓地圖收到按鍵
+    var k = e.key;
+    if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) { e.preventDefault(); close(); return; }
+    var scope = $('s4-start').classList.contains('s4-show') ? $('s4-start') : $('s4-result').classList.contains('s4-show') ? $('s4-result') : null;
+    var list = scope ? Array.prototype.slice.call(scope.querySelectorAll('button')).filter(function (b) { return b.offsetParent && !b.disabled; })
+      : Array.prototype.slice.call($('s4-choices').children).filter(function (b) { return !b.classList.contains('s4-gone'); }).concat([$('s4-btn-hint'), $('s4-btn-replay')]);
+    if (!list.length) return;
+    var i = list.indexOf(document.activeElement);
+    if (k === 'ArrowRight' || k === 'ArrowDown') { (list[i + 1] || list[0]).focus(); e.preventDefault(); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp') { (list[i - 1] || list[list.length - 1]).focus(); e.preventDefault(); }
+  }
+
+  /* ---------- 對外 ---------- */
+  window.BraveStage4 = {
+    open: open, close: close,
+    // 測試 / 整合報告用（不影響遊戲）
+    _debug: { words: words, learned: learned, pickRound: pickRound, score: score, stats: function () { return Stats.load(); }, voiceFailed: Voice.failed, state: function () { return S; } }
+  };
+
+  // 預覽專用路由（只有預覽版會載入 preview.js 並設定 BRAVE_PREVIEW_ROUTE）
+  if (window.BRAVE_PREVIEW_ROUTE) {
+    var tries = 0;
+    (function waitApp() {
+      var A = api();
+      if (A && A.get() && document.querySelector('.game-root')) {
+        A.toMap();
+        if (window.BRAVE_PREVIEW_ROUTE === 'stage4-play') setTimeout(function () { open('初級'); }, 300);
+        return;
+      }
+      if (++tries < 200) setTimeout(waitApp, 100);
+    })();
+  }
+})();
