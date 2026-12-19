@@ -48,7 +48,7 @@
   function resident(l) { return RESIDENTS[(l.n - 1) % 3]; }
   var NODES = [[234, 650], [602, 602], [656, 394], [885, 531], [1057, 450], [1005, 311], [799, 251]];
   // 天空之島第一層的野生怪獸：舊怪獸 + 本層新怪獸（新怪獸圖片到位後加入 NEW_FOES）
-  var NEW_FOES = [];
+  var NEW_FOES = ['amber_beetle', 'crescent_otter', 'windbell_lizard'];
   var OLD_FOES = ['fox', 'turtle', 'rabbit', 'mouse', 'rock', 'bird', 'dino', 'cyclops', 'jelly', 'fireimp', 'rockgiant', 'frostghost', 'bee', 'octopus', 'icepenguin', 'horndino'];
 
   var Prog = {
@@ -159,8 +159,10 @@
 
   /* ---------------- 關卡 ---------------- */
   function pickFoe(l) {
-    var a = A(), pool = NEW_FOES.concat(OLD_FOES).filter(function (id) { return a.kt[id]; });
-    return pool[(l.n * 3 + Math.floor(Math.random() * pool.length)) % pool.length];
+    // 新舊混搭：第 1／3／5 關各遇一隻本層新怪獸，第 7 關隨機新怪獸，偶數關遇舊怪獸
+    var a = A(), nw = NEW_FOES.filter(function (id) { return a.kt[id]; }), old = OLD_FOES.filter(function (id) { return a.kt[id]; });
+    if (nw.length && l.n % 2 === 1) return l.n < 7 ? nw[((l.n - 1) / 2) % nw.length] : nw[Math.floor(Math.random() * nw.length)];
+    return old[Math.floor(Math.random() * old.length)];
   }
   function begin(l) {
     var a = A(), s = a.get(), H = SH().HP;
