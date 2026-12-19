@@ -254,7 +254,7 @@
   function shoot(b) {
     if (!S || S.busy || b.dead) return;
     SH().sfxUnlock();
-    beam(b);
+    beam(b); laser(b.ch === need());
     $('s6-hero').className = ''; void $('s6-hero').offsetWidth; $('s6-hero').className = 's6-shoot';
     if (b.ch === need()) {
       SH().sfx('ok'); remove(b, 's6-pop');
@@ -270,6 +270,21 @@
       var w = $('s6-word').children[S.idx]; if (w) { w.classList.remove('s6-flash'); void w.offsetWidth; w.classList.add('s6-flash'); }
       if (hit.hp <= 0) { S.busy = true; cancelAnimationFrame(raf); wait(800).then(rest); }
     }
+  }
+  // 雷射音效：用 WebAudio 即時合成（不需要額外音檔），音高由高往低快速滑落
+  var actx = null;
+  function laser(hit) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      actx = actx || new AC(); if (actx.state === 'suspended') actx.resume();
+      var t = actx.currentTime, o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sawtooth'; o2.type = 'square';
+      o.frequency.setValueAtTime(hit ? 1500 : 900, t); o.frequency.exponentialRampToValueAtTime(hit ? 280 : 200, t + 0.22);
+      o2.frequency.setValueAtTime(hit ? 2200 : 1300, t); o2.frequency.exponentialRampToValueAtTime(hit ? 420 : 300, t + 0.22);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      o.connect(g); o2.connect(g); g.connect(actx.destination);
+      o.start(t); o2.start(t); o.stop(t + 0.28); o2.stop(t + 0.28);
+    } catch (e) {}
   }
   function beam(b) {
     var hx = 280, hy = 560, tx = b.x + SKY.size / 2, ty = b.y + SKY.size / 2;
