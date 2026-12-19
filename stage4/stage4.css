@@ -223,3 +223,4 @@
   linear-gradient(#ffd6f033,#bfe6ff22);animation:s4k-sky 6s ease-in-out infinite alternate}
 @keyframes s4k-sky{from{background-position:0 0}to{background-position:0 -14px}}
 @media (prefers-reduced-motion:reduce){.s4-sky{animation:none}}
+.s4-diff button.s4-lock{opacity:.55;filter:grayscale(.6)}
