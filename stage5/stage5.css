@@ -150,3 +150,23 @@
 #s5-answer.s5-hint .s5-ans-en{font-size:56px}
 .s5-res-name{top:150px!important;left:-150px;bottom:auto!important}
 #s5-word.s5-flash b{opacity:1;animation:s5k-glow .6s 0s 3!important}
+
+/* 衝擊球捕捉畫面 */
+#s5-catch{position:absolute;inset:0;z-index:60;background:radial-gradient(circle at 50% 45%,rgba(255,236,170,.97),rgba(40,70,150,.98) 70%);overflow:hidden;cursor:pointer}
+#s5-catch .s5-c-foe{position:absolute;left:600px;top:150px;width:400px;height:400px;transition:transform .6s ease-in,opacity .6s ease-in,filter .4s}
+#s5-catch .s5-c-foe img{width:100%;height:100%;object-fit:contain}
+#s5-catch .s5-c-ball{position:absolute;width:150px;height:150px;left:725px;top:340px;transform:translate(-520px,520px) rotate(-200deg) scale(.6);opacity:0}
+#s5-catch.s5-c-throw .s5-c-ball{opacity:1;animation:s5c-throw .7s cubic-bezier(.3,.6,.4,1) forwards}
+#s5-catch.s5-c-suck .s5-c-foe{transform:translate(0,65px) scale(.05);opacity:0;filter:brightness(4) saturate(0)}
+#s5-catch .s5-c-flash{position:absolute;left:800px;top:415px;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff;opacity:0}
+#s5-catch.s5-c-suck .s5-c-flash{animation:s5c-flash .6s ease-out}
+#s5-catch.s5-c-shake .s5-c-ball{animation:s5c-shake .6s ease-in-out 3;transform:none;opacity:1}
+#s5-catch.s5-c-done .s5-c-ball{animation:s5c-pop .5s ease-out forwards;transform:none;opacity:1}
+#s5-catch .s5-c-stars{position:absolute;left:0;right:0;top:530px;text-align:center;font-size:70px;color:#ffd84a;letter-spacing:30px;opacity:0;text-shadow:0 0 20px #fff}
+#s5-catch.s5-c-done .s5-c-stars{animation:s5c-stars .8s ease-out forwards}
+#s5-catch .s5-c-text{position:absolute;left:0;right:0;top:60px;text-align:center;font-size:64px;font-weight:900;color:#fff;text-shadow:0 4px 0 #2b4a9a,0 0 18px rgba(0,0,0,.4)}
+@keyframes s5c-throw{0%{opacity:1;transform:translate(-520px,520px) rotate(-200deg) scale(.6)}60%{transform:translate(-120px,-60px) rotate(-40deg) scale(1)}100%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}}
+@keyframes s5c-flash{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(40)}}
+@keyframes s5c-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-22deg)}75%{transform:rotate(22deg)}}
+@keyframes s5c-pop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1.1)}}
+@keyframes s5c-stars{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}

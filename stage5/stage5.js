@@ -9,33 +9,32 @@
   var SH = function () { return window.BraveShared; };
   var A = function () { return window.__braveApi; };
   var DIR = 'stage5/img/';
-  var AUDIO = 'audio/lauren/sky/';
+  var AUDIO = 'audio/lauren/sky/';           // 句首：Can you bring/get me a/an/some
+  var WORD_AUDIO = 'audio/english/words/';   // 接著播放原有的單字語音
   var PROG_KEY = 'bpmf-stage5-v1';
   var STAGE = 5;
-  var DELIVERIES = 5;
+  var DELIVERIES = 6;   // 每關約 6 回合（每答對一題＝一次攻擊）
 
-  // 只用學過的物品單字；冠詞：a / an / some
+  // 只用學過、冠詞是 a 的物品單字（語音只錄 "Can you bring me a" / "Can you get me a"，後面接原有單字語音）
   var ITEM = {
     cup: ['a', 'CUP', '杯子'], chair: ['a', 'CHAIR', '椅子'], spoon: ['a', 'SPOON', '湯匙'], hat: ['a', 'HAT', '帽子'],
-    book: ['a', 'BOOK', '書本'], ball: ['a', 'BALL', '球'], shoes: ['some', 'SHOES', '鞋子'], plate: ['a', 'PLATE', '盤子'],
-    fork: ['a', 'FORK', '叉子'], socks: ['some', 'SOCKS', '襪子'], table: ['a', 'TABLE', '桌子'], bed: ['a', 'BED', '床'],
-    car: ['a', 'CAR', '車子'], apple: ['an', 'APPLE', '蘋果'], banana: ['a', 'BANANA', '香蕉'], orange: ['an', 'ORANGE', '柳橙'],
-    milk: ['some', 'MILK', '牛奶'], water: ['some', 'WATER', '水'], juice: ['some', 'JUICE', '果汁']
+    book: ['a', 'BOOK', '書本'], ball: ['a', 'BALL', '球'], plate: ['a', 'PLATE', '盤子'], fork: ['a', 'FORK', '叉子'],
+    table: ['a', 'TABLE', '桌子'], bed: ['a', 'BED', '床'], car: ['a', 'CAR', '車子'], banana: ['a', 'BANANA', '香蕉']
   };
-  // 七關，每關 5 道送貨題（第 1 題沿用原本的關卡題目；物品逐關增加）
+  // 七關，每關 5 個不同物品（物品逐關增加）；戰鬥約 6 回合
   var PLAN = [
-    ['cup', 'ball', 'book', 'apple', 'car'],
-    ['chair', 'cup', 'table', 'shoes', 'banana'],
-    ['spoon', 'fork', 'plate', 'ball', 'milk'],
-    ['hat', 'book', 'socks', 'chair', 'orange'],
-    ['book', 'bed', 'spoon', 'water', 'hat'],
-    ['ball', 'juice', 'plate', 'car', 'shoes'],
-    ['shoes', 'socks', 'fork', 'table', 'hat']
+    ['cup', 'ball', 'book', 'car', 'banana'],
+    ['chair', 'cup', 'table', 'ball', 'banana'],
+    ['spoon', 'fork', 'plate', 'book', 'car'],
+    ['hat', 'chair', 'table', 'spoon', 'ball'],
+    ['book', 'bed', 'hat', 'plate', 'cup'],
+    ['ball', 'bed', 'fork', 'car', 'chair'],
+    ['table', 'hat', 'spoon', 'banana', 'bed']
   ];
   var VERB0 = ['bring', 'get', 'bring', 'get', 'bring', 'get', 'bring']; // 每關第 1 題的句型（與原題目相同）
   function makeQ(key, verb) {
     var it = ITEM[key];
-    return { key: key, verb: verb, word: it[1], zh: it[2], text: 'Can you ' + verb + ' me ' + it[0] + ' ' + key + '?', audio: AUDIO + verb + '_' + key + '.mp3' };
+    return { key: key, verb: verb, word: it[1], zh: it[2], text: 'Can you ' + verb + ' me ' + it[0] + ' ' + key + '?', audio: AUDIO + verb + '_' + it[0] + '.mp3', word_audio: WORD_AUDIO + key + '.mp3' };
   }
   var LEVELS = PLAN.map(function (keys, i) {
     return { n: i + 1, qs: keys.map(function (k, j) { var v = j === 0 ? VERB0[i] : ((i + j) % 2 ? 'get' : 'bring'); return makeQ(k, v); }) };
@@ -167,7 +166,7 @@
   function begin(l) {
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
-    S = { l: l, phase: 'deliver', i: 0, q: null, busy: true, wrongs: 0, wrongNow: 0, replays: 0, results: {}, combo: 0, maxCombo: 0, foe: pickFoe(l), caught: false };
+    S = { l: l, phase: 'battle', i: 0, q: null, busy: true, wrongs: 0, wrongNow: 0, replays: 0, results: {}, combo: 0, maxCombo: 0, foe: pickFoe(l), caught: false };
     screen('s5-play');
     var r = resident(l), lead = a.kt[s.lead];
     $('s5-me-img').src = img('/game/' + s.lead + '.png'); $('s5-me-name').textContent = lead.n + '  Lv.' + a.Kt(s.mons[s.lead] || 0);
@@ -179,13 +178,11 @@
     $('s5-gold').textContent = s.gold;
     $('s5-combo').className = '';
     updateHp(); hideAnswer();
-    banner('居民委託！');
-    nextQuestion();
+    startBattle();
   }
   function steps() {
     var h = '';
-    for (var k = 0; k < DELIVERIES; k++) h += '<i class="' + (S.phase !== 'deliver' || k < S.i ? 's5-ok' : k === S.i ? 's5-now' : '') + '">📦</i>';
-    h += '<i class="' + (S.phase === 'battle' ? 's5-now' : '') + '">⚔️</i>';
+    for (var k = 0; k < DELIVERIES; k++) h += '<i class="' + (k < S.i ? 's5-ok' : k === S.i ? 's5-now' : '') + '">' + (k < DELIVERIES - 1 ? '📦' : '⚔️') + '</i>';
     $('s5-steps').innerHTML = h;
   }
   // 戰鬥題：從本關單字中出題，並適度加入錯題池裡的物品
@@ -200,12 +197,12 @@
   function nextQuestion() {
     hideAnswer(); stopVoice();
     S.wrongNow = 0;
-    S.q = S.phase === 'deliver' ? S.l.qs[S.i] : battleQ();
+    S.q = S.i < S.l.qs.length ? S.l.qs[S.i] : battleQ();
     var q = S.q;
     $('s5-sentence').innerHTML = q.text.replace(new RegExp('\\b(' + q.key + ')\\b', 'i'), '<em>$1</em>');
     var w = $('s5-word'); w.innerHTML = q.word.split('').map(function (c, i) { return '<b style="animation-delay:' + (0.2 + i * 0.1).toFixed(2) + 's">' + c + '</b>'; }).join('');
     w.className = ''; void w.offsetWidth; w.className = 's5-show';
-    $('s5-help').textContent = S.phase === 'deliver' ? '送貨任務 ' + (S.i + 1) + ' / ' + DELIVERIES + '：把正確的物品交給居民！' : '戰鬥中！把正確的物品交給居民，夥伴就會攻擊！';
+    $('s5-help').textContent = '第 ' + (S.i + 1) + ' 回合：把正確的物品交給居民，夥伴就會攻擊！';
     $('s5-bubble').textContent = '?';
     $('s5-resident').className = 's5-asking';
     steps(); deal();
@@ -291,17 +288,9 @@
     S.combo = S.wrongNow ? 0 : S.combo + 1; S.maxCombo = Math.max(S.maxCombo, S.combo);
     $('s5-bubble').innerHTML = '<img src="' + wordImg(S.q.key) + '" alt="">';
     $('s5-resident').className = 's5-happy';
-    floatText(S.phase === 'deliver' ? 'Thank you!' : 'Great!', $('s5-resident'));
-    if (S.phase === 'deliver') {
-      S.i++; Prog.setQ(S.l.n, S.i);
-      wait(1000).then(function () {
-        if (me !== S) return;
-        if (S.i < DELIVERIES) return nextQuestion();
-        startBattle();
-      });
-    } else {
-      wait(700).then(function () { if (me === S) attack(); });
-    }
+    floatText('Thank you!', $('s5-resident'));
+    S.i++; Prog.setQ(S.l.n, Math.min(S.i, DELIVERIES));
+    wait(700).then(function () { if (me === S) attack(); });
   }
   // 答錯：第一次只給溫和提示（不扣血）；同一題再答錯才依 HP 規則扣血
   function wrong(c) {
@@ -347,18 +336,24 @@
   }
 
   /* ---------- 野生怪獸：多回合戰鬥（原公式 Vc / gg / pg） ---------- */
-  var FOE_ZONE = 2;    // 天空之島第一層：比照城堡山丘強度的怪獸 HP，需要多回合
-  var MIN_ROUNDS = 5;  // 怪獸 HP 至少是平均傷害 5 次的量（約需 4～7 回合，不會一次打倒）
+  var ROUNDS = 6;     // 約 6 回合打贏
+  function foeHpFor(a, s) {
+    var lead = a.kt[s.lead], xp = s.mons[s.lead] || 0, sum = 0, last = 0;
+    for (var k = 1; k <= ROUNDS; k++) {
+      var crit = a.Kt(xp) >= 3 && (s.correct + k) % 3 === 0, d = a.gg(lead, xp, crit);
+      if (k >= 2) d = Math.round(d * Math.min(1.6, 1 + 0.15 * (k - 1)));
+      if (k < ROUNDS) sum += d; else last = d; xp += 5;
+    }
+    return sum + Math.max(1, Math.ceil(last / 2));
+  }
   function startBattle() {
     var a = A(), s = a.get(), foe = S.foe;
     var seen = {}; for (var k in s.seen) seen[k] = s.seen[k]; seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen }));
-    var lead = a.kt[s.lead], xp = s.mons[s.lead] || 0, dmg = Math.round((a.gg(lead, xp, false) * 2 + a.gg(lead, xp, true)) / 3 * 1.15); // 平均傷害（含大招與連擊）
-    var hp = a.Vc(a.kt[foe], FOE_ZONE);
-    S.foeMax = Math.max(hp, dmg * MIN_ROUNDS + 1); S.foeHp = S.foeMax;
+    S.foeMax = foeHpFor(a, a.get()); S.foeHp = S.foeMax;
     S.phase = 'battle'; S.turn = 0;
     $('s5-foe-img').src = img('/game/' + foe + '.png'); $('s5-foe-name').textContent = '野生 ' + a.kt[foe].n;
     $('s5-foe').className = 's5-enter'; updateFoe();
-    banner('野生 ' + a.kt[foe].n + ' 出現了！');
+    banner('野生 ' + a.kt[foe].n + ' 出現了！幫居民送貨來打倒牠！');
     SH().sfx('bad');
     var me = S;
     wait(1400).then(function () { if (me === S) nextQuestion(); });
@@ -430,10 +425,16 @@
   var voiceMissing = {};
   function say() {
     if (!S || !S.q) return Promise.resolve();
-    var src = S.q.audio, btn = $('s5-say');
-    btn.classList.toggle('s5-mute', !!voiceMissing[src]);
-    if (voiceMissing[src]) return Promise.resolve(false);
-    return SH().Voice.play(src).then(function (ok) { if (SH().Voice.failed[src] === 'missing') { voiceMissing[src] = 1; btn.classList.add('s5-mute'); } return ok; });
+    var q = S.q, btn = $('s5-say'), V = SH().Voice;
+    var miss = function (src) { return voiceMissing[src] || V.failed[src] === 'missing'; };
+    if (miss(q.audio) && miss(q.word_audio)) { btn.classList.add('s5-mute'); return Promise.resolve(false); }
+    btn.classList.remove('s5-mute');
+    // 句首 + 單字，兩段接著播；中途換題就不再播第二段
+    return V.play(q.audio).then(function () {
+      if (miss(q.audio)) voiceMissing[q.audio] = 1;
+      if (!S || S.q !== q) return false;
+      return V.play(q.word_audio).then(function (ok) { if (miss(q.word_audio)) voiceMissing[q.word_audio] = 1; return ok; });
+    });
   }
   function stopVoice() { var s = SH(); if (s) s.Voice.stop(); }
 
@@ -466,9 +467,28 @@
     S.caught = true;
     if (window.__braveCatch) window.__braveCatch(foe);
     var n = (window.BraveStage4 && window.BraveStage4.catchCount(foe)) || 1;
-    SH().sfx('catch');
     $('s5-r-ball').remove();
-    $('s5-r-msg').textContent = (first ? '🎉 ' + a.kt[foe].n + ' 加入了你的隊伍！' : '🎉 又抓到一隻 ' + a.kt[foe].n + '！') + '　目前 ×' + n;
+    var msg = (first ? '🎉 ' + a.kt[foe].n + ' 加入了你的隊伍！' : '🎉 又抓到一隻 ' + a.kt[foe].n + '！') + '　目前 ×' + n;
+    catchScene(foe, a.kt[foe].n).then(function () { var m = $('s5-r-msg'); if (m) m.textContent = msg; });
+  }
+  // 衝擊球捕捉畫面：丟球 → 怪獸被吸進球裡 → 球搖晃三下 → 收服成功（點一下可略過）
+  function catchScene(foe, name) {
+    var ov = document.createElement('div'); ov.id = 's5-catch';
+    ov.innerHTML = '<div class="s5-c-foe"><img src="' + img('/game/' + foe + '.png') + '" alt=""></div>' +
+      '<div class="s5-c-flash"></div><img class="s5-c-ball" src="' + img('/game/ball-shock.png') + '" alt="">' +
+      '<div class="s5-c-stars">★ ★ ★</div><div class="s5-c-text">丟出衝擊球！</div>';
+    $('s5-result').appendChild(ov);
+    var sh = SH(), t = ov.querySelector('.s5-c-text');
+    var step = function (ms, cls, txt, sfx) { return wait(ms).then(function () { ov.className = cls; if (txt) t.textContent = txt; if (sfx) sh.sfx(sfx); }); };
+    return new Promise(function (resolve) {
+      var done = false, end = function () { if (done) return; done = true; ov.remove(); resolve(); };
+      ov.addEventListener('click', end);
+      step(30, 's5-c-throw', '丟出衝擊球！')
+        .then(function () { return step(700, 's5-c-throw s5-c-suck', '', 'hit'); })
+        .then(function () { return step(700, 's5-c-throw s5-c-suck s5-c-shake', '…', ''); })
+        .then(function () { return step(1800, 's5-c-throw s5-c-suck s5-c-done', '收服成功！' + name, 'catch'); })
+        .then(function () { return wait(1600); }).then(end);
+    });
   }
   // HP 歸零：夥伴回治療中心休息 → 本層未完成進度歸零、HP 補滿、從第 1 關重來（學習紀錄保留）
   function rest() {
@@ -496,8 +516,9 @@
   function close() { stopVoice(); S = null; isOpen = false; if (root) root.classList.remove('s5-open'); }
 
   // 所有需要的 Lauren 句子音檔清單（給語音製作用）
-  function audioList() { var seen = {}, out = []; LEVELS.forEach(function (l) { l.qs.forEach(function (q) { if (!seen[q.audio]) { seen[q.audio] = 1; out.push({ file: q.audio, text: q.text }); } }); });
-    Object.keys(ITEM).forEach(function (k) { ['bring', 'get'].forEach(function (v) { var q = makeQ(k, v); if (!seen[q.audio]) { seen[q.audio] = 1; out.push({ file: q.audio, text: q.text }); } }); }); return out; }
+  function audioList() { var out = [];
+    ['bring', 'get'].forEach(function (v) { ['a'].forEach(function (ar) { out.push({ file: AUDIO + v + '_' + ar + '.mp3', text: 'Can you ' + v + ' me ' + ar }); }); });
+    Object.keys(ITEM).forEach(function (k) { out.push({ file: WORD_AUDIO + k + '.mp3', text: k }); }); return out; }
 
   window.BraveSky = { open: open, close: close, isLocked: isLocked, levels: LEVELS, audioList: audioList, addFoes: function (ids) { ids.forEach(function (id) { if (NEW_FOES.indexOf(id) < 0) NEW_FOES.push(id); }); },
     _state: function () { return S; }, _prog: Prog,
