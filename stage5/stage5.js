@@ -249,7 +249,7 @@
   /* ---------- 點選或拖曳：點一下圖片＝交給居民；也可以拖到居民身上 ---------- */
   var drag = null;
   function startDrag(e, c) {
-    if (!S || S.busy || drag) return;
+    if (!S || S.busy || drag || c.disabled) return;
     e.preventDefault(); SH().sfxUnlock();
     var k = scale(), r = c.getBoundingClientRect();
     var ghost = c.cloneNode(true); ghost.className = 's5-card s5-ghost';
@@ -264,14 +264,20 @@
     d.ghost.style.left = (d.x - d.ox) + 'px'; d.ghost.style.top = (d.y - d.oy) + 'px';
     $('s5-resident').classList.toggle('s5-target', overResident(d.x, d.y));
   }
+  // 只點一下圖片：提醒要拖給居民（居民招手、手指示範）
+  function dragTip() {
+    var r = $('s5-resident'); r.classList.remove('s5-wave'); void r.offsetWidth; r.classList.add('s5-wave');
+    floatText('拖給我喔！', r);
+  }
   function overResident(x, y) { var el = $('s5-resident'); return x > el.offsetLeft - 30 && x < el.offsetLeft + el.offsetWidth + 30 && y > el.offsetTop - 30 && y < el.offsetTop + el.offsetHeight + 30; }
   function onMove(e) { if (drag && e.pointerId === drag.id) moveGhost(e.clientX, e.clientY); }
   function onUp(e) {
     if (!drag || e.pointerId !== drag.id) return;
     window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
     var d = drag; drag = null; $('s5-resident').classList.remove('s5-target'); d.ghost.remove();
-    if (!d.moved || overResident(d.x, d.y)) submit(d.c);       // 點一下，或拖到居民身上
-    else d.c.classList.remove('s5-lifted');                     // 拖到別處：回到原位，不算作答
+    if (d.moved && overResident(d.x, d.y)) return submit(d.c);  // 只有拖到居民身上才算送貨
+    d.c.classList.remove('s5-lifted');                          // 點一下或拖到別處：回到原位，不算作答
+    if (!d.moved) dragTip();
   }
   function onKey(e) {
     if (!isOpen) return;
@@ -322,12 +328,14 @@
     if (hit.revived) toast('✨ 復活石發光了！夥伴恢復了精神！');
     var dead = hit.hp <= 0;
     if (S.wrongNow >= 2) showAnswer(q); else hint(q);
-    say().then(function () { return wait(1300); }).then(function () {
-      if (me !== S) return;
-      if (dead) return rest();
-      hideAnswer(); $('s5-hero').className = '';
+    c.classList.remove('s5-lifted'); c.disabled = true;
+    if (dead) { wait(900).then(function () { if (me === S) rest(); }); return; }
+    S.busy = false;   // 其他圖片馬上可以繼續拖
+    say();
+    wait(1200).then(function () {
+      if (me !== S || S.q !== q) return;
+      $('s5-hero').className = '';
       $('s5-resident').className = 's5-asking'; $('s5-bubble').textContent = '?';
-      deal(); S.busy = false; // 重新選擇：圖片重新排列
     });
   }
   function hint(q) {

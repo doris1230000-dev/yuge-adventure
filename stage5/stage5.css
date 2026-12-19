@@ -197,3 +197,11 @@
 .s5-pick-mon img{width:110px;height:110px;object-fit:contain}
 .s5-pick-mon small{color:#7a8aa8;font-size:18px}
 .s5-pick-mon:hover,.s5-pick-mon:focus-visible{border-color:#ffb02e;transform:scale(1.05);outline:none}
+
+/* 答錯的圖片：變灰、打叉，不能再選；其他圖片可以馬上繼續拖 */
+.s5-card:disabled{cursor:not-allowed;position:relative;background:#eee}
+.s5-card:disabled img{opacity:.4;filter:grayscale(1)}
+.s5-card:disabled::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;color:#ff5a4a;text-shadow:0 3px 0 #fff}
+/* 只點一下：居民招手提醒拖過來 */
+#s5-resident.s5-wave img{animation:s5k-wave .5s ease-in-out 2}
+@keyframes s5k-wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg) translateY(-8px)}70%{transform:rotate(6deg) translateY(-8px)}}
