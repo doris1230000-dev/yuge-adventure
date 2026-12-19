@@ -113,3 +113,40 @@
 .s5-bed img{position:absolute;left:110px;top:0;width:200px;height:200px;object-fit:contain;animation:s5k-sway 2.4s ease-in-out infinite}
 .s5-blanket{position:absolute;left:30px;right:30px;bottom:0;height:90px;border-radius:40px 40px 20px 20px;background:repeating-linear-gradient(90deg,#9ed6ff 0 30px,#c6e8ff 30px 60px);box-shadow:0 6px 0 #6aaedc}
 .s5-zz{position:absolute;right:40px;top:0;font-size:40px;font-weight:900;color:#6aaedc}
+/* ---- 英文送貨任務（每關 5 題 + 多回合戰鬥） ---- */
+.s5-prog{position:absolute;left:50%;top:94px;transform:translateX(-50%);white-space:nowrap;background:#fffdf4;border:3px solid #fff;border-radius:999px;padding:2px 14px;font-size:20px;font-weight:900;color:#2a6ab0;box-shadow:0 3px 8px #0003}
+.s5-node.s5-done .s5-prog{background:#ffe36a;color:#7a4a00}
+.s5-node.s5-locked .s5-prog{background:#ddd;color:#777}
+.s5-next span{display:none}
+.s5-next.s5-show span{display:block;position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:#7a5aa8;color:#fff;border:3px solid #fff;border-radius:999px;padding:2px 16px;font-size:22px;font-weight:900;white-space:nowrap}
+.s5-next:not(.s5-show){filter:grayscale(1) brightness(.8);background:#0004;border-radius:30px}
+.s5-steps{display:flex;gap:6px;background:#fffdf4e6;border:4px solid #fff;border-radius:999px;padding:6px 16px;align-self:center}
+.s5-steps i{font-style:normal;font-size:34px;opacity:.3;filter:grayscale(1)}
+.s5-steps i.s5-ok{opacity:1;filter:none}
+.s5-steps i.s5-now{opacity:1;filter:none;animation:s5k-pulse 1s ease-in-out infinite}
+#s5-foe.s5-hidden{display:none}
+#s5-foe.s5-enter{animation:s5k-enter .7s ease-out}
+#s5-foe.s5-strike img{animation:s5k-strike .4s}
+@keyframes s5k-enter{from{transform:translateX(300px);opacity:0}to{transform:none;opacity:1}}
+@keyframes s5k-strike{50%{transform:translateX(-200px) scale(1.1)}}
+.s5-foebar b{font-size:22px;font-weight:900;color:#fff;-webkit-text-stroke:1px #0006;min-width:90px}
+#s5-combo{position:absolute;left:200px;top:390px;font-size:56px;font-weight:900;color:#ff8a3a;-webkit-text-stroke:3px #fff;opacity:0;z-index:8;pointer-events:none}
+#s5-combo.s5-show{animation:s5k-float 1.4s forwards}
+#s5-banner{position:absolute;left:50%;top:300px;transform:translateX(-50%);font-size:80px;font-weight:900;color:#fff;-webkit-text-stroke:4px #2a6ab0;opacity:0;z-index:12;pointer-events:none;white-space:nowrap}
+#s5-banner.s5-show{animation:s5k-banner 1.4s forwards}
+@keyframes s5k-banner{0%{opacity:0;transform:translateX(-50%) scale(.6)}20%,75%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0}}
+#s5-answer.s5-hint{top:150px;padding:10px 40px;box-shadow:0 8px 0 #9cc8e8,0 16px 40px #0003}
+#s5-word.s5-flash b{animation:s5k-letter .4s forwards,s5k-glow .6s .5s 3}
+@keyframes s5k-glow{50%{background:#ffb84a;transform:scale(1.12)}}
+.s5-r-words{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px 0}
+.s5-r-words span{display:flex;align-items:center;gap:6px;background:#e9f8e2;border:3px solid #9ccf8a;border-radius:16px;padding:4px 14px;font-size:30px;font-weight:900;color:#2a6a2a}
+.s5-r-words span.s5-miss{background:#fff0e0;border-color:#f0a860;color:#a85a10}
+.s5-r-words img{width:54px;height:54px;object-fit:contain}
+/* 版面修正：長句不換行、標語與提示不遮住句子 */
+.s5-quest{left:330px;width:940px}
+#s5-sentence{font-size:44px;white-space:nowrap}
+#s5-banner{top:520px}
+#s5-answer.s5-hint{left:auto;right:24px;top:130px;transform:none;padding:8px 26px}
+#s5-answer.s5-hint .s5-ans-en{font-size:56px}
+.s5-res-name{top:150px!important;left:-150px;bottom:auto!important}
+#s5-word.s5-flash b{opacity:1;animation:s5k-glow .6s 0s 3!important}

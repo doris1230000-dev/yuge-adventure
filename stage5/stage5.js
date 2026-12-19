@@ -1,5 +1,6 @@
-/* 勇者大冒險 第五階段：天空之島 第一區域「居民委託」（測試版）
- * 玩法：聽 Lauren 說句子 → 看見物品英文單字 → 找出正確圖片 → 把圖片拖給居民 → 完成委託 → 夥伴擊退怪獸 → 可捕捉
+/* 勇者大冒險 第五階段：天空之島 第一層「居民委託・英文送貨任務」（測試版）
+ * 每關流程：遇到居民 → 5 道英文送貨題 → 野生怪獸出現 → 用英文送貨題多回合戰鬥 → 結算 → 開放下一關
+ * 每題：聽 Lauren 說句子 → 看句子與物品單字 → 找出正確圖片 → 點選或拖給居民
  * 存檔：關卡進度 bpmf-stage5-v1；HP 沿用 BraveHP(5)；學習紀錄 / 錯題池沿用 bpmf-wordstats-v1（src: stage5）
  * 不修改原存檔結構，只用原遊戲已有的欄位（金幣、經驗、食物、衝擊球、怪獸）。
  */
@@ -8,38 +9,57 @@
   var SH = function () { return window.BraveShared; };
   var A = function () { return window.__braveApi; };
   var DIR = 'stage5/img/';
-  var AUDIO = 'audio/lauren/';
+  var AUDIO = 'audio/lauren/sky/';
   var PROG_KEY = 'bpmf-stage5-v1';
   var STAGE = 5;
+  var DELIVERIES = 5;
 
-  // 七個關卡（依提示詞，不可自行更換）
-  var LEVELS = [
-    { n: 1, text: 'Can you bring me a cup?', key: 'cup', word: 'CUP', zh: '杯子' },
-    { n: 2, text: 'Can you get me a chair?', key: 'chair', word: 'CHAIR', zh: '椅子' },
-    { n: 3, text: 'Can you bring me a spoon?', key: 'spoon', word: 'SPOON', zh: '湯匙' },
-    { n: 4, text: 'Can you get me a hat?', key: 'hat', word: 'HAT', zh: '帽子' },
-    { n: 5, text: 'Can you bring me a book?', key: 'book', word: 'BOOK', zh: '書本' },
-    { n: 6, text: 'Can you get me a ball?', key: 'ball', word: 'BALL', zh: '球' },
-    { n: 7, text: 'Can you bring me some shoes?', key: 'shoes', word: 'SHOES', zh: '鞋子' }
+  // 只用學過的物品單字；冠詞：a / an / some
+  var ITEM = {
+    cup: ['a', 'CUP', '杯子'], chair: ['a', 'CHAIR', '椅子'], spoon: ['a', 'SPOON', '湯匙'], hat: ['a', 'HAT', '帽子'],
+    book: ['a', 'BOOK', '書本'], ball: ['a', 'BALL', '球'], shoes: ['some', 'SHOES', '鞋子'], plate: ['a', 'PLATE', '盤子'],
+    fork: ['a', 'FORK', '叉子'], socks: ['some', 'SOCKS', '襪子'], table: ['a', 'TABLE', '桌子'], bed: ['a', 'BED', '床'],
+    car: ['a', 'CAR', '車子'], apple: ['an', 'APPLE', '蘋果'], banana: ['a', 'BANANA', '香蕉'], orange: ['an', 'ORANGE', '柳橙'],
+    milk: ['some', 'MILK', '牛奶'], water: ['some', 'WATER', '水'], juice: ['some', 'JUICE', '果汁']
+  };
+  // 七關，每關 5 道送貨題（第 1 題沿用原本的關卡題目；物品逐關增加）
+  var PLAN = [
+    ['cup', 'ball', 'book', 'apple', 'car'],
+    ['chair', 'cup', 'table', 'shoes', 'banana'],
+    ['spoon', 'fork', 'plate', 'ball', 'milk'],
+    ['hat', 'book', 'socks', 'chair', 'orange'],
+    ['book', 'bed', 'spoon', 'water', 'hat'],
+    ['ball', 'juice', 'plate', 'car', 'shoes'],
+    ['shoes', 'socks', 'fork', 'table', 'hat']
   ];
-  LEVELS.forEach(function (l) { l.audio = AUDIO + 'sky_q' + l.n + '.mp3'; }); // Lauren 語音檔（尚未製作）
-  // 三位居民輪流出現
+  var VERB0 = ['bring', 'get', 'bring', 'get', 'bring', 'get', 'bring']; // 每關第 1 題的句型（與原題目相同）
+  function makeQ(key, verb) {
+    var it = ITEM[key];
+    return { key: key, verb: verb, word: it[1], zh: it[2], text: 'Can you ' + verb + ' me ' + it[0] + ' ' + key + '?', audio: AUDIO + verb + '_' + key + '.mp3' };
+  }
+  var LEVELS = PLAN.map(function (keys, i) {
+    return { n: i + 1, qs: keys.map(function (k, j) { var v = j === 0 ? VERB0[i] : ((i + j) % 2 ? 'get' : 'bring'); return makeQ(k, v); }) };
+  });
   var RESIDENTS = [
     { img: DIR + 'resident1.png', name: '粉髮女孩' },
     { img: DIR + 'resident2.png', name: '魔法長者' },
     { img: DIR + 'resident3.png', name: '綠衣少年' }
   ];
   function resident(l) { return RESIDENTS[(l.n - 1) % 3]; }
-  // 地圖上 7 個數字圓盤的位置（以 1600x900 為準）
   var NODES = [[234, 650], [602, 602], [656, 394], [885, 531], [1057, 450], [1005, 311], [799, 251]];
-  var POOL_FOES = ['fox', 'turtle', 'rabbit', 'mouse', 'rock', 'bird', 'dino', 'cyclops', 'jelly', 'fireimp', 'rockgiant', 'frostghost', 'bee', 'octopus', 'icepenguin', 'horndino'];
+  // 天空之島第一層的野生怪獸：舊怪獸 + 本層新怪獸（新怪獸圖片到位後加入 NEW_FOES）
+  var NEW_FOES = [];
+  var OLD_FOES = ['fox', 'turtle', 'rabbit', 'mouse', 'rock', 'bird', 'dino', 'cyclops', 'jelly', 'fireimp', 'rockgiant', 'frostghost', 'bee', 'octopus', 'icepenguin', 'horndino'];
 
   var Prog = {
-    load: function () { var d = null; try { d = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); } catch (e) {} if (!d || typeof d.cleared !== 'object') d = { v: 1, cleared: {} }; return d; },
+    load: function () { var d = null; try { d = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); } catch (e) {} if (!d || typeof d.cleared !== 'object') d = { v: 1, cleared: {} }; if (typeof d.qdone !== 'object' || !d.qdone) d.qdone = {}; return d; },
     save: function (d) { try { localStorage.setItem(PROG_KEY, JSON.stringify(d)); } catch (e) {} },
-    clear: function (n) { var d = Prog.load(); d.cleared[n] = true; Prog.save(d); },
+    clear: function (n) { var d = Prog.load(); d.cleared[n] = true; d.qdone[n] = DELIVERIES; Prog.save(d); },
     isCleared: function (n) { return !!Prog.load().cleared[n]; },
-    resetUnfinished: function () { var d = Prog.load(); if (d.cleared[7]) return false; d.cleared = {}; d.restarts = (d.restarts || 0) + 1; Prog.save(d); return true; }
+    qdone: function (n) { return Prog.load().qdone[n] || 0; },
+    setQ: function (n, k) { var d = Prog.load(); if (!d.cleared[n]) { d.qdone[n] = k; Prog.save(d); } },
+    allDone: function () { var d = Prog.load(); return LEVELS.every(function (l) { return d.cleared[l.n]; }); },
+    resetUnfinished: function () { var d = Prog.load(); if (d.cleared[7]) return false; d.cleared = {}; d.qdone = {}; d.restarts = (d.restarts || 0) + 1; Prog.save(d); return true; }
   };
   function worldOpen() { var s = SH(); return !!(s && s.World.has('sky')) || !!window.BRAVE_PREVIEW_ROUTE; }
   function isLocked(n) { if (!worldOpen()) return true; return n > 1 && !Prog.isCleared(n - 1); }
@@ -51,11 +71,9 @@
     var w = SH().words().filter(function (x) { return x.key === key; })[0];
     return w ? img(w.img) : '';
   }
-  function wordList() {
-    var list = SH().words().map(function (w) { return { key: w.key, en: w.en, src: img(w.img) }; });
-    list.push({ key: 'hat', en: 'Hat', src: DIR + 'hat.png' });
-    return list;
-  }
+  // 選項只用「物品」圖片（不放動物、身體部位，避免和送貨情境不符）
+  function itemList() { return Object.keys(ITEM).map(function (k) { return { key: k, src: wordImg(k) }; }).filter(function (o) { return o.src; }); }
+  var LOOKALIKE = { cup: ['water', 'milk', 'juice'], water: ['cup', 'milk', 'juice'], milk: ['cup', 'water', 'juice'], juice: ['cup', 'water', 'milk'], shoes: ['socks'], socks: ['shoes'], chair: ['table'], table: ['chair'], spoon: ['fork'], fork: ['spoon'], orange: ['juice'] };
 
   var root, stage, S = null, isOpen = false;
   function build() {
@@ -64,137 +82,169 @@
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '天空之島：居民委託');
     root.innerHTML =
       '<div id="s5-stage">' +
-        // ---------- 地圖 ----------
         '<div id="s5-map" class="s5-screen">' +
           '<img class="s5-bg" src="' + DIR + 'sky-map.jpg" alt="">' +
           '<button class="s5-home" id="s5-home" type="button" aria-label="回第一世界"></button>' +
-          '<button class="s5-next" id="s5-next" type="button" aria-label="天空之島第二區域"></button>' +
+          '<button class="s5-next" id="s5-next" type="button" aria-label="天空之島第二層"><span id="s5-next-tag"></span></button>' +
           '<div id="s5-nodes"></div>' +
-          '<div class="s5-tip" id="s5-tip">點數字開始居民委託</div>' +
+          '<div class="s5-tip" id="s5-tip"></div>' +
         '</div>' +
-        // ---------- 委託戰鬥 ----------
         '<div id="s5-play" class="s5-screen">' +
           '<img class="s5-bg s5-blur" src="' + DIR + 'sky-map.jpg" alt="">' +
           '<div class="s5-hud">' +
             '<div class="s5-me"><img id="s5-me-img" alt=""><div><div class="s5-me-name" id="s5-me-name"></div>' +
               '<div class="s5-me-hp">❤ <span id="s5-hp"></span> / <span id="s5-hpmax"></span></div><div class="s5-bar"><div id="s5-hpfill"></div></div></div></div>' +
             '<div class="s5-gold">🪙 <span id="s5-gold"></span></div>' +
+            '<div class="s5-steps" id="s5-steps"></div>' +
             '<div class="s5-lvl">天空之島<b id="s5-lvl"></b></div>' +
           '</div>' +
           '<div class="s5-quest"><button id="s5-say" type="button" aria-label="再聽一次">🔊</button><div id="s5-sentence"></div></div>' +
-          '<div class="s5-help">把正確的物品拖給居民！</div>' +
+          '<div class="s5-help" id="s5-help"></div>' +
           '<div id="s5-word"></div>' +
           '<div id="s5-resident"><div class="s5-bubble" id="s5-bubble">?</div><img id="s5-res-img" alt=""><div class="s5-res-name" id="s5-res-name"></div></div>' +
           '<div id="s5-hero"><img id="s5-hero-img" alt=""></div>' +
-          '<div id="s5-foe"><div class="s5-foebar"><span>💀</span><div><div id="s5-foefill"></div></div></div><img id="s5-foe-img" alt=""><div class="s5-foe-name" id="s5-foe-name"></div></div>' +
+          '<div id="s5-foe"><div class="s5-foebar"><span>💀</span><div><div id="s5-foefill"></div></div><b id="s5-foehp"></b></div><img id="s5-foe-img" alt=""><div class="s5-foe-name" id="s5-foe-name"></div></div>' +
+          '<div id="s5-combo"></div>' +
           '<div id="s5-cards"></div>' +
           '<button class="s5-back" id="s5-back" type="button">← 回地圖</button>' +
           '<div id="s5-fx"></div>' +
           '<div id="s5-answer"></div>' +
+          '<div id="s5-banner"></div>' +
         '</div>' +
-        // ---------- 結果 / 休息 ----------
         '<div class="s5-overlay" id="s5-result"></div>' +
       '</div>';
     document.body.appendChild(root);
     stage = $('s5-stage');
     window.addEventListener('resize', fit);
     $('s5-home').addEventListener('click', close);
-    $('s5-next').addEventListener('click', function () { tap(); toast('天空之島第二區域還在準備中，敬請期待！'); });
+    $('s5-next').addEventListener('click', function () { tap(); toast(Prog.allDone() ? '天空之島第二層還在準備中，敬請期待！' : '先完成第一層的七個關卡，第二層才會開放喔！'); });
     $('s5-back').addEventListener('click', function () { tap(); showMap(); });
-    $('s5-say').addEventListener('click', function () { if (S && !S.busy) say(); });
+    $('s5-say').addEventListener('click', function () { if (S && !S.busy && S.q) { SH().Stats.replay(S.q.key); S.replays++; say(); } });
     root.addEventListener('keydown', onKey, true);
   }
-  function fit() { if (!stage) return; var k = Math.min(window.innerWidth / 1600, window.innerHeight / 900); stage.style.transform = 'scale(' + k + ')'; S && (S.scale = k); }
+  function fit() { if (!stage) return; stage.style.transform = 'scale(' + scale() + ')'; }
   function scale() { return Math.min(window.innerWidth / 1600, window.innerHeight / 900); }
   function toast(t) { var a = A(); if (a) a.toast(t); }
   function tap() { var s = SH(); if (s) { s.sfxUnlock(); s.sfx('tap'); } }
+  function wait(ms) { return SH().wait(ms); }
   function screen(id) { ['s5-map', 's5-play'].forEach(function (x) { $(x).classList.toggle('s5-on', x === id); }); $('s5-result').className = 's5-overlay'; }
 
-  /* ---------------- 地圖 ---------------- */
+  /* ---------------- 地圖：七關的狀態與進度 ---------------- */
   function showMap() {
     stopVoice(); S = null; screen('s5-map');
     var box = $('s5-nodes'); box.innerHTML = '';
     LEVELS.forEach(function (l, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 's5-node';
-      var lock = isLocked(l.n), done = Prog.isCleared(l.n);
+      var lock = isLocked(l.n), done = Prog.isCleared(l.n), qd = Prog.qdone(l.n);
+      var state = lock ? 'locked' : done ? 'done' : 'open';
       b.style.left = NODES[i][0] + 'px'; b.style.top = NODES[i][1] + 'px';
-      b.innerHTML = '<span class="s5-badge">' + (lock ? '🔒' : done ? '⭐' : '') + '</span>';
-      if (lock) b.classList.add('s5-locked'); else if (!done) b.classList.add('s5-current');
-      b.setAttribute('aria-label', '第' + l.n + '關' + (lock ? '（未解鎖）' : ''));
+      b.classList.add('s5-' + state);
+      b.innerHTML = '<span class="s5-badge">' + (lock ? '🔒' : done ? '⭐' : '') + '</span>' +
+        '<span class="s5-prog">' + (lock ? '未開放' : done ? '完成' : qd ? '進行中 ' + qd + '/' + DELIVERIES : '可挑戰') + '</span>';
+      b.setAttribute('aria-label', '第' + l.n + '關 ' + (lock ? '未開放' : done ? '已完成' : '可挑戰'));
       b.addEventListener('click', function () {
-        if (lock) { SH().sfx('bad'); toast(worldOpen() ? '先完成第 ' + (l.n - 1) + ' 關的居民委託，才能挑戰第 ' + l.n + ' 關喔！' : '先完成第四階段（冰霜山谷）才能來天空之島喔！'); return; }
+        if (lock) { SH().sfx('bad'); toast(worldOpen() ? '先完成第 ' + (l.n - 1) + ' 關，才能挑戰第 ' + l.n + ' 關喔！' : '先完成第四階段（冰霜山谷）才能來天空之島喔！'); return; }
         tap(); begin(l);
       });
       box.appendChild(b);
     });
-    var cur = box.querySelector('.s5-current') || box.querySelector('button:not(.s5-locked)');
+    var all = Prog.allDone();
+    $('s5-next').classList.toggle('s5-show', all);
+    $('s5-next-tag').textContent = all ? '準備中' : '';
+    var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
+    $('s5-tip').textContent = all ? '🎉 第一層全部完成！第二層準備中' : '第一層進度 ' + n + ' / 7　點數字開始居民委託';
+    var cur = box.querySelector('.s5-open') || box.querySelector('button:not(.s5-locked)');
     setTimeout(function () { try { cur && cur.focus(); } catch (e) {} }, 60);
   }
 
   /* ---------------- 關卡 ---------------- */
+  function pickFoe(l) {
+    var a = A(), pool = NEW_FOES.concat(OLD_FOES).filter(function (id) { return a.kt[id]; });
+    return pool[(l.n * 3 + Math.floor(Math.random() * pool.length)) % pool.length];
+  }
   function begin(l) {
     var a = A(), s = a.get(), H = SH().HP;
-    var hp = H.get(STAGE); if (hp.hp <= 0) H.restart(STAGE), hp = H.get(STAGE);
-    var foe = POOL_FOES[(l.n * 5 + Math.floor(Math.random() * 3)) % POOL_FOES.length];
-    var seen = {}; for (var k in s.seen) seen[k] = s.seen[k]; seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen }));
-    S = { l: l, foe: foe, busy: true, tries: 0, wrongs: 0, done: false, caught: false };
+    if (H.get(STAGE).hp <= 0) H.restart(STAGE);
+    S = { l: l, phase: 'deliver', i: 0, q: null, busy: true, wrongs: 0, wrongNow: 0, replays: 0, results: {}, combo: 0, maxCombo: 0, foe: pickFoe(l), caught: false };
     screen('s5-play');
     var r = resident(l), lead = a.kt[s.lead];
     $('s5-me-img').src = img('/game/' + s.lead + '.png'); $('s5-me-name').textContent = lead.n + '  Lv.' + a.Kt(s.mons[s.lead] || 0);
-    $('s5-hero-img').src = img('/game/' + s.lead + '.png');
-    $('s5-foe-img').src = img('/game/' + foe + '.png'); $('s5-foe-name').textContent = a.kt[foe].n; $('s5-foefill').style.width = '100%';
-    $('s5-foe').className = '';
+    $('s5-hero-img').src = img('/game/' + s.lead + '.png'); $('s5-hero').className = '';
     $('s5-res-img').src = r.img; $('s5-res-name').textContent = r.name;
+    $('s5-foe').className = 's5-hidden';
     $('s5-resident').className = 's5-asking';
-    $('s5-bubble').textContent = '?';
     $('s5-lvl').textContent = '第 ' + l.n + ' 關';
     $('s5-gold').textContent = s.gold;
-    // 句子：物品單字以藍色標出
-    $('s5-sentence').innerHTML = l.text.replace(new RegExp('\\b(' + l.key + ')\\b', 'i'), '<em>$1</em>');
-    var w = $('s5-word'); w.innerHTML = l.word.split('').map(function (c, i) { return '<b style="animation-delay:' + (0.2 + i * 0.12).toFixed(2) + 's">' + c + '</b>'; }).join('');
+    $('s5-combo').className = '';
+    updateHp(); hideAnswer();
+    banner('居民委託！');
+    nextQuestion();
+  }
+  function steps() {
+    var h = '';
+    for (var k = 0; k < DELIVERIES; k++) h += '<i class="' + (S.phase !== 'deliver' || k < S.i ? 's5-ok' : k === S.i ? 's5-now' : '') + '">📦</i>';
+    h += '<i class="' + (S.phase === 'battle' ? 's5-now' : '') + '">⚔️</i>';
+    $('s5-steps').innerHTML = h;
+  }
+  // 戰鬥題：從本關單字中出題，並適度加入錯題池裡的物品
+  function battleQ() {
+    var keys = S.l.qs.map(function (q) { return q.key; });
+    var pool = SH().Stats.pool().filter(function (k) { return ITEM[k] && keys.indexOf(k) < 0; });
+    if (pool.length && Math.random() < 0.35) keys = keys.concat(pool.slice(0, 2));
+    var last = S.q && S.q.key, cand = keys.filter(function (k) { return k !== last; });
+    var key = cand[Math.floor(Math.random() * cand.length)];
+    return makeQ(key, Math.random() < 0.5 ? 'bring' : 'get');
+  }
+  function nextQuestion() {
+    hideAnswer(); stopVoice();
+    S.wrongNow = 0;
+    S.q = S.phase === 'deliver' ? S.l.qs[S.i] : battleQ();
+    var q = S.q;
+    $('s5-sentence').innerHTML = q.text.replace(new RegExp('\\b(' + q.key + ')\\b', 'i'), '<em>$1</em>');
+    var w = $('s5-word'); w.innerHTML = q.word.split('').map(function (c, i) { return '<b style="animation-delay:' + (0.2 + i * 0.1).toFixed(2) + 's">' + c + '</b>'; }).join('');
     w.className = ''; void w.offsetWidth; w.className = 's5-show';
-    hideAnswer();
-    updateHp();
-    deal();
-    SH().wait(500).then(function () { if (S && S.l === l) { S.busy = false; say(); } });
+    $('s5-help').textContent = S.phase === 'deliver' ? '送貨任務 ' + (S.i + 1) + ' / ' + DELIVERIES + '：把正確的物品交給居民！' : '戰鬥中！把正確的物品交給居民，夥伴就會攻擊！';
+    $('s5-bubble').textContent = '?';
+    $('s5-resident').className = 's5-asking';
+    steps(); deal();
+    var me = S;
+    wait(450).then(function () { if (me === S) { S.busy = false; say(); } });
   }
   function updateHp() {
     var h = SH().HP.get(STAGE); $('s5-hp').textContent = h.hp; $('s5-hpmax').textContent = h.max;
     var f = $('s5-hpfill'), r = h.hp / h.max; f.style.width = (100 * r) + '%'; f.className = r > .5 ? 's5-good' : r > .25 ? 's5-mid' : 's5-low';
   }
-  // 四張圖片選項：每次發牌都重新隨機排列（含答錯後）
+  function updateFoe() { $('s5-foefill').style.width = (100 * S.foeHp / S.foeMax) + '%'; $('s5-foehp').textContent = S.foeHp + ' / ' + S.foeMax; }
+  // 四張物品圖片：每次出題都重新隨機排列
   function deal() {
-    var l = S.l, sh = SH().shuffle;
-    // 外觀太像的圖片不同時出現（例如杯子 cup 與水 water 都是透明玻璃杯）
-    var LOOKALIKE = { cup: ['water', 'milk', 'juice'], water: ['cup', 'milk', 'juice'], milk: ['cup', 'water'], juice: ['cup', 'water'], shoes: ['socks'], socks: ['shoes'], chair: ['table'], table: ['chair'], spoon: ['fork'], fork: ['spoon'], plate: ['cup'] };
-    var avoid = LOOKALIKE[l.key] || [];
-    var others = sh(wordList().filter(function (w) { return w.key !== l.key && avoid.indexOf(w.key) < 0; })).slice(0, 3);
-    var opts = sh([{ key: l.key, src: wordImg(l.key) }].concat(others));
+    var q = S.q, sh = SH().shuffle, avoid = LOOKALIKE[q.key] || [];
+    var others = sh(itemList().filter(function (w) { return w.key !== q.key && avoid.indexOf(w.key) < 0; })).slice(0, 3);
+    var opts = sh([{ key: q.key, src: wordImg(q.key) }].concat(others));
     var box = $('s5-cards'); box.innerHTML = '';
     opts.forEach(function (o) {
       var c = document.createElement('button'); c.type = 'button'; c.className = 's5-card'; c.setAttribute('data-key', o.key);
-      c.innerHTML = '<img src="' + o.src + '" alt="">';
-      c.setAttribute('aria-label', '物品圖片');
+      c.innerHTML = '<img src="' + o.src + '" alt="">'; c.setAttribute('aria-label', '物品圖片');
       c.addEventListener('pointerdown', function (e) { startDrag(e, c); });
       box.appendChild(c);
     });
   }
-  /* ---------- 拖曳：把圖片拖到居民身上 ---------- */
+  function banner(t) { var b = $('s5-banner'); b.textContent = t; b.className = ''; void b.offsetWidth; b.className = 's5-show'; }
+
+  /* ---------- 點選或拖曳：點一下圖片＝交給居民；也可以拖到居民身上 ---------- */
   var drag = null;
   function startDrag(e, c) {
     if (!S || S.busy || drag) return;
-    e.preventDefault();
-    SH().sfxUnlock();
+    e.preventDefault(); SH().sfxUnlock();
     var k = scale(), r = c.getBoundingClientRect();
     var ghost = c.cloneNode(true); ghost.className = 's5-card s5-ghost';
-    var sr = stage.getBoundingClientRect();
-    drag = { c: c, ghost: ghost, k: k, sr: sr, ox: (e.clientX - r.left) / k, oy: (e.clientY - r.top) / k, id: e.pointerId };
+    drag = { c: c, ghost: ghost, k: k, sr: stage.getBoundingClientRect(), ox: (e.clientX - r.left) / k, oy: (e.clientY - r.top) / k, id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false };
     stage.appendChild(ghost); c.classList.add('s5-lifted');
     moveGhost(e.clientX, e.clientY);
     window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
   }
   function moveGhost(x, y) {
     var d = drag; d.x = (x - d.sr.left) / d.k; d.y = (y - d.sr.top) / d.k;
+    if (Math.abs(x - d.sx) + Math.abs(y - d.sy) > 12) d.moved = true;
     d.ghost.style.left = (d.x - d.ox) + 'px'; d.ghost.style.top = (d.y - d.oy) + 'px';
     $('s5-resident').classList.toggle('s5-target', overResident(d.x, d.y));
   }
@@ -203,11 +253,10 @@
   function onUp(e) {
     if (!drag || e.pointerId !== drag.id) return;
     window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
-    var d = drag; drag = null; $('s5-resident').classList.remove('s5-target');
-    if (overResident(d.x, d.y)) { d.ghost.remove(); submit(d.c); }
-    else { d.ghost.remove(); d.c.classList.remove('s5-lifted'); } // 沒拖到居民身上：圖片回到原位，不算作答
+    var d = drag; drag = null; $('s5-resident').classList.remove('s5-target'); d.ghost.remove();
+    if (!d.moved || overResident(d.x, d.y)) submit(d.c);       // 點一下，或拖到居民身上
+    else d.c.classList.remove('s5-lifted');                     // 拖到別處：回到原位，不算作答
   }
-  // 遙控器 / 鍵盤：選圖片後按 OK（Enter）＝交給居民
   function onKey(e) {
     if (!isOpen) return;
     var k = e.key;
@@ -215,7 +264,7 @@
     var t = document.activeElement;
     if ((k === 'Enter' || k === ' ') && t && t.classList && t.classList.contains('s5-card')) { e.preventDefault(); e.stopPropagation(); if (S && !S.busy) submit(t); return; }
     if (/Arrow/.test(k)) {
-      var scope = $('s5-play').classList.contains('s5-on') ? $('s5-cards') : $('s5-nodes');
+      var scope = $('s5-result').classList.contains('s5-show') ? $('s5-result') : $('s5-play').classList.contains('s5-on') ? $('s5-cards') : $('s5-nodes');
       var list = Array.prototype.slice.call(scope.querySelectorAll('button'));
       var i = list.indexOf(t); e.preventDefault(); e.stopPropagation();
       var n = (k === 'ArrowRight' || k === 'ArrowDown') ? (list[i + 1] || list[0]) : (list[i - 1] || list[list.length - 1]);
@@ -226,73 +275,66 @@
   /* ---------- 作答（每題只算一次有效提交，作答中鎖住） ---------- */
   function submit(c) {
     if (!S || S.busy) return;
-    S.busy = true; S.tries++;
-    var ok = c.getAttribute('data-key') === S.l.key;
-    SH().Stats.answer(S.l.key, ok, 'stage5');
+    S.busy = true;
+    var ok = c.getAttribute('data-key') === S.q.key;
+    SH().Stats.answer(S.q.key, ok, 'stage5');
+    if (!S.results[S.q.key]) S.results[S.q.key] = ok && !S.wrongNow ? 'first' : 'retry';
+    if (!ok) S.results[S.q.key] = 'retry';
     if (ok) right(c); else wrong(c);
   }
   function right(c) {
-    var sh = SH(), me = S, a = A();
+    var sh = SH(), me = S;
     c.classList.add('s5-given');
     sh.sfx('ok');
-    $('s5-bubble').innerHTML = '<img src="' + wordImg(S.l.key) + '" alt="">';
+    S.combo = S.wrongNow ? 0 : S.combo + 1; S.maxCombo = Math.max(S.maxCombo, S.combo);
+    $('s5-bubble').innerHTML = '<img src="' + wordImg(S.q.key) + '" alt="">';
     $('s5-resident').className = 's5-happy';
-    floatText('Thank you!', $('s5-resident'));
-    sh.wait(1100).then(function () {
-      if (me !== S) throw 0;
-      // 夥伴發動攻擊，擊退在旁搗亂的怪獸
-      $('s5-hero').className = 's5-attack'; a.attack();
-      return sh.wait(450);
-    }).then(function () {
-      if (me !== S) throw 0;
-      sh.sfx('hit'); $('s5-foe').className = 's5-hit'; $('s5-foefill').style.width = '0%';
-      return sh.wait(700);
-    }).then(function () {
-      if (me !== S) throw 0;
-      $('s5-foe').className = 's5-down'; $('s5-hero').className = '';
-      sh.Stats.endRound(roundResult());
-      var first = !Prog.isCleared(S.l.n);
-      Prog.clear(S.l.n);
-      S.done = true; S.unlocked = first && S.l.n < 7 ? S.l.n + 1 : null;
-      var rw = reward();
-      sh.sfx('win');
-      return sh.wait(600).then(function () { if (me === S) result(rw); });
-    }).catch(function () {});
+    floatText(S.phase === 'deliver' ? 'Thank you!' : 'Great!', $('s5-resident'));
+    if (S.phase === 'deliver') {
+      S.i++; Prog.setQ(S.l.n, S.i);
+      wait(1000).then(function () {
+        if (me !== S) return;
+        if (S.i < DELIVERIES) return nextQuestion();
+        startBattle();
+      });
+    } else {
+      wait(700).then(function () { if (me === S) attack(); });
+    }
   }
-  function roundResult() { var r = {}; r[S.l.key] = S.wrongs === 0 ? 'first' : 'retry'; return r; }
-  // 原遊戲勝利獎勵（與第四階段相同數值）
-  function reward() {
-    var a = A(), v = a.get(), ball = (v.wins + 1) % 2 === 0;
-    var zw = {}; for (var k in (v.zoneWins || {})) zw[k] = v.zoneWins[k]; zw.sky = (zw.sky || 0) + 1;
-    var mons = {}; for (var m in v.mons) mons[m] = v.mons[m]; mons[v.lead] = (mons[v.lead] || 0) + 15;
-    a.set(Object.assign({}, v, { zoneWins: zw, wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: mons }));
-    var items = [{ kind: 'coin', n: 30 }]; if (ball) items.push({ kind: 'ball', n: 1 }); items.push({ kind: 'food', n: 1 }, { kind: 'xp', n: 15 });
-    a.reward(items, '完成居民委託！獲得獎勵');
-    $('s5-gold').textContent = a.get().gold;
-    return items;
-  }
+  // 答錯：第一次只給溫和提示（不扣血）；同一題再答錯才依 HP 規則扣血
   function wrong(c) {
-    var sh = SH(), me = S, l = S.l;
-    S.wrongs++;
+    var sh = SH(), me = S, q = S.q;
+    S.wrongs++; S.wrongNow++; S.combo = 0;
     c.classList.add('s5-no');
     sh.sfx('bad');
     $('s5-resident').className = 's5-wait'; $('s5-bubble').textContent = '…?';
-    // 夥伴受傷（普通題 −10）
-    var hit = sh.HP.damage(STAGE, sh.HP.damageTable.normal);
-    $('s5-hero').className = 's5-hurt'; floatText('-' + hit.dealt, $('s5-hero'), true); updateHp();
-    if (hit.revived) toast('✨ 復活石發光了！夥伴恢復了精神！');
-    showAnswer(l);
-    sayAnswer(l).then(function () { return sh.wait(1600); }).then(function () {
+    var dead = false;
+    if (S.wrongNow >= 2) {
+      var hit = sh.HP.damage(STAGE, sh.HP.damageTable.normal);
+      $('s5-hero').className = 's5-hurt'; floatText('-' + hit.dealt, $('s5-hero'), true); updateHp();
+      if (hit.revived) toast('✨ 復活石發光了！夥伴恢復了精神！');
+      dead = hit.hp <= 0;
+      showAnswer(q);  // 第二次答錯：顯示正確圖片與單字
+    } else {
+      hint(q);        // 第一次答錯：提示（再聽一次、單字閃爍）
+    }
+    say().then(function () { return wait(1300); }).then(function () {
       if (me !== S) return;
-      if (hit.hp <= 0) return rest();
+      if (dead) return rest();
       hideAnswer(); $('s5-hero').className = '';
       $('s5-resident').className = 's5-asking'; $('s5-bubble').textContent = '?';
-      deal(); S.busy = false; say(); // 重新挑戰：圖片重新隨機排列
+      deal(); S.busy = false; // 重新選擇：圖片重新排列
     });
   }
-  function showAnswer(l) {
+  function hint(q) {
     var el = $('s5-answer');
-    el.innerHTML = '<div class="s5-ans-t">正確答案是</div><img src="' + wordImg(l.key) + '" alt=""><div class="s5-ans-en">' + l.word + '</div><div class="s5-ans-zh">' + l.zh + '</div>';
+    el.innerHTML = '<div class="s5-ans-t">再聽一次喔！找找看</div><div class="s5-ans-en">' + q.word + '</div><div class="s5-ans-zh">' + q.zh + '</div>';
+    el.className = 's5-show s5-hint';
+    var w = $('s5-word'); w.className = ''; void w.offsetWidth; w.className = 's5-show s5-flash';
+  }
+  function showAnswer(q) {
+    var el = $('s5-answer');
+    el.innerHTML = '<div class="s5-ans-t">正確答案是</div><img src="' + wordImg(q.key) + '" alt=""><div class="s5-ans-en">' + q.word + '</div><div class="s5-ans-zh">' + q.zh + '</div>';
     el.className = 's5-show';
   }
   function hideAnswer() { $('s5-answer').className = ''; }
@@ -302,29 +344,107 @@
     $('s5-fx').appendChild(f); setTimeout(function () { f.remove(); }, 1400);
   }
 
-  /* ---------- 語音：Lauren（句子音檔尚未製作，找不到時安靜，不使用瀏覽器語音） ---------- */
+  /* ---------- 野生怪獸：多回合戰鬥（原公式 Vc / gg / pg） ---------- */
+  var FOE_ZONE = 2;    // 天空之島第一層：比照城堡山丘強度的怪獸 HP，需要多回合
+  var MIN_ROUNDS = 5;  // 怪獸 HP 至少是平均傷害 5 次的量（約需 4～7 回合，不會一次打倒）
+  function startBattle() {
+    var a = A(), s = a.get(), foe = S.foe;
+    var seen = {}; for (var k in s.seen) seen[k] = s.seen[k]; seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen }));
+    var lead = a.kt[s.lead], xp = s.mons[s.lead] || 0, dmg = Math.round((a.gg(lead, xp, false) * 2 + a.gg(lead, xp, true)) / 3 * 1.15); // 平均傷害（含大招與連擊）
+    var hp = a.Vc(a.kt[foe], FOE_ZONE);
+    S.foeMax = Math.max(hp, dmg * MIN_ROUNDS + 1); S.foeHp = S.foeMax;
+    S.phase = 'battle'; S.turn = 0;
+    $('s5-foe-img').src = img('/game/' + foe + '.png'); $('s5-foe-name').textContent = '野生 ' + a.kt[foe].n;
+    $('s5-foe').className = 's5-enter'; updateFoe();
+    banner('野生 ' + a.kt[foe].n + ' 出現了！');
+    SH().sfx('bad');
+    var me = S;
+    wait(1400).then(function () { if (me === S) nextQuestion(); });
+  }
+  function attack() {
+    var sh = SH(), a = A(), me = S, s = a.get(), lead = a.kt[s.lead], xp = s.mons[s.lead] || 0;
+    S.turn++;
+    // 原 Gg()：答對 correct+1、主力夥伴 +5 經驗；第 3 題倍數且 Lv.3 以上為大招
+    var crit = a.Kt(xp) >= 3 && (s.correct + 1) % 3 === 0;
+    var dmg = a.gg(lead, xp, crit);
+    if (S.combo >= 2) dmg = Math.round(dmg * Math.min(1.6, 1 + 0.15 * (S.combo - 1))); // 連續答對：額外傷害
+    var mons = {}; for (var m in s.mons) mons[m] = s.mons[m]; mons[s.lead] = xp + 5;
+    a.set(Object.assign({}, s, { correct: s.correct + 1, mons: mons }));
+    var skill = lead.s[crit ? 1 : 0];
+    $('s5-hero').className = 's5-attack'; a.attack();
+    if (S.combo >= 2) { var cb = $('s5-combo'); cb.textContent = S.combo + ' COMBO!'; cb.className = ''; void cb.offsetWidth; cb.className = 's5-show'; }
+    floatText(skill + '！', $('s5-hero'));
+    wait(450).then(function () {
+      if (me !== S) throw 0;
+      sh.sfx('hit'); $('s5-foe').className = 's5-hit';
+      S.foeHp = Math.max(0, S.foeHp - dmg); updateFoe();
+      floatText('-' + dmg, $('s5-foe'), true);
+      return wait(700);
+    }).then(function () {
+      if (me !== S) throw 0;
+      $('s5-hero').className = '';
+      if (S.foeHp <= 0) return win();
+      // 怪獸反擊（原 pg()）
+      $('s5-foe').className = 's5-strike';
+      return wait(350).then(function () {
+        if (me !== S) throw 0;
+        var hit = sh.HP.damage(STAGE, a.pg(0));
+        $('s5-hero').className = 's5-hurt'; sh.sfx('hit'); floatText('-' + hit.dealt, $('s5-hero'), true); updateHp();
+        if (hit.revived) toast('✨ 復活石發光了！夥伴恢復了精神！');
+        return wait(700).then(function () {
+          if (me !== S) throw 0;
+          $('s5-hero').className = ''; $('s5-foe').className = '';
+          if (hit.hp <= 0) return rest();
+          nextQuestion();
+        });
+      });
+    }).catch(function () {});
+  }
+  function win() {
+    var sh = SH(), me = S;
+    $('s5-foe').className = 's5-down';
+    sh.Stats.endRound(S.results);
+    var first = !Prog.isCleared(S.l.n);
+    Prog.clear(S.l.n);
+    S.unlocked = first && S.l.n < 7 ? S.l.n + 1 : null;
+    var heal = sh.HP.heal(STAGE, 30); // 居民的謝禮：恢復 30 HP（下一關才不會一開始就體力不足）
+    var rw = reward();
+    sh.sfx('win'); banner('VICTORY!');
+    wait(1200).then(function () { if (me === S) result(rw, heal); });
+  }
+  // 原遊戲勝利獎勵（與野生怪獸戰鬥 qg() / 第四階段相同數值）
+  function reward() {
+    var a = A(), v = a.get(), ball = (v.wins + 1) % 2 === 0;
+    var zw = {}; for (var k in (v.zoneWins || {})) zw[k] = v.zoneWins[k]; zw.sky = (zw.sky || 0) + 1;
+    var mons = {}; for (var m in v.mons) mons[m] = v.mons[m]; mons[v.lead] = (mons[v.lead] || 0) + 15;
+    a.set(Object.assign({}, v, { zoneWins: zw, wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: mons }));
+    var items = [{ kind: 'coin', n: 30 }]; if (ball) items.push({ kind: 'ball', n: 1 }); items.push({ kind: 'food', n: 1 }, { kind: 'xp', n: 15 });
+    a.reward(items, '關卡完成！獲得獎勵');
+    $('s5-gold').textContent = a.get().gold;
+    return items;
+  }
+
+  /* ---------- 語音：Lauren 句子音檔（尚未製作時安靜，不用瀏覽器語音；載入失敗不會卡住） ---------- */
   var voiceMissing = {};
   function say() {
-    if (!S) return Promise.resolve();
-    var src = S.l.audio;
-    var btn = $('s5-say');
-    if (voiceMissing[src]) { btn.classList.add('s5-mute'); return Promise.resolve(false); }
+    if (!S || !S.q) return Promise.resolve();
+    var src = S.q.audio, btn = $('s5-say');
+    btn.classList.toggle('s5-mute', !!voiceMissing[src]);
+    if (voiceMissing[src]) return Promise.resolve(false);
     return SH().Voice.play(src).then(function (ok) { if (SH().Voice.failed[src] === 'missing') { voiceMissing[src] = 1; btn.classList.add('s5-mute'); } return ok; });
   }
-  // 答錯：再播一次正確的完整句子（Lauren；不加入其他句型）
-  function sayAnswer(l) { return say(); }
   function stopVoice() { var s = SH(); if (s) s.Voice.stop(); }
 
-  /* ---------- 結果（可丟衝擊球捕捉怪獸） ---------- */
-  function result(items) {
+  /* ---------- 結算（可丟衝擊球捕捉怪獸） ---------- */
+  function result(items, hp) {
     var a = A(), v = a.get(), box = $('s5-result');
     var canCatch = S.foe !== 'magicdragon';
-    box.innerHTML = '<div class="s5-card-big"><div class="s5-ribbon">委託完成！</div>' +
-      '<img class="s5-r-res" src="' + resident(S.l).img + '" alt="">' +
-      '<div class="s5-r-t">' + resident(S.l).name + '：Thank you!</div>' +
-      '<div class="s5-r-word"><img src="' + wordImg(S.l.key) + '" alt="">' + S.l.word + ' <small>' + S.l.zh + '</small></div>' +
-      '<div class="s5-r-note">金幣 +30　怪獸食物 +1　經驗值 +15' + (items.length === 4 ? '　衝擊球 +1' : '') + '</div>' +
-      '<div class="s5-r-msg" id="s5-r-msg">' + (S.unlocked ? '🔓 第 ' + S.unlocked + ' 關開通了！' : S.l.n === 7 ? '🎉 天空之島第一區域全部完成！' : '') + '</div>' +
+    var words = S.l.qs.map(function (q) { return '<span class="' + (S.results[q.key] === 'first' ? '' : 's5-miss') + '"><img src="' + wordImg(q.key) + '" alt="">' + q.word + '</span>'; }).join('');
+    box.innerHTML = '<div class="s5-card-big"><div class="s5-ribbon">第 ' + S.l.n + ' 關完成！</div>' +
+      '<div class="s5-r-t">打敗了野生 ' + a.kt[S.foe].n + '！' + resident(S.l).name + '：Thank you!</div>' +
+      '<div class="s5-r-words">' + words + '</div>' +
+      '<div class="s5-r-note">金幣 +30　怪獸食物 +1　經驗值 +15' + (items.length === 4 ? '　衝擊球 +1' : '') + '　居民謝禮 ❤ +30（目前 ' + hp + '）　最高 COMBO ' + S.maxCombo + '</div>' +
+      '<div class="s5-r-msg" id="s5-r-msg">' + (S.unlocked ? '🔓 第 ' + S.unlocked + ' 關開通了！' : S.l.n === 7 ? '🎉 天空之島第一層全部完成！' : '') + '</div>' +
       '<div class="s5-row"><button class="s5-btn s5-sub" id="s5-r-map" type="button">回地圖</button>' +
       (canCatch ? '<button class="s5-btn s5-ball" id="s5-r-ball" type="button"' + (v.balls > 0 ? '' : ' disabled') + '>丟衝擊球捕捉 ' + a.kt[S.foe].n + '（剩 ' + v.balls + ' 顆）</button>' : '') +
       (S.l.n < 7 ? '<button class="s5-btn s5-go" id="s5-r-next" type="button">下一關</button>' : '') + '</div></div>';
@@ -334,7 +454,6 @@
     var bb = $('s5-r-ball'); if (bb) bb.addEventListener('click', throwBall);
     setTimeout(function () { try { (bb && !bb.disabled ? bb : nb || $('s5-r-map')).focus(); } catch (e) {} }, 60);
   }
-  // 與原遊戲 / 第四階段相同：戰勝後捕捉必定成功、消耗 1 顆衝擊球、可重複捕捉
   function throwBall() {
     var a = A(), v = a.get();
     if (!S || S.caught || v.balls <= 0) return;
@@ -343,16 +462,17 @@
     var seen = {}; for (var k in v.seen) seen[k] = v.seen[k]; seen[foe] = 1;
     a.set(Object.assign({}, v, { balls: v.balls - 1, mons: mons, seen: seen }));
     S.caught = true;
-    var n = window.__braveCatch ? (window.__braveCatch(foe), (window.BraveStage4 && window.BraveStage4.catchCount(foe)) || 1) : 1;
+    if (window.__braveCatch) window.__braveCatch(foe);
+    var n = (window.BraveStage4 && window.BraveStage4.catchCount(foe)) || 1;
     SH().sfx('catch');
     $('s5-r-ball').remove();
     $('s5-r-msg').textContent = (first ? '🎉 ' + a.kt[foe].n + ' 加入了你的隊伍！' : '🎉 又抓到一隻 ' + a.kt[foe].n + '！') + '　目前 ×' + n;
   }
-  // HP 歸零：夥伴回治療中心休息 → 本區未完成進度歸零、HP 補滿、從第 1 關重來（學習紀錄保留）
+  // HP 歸零：夥伴回治療中心休息 → 本層未完成進度歸零、HP 補滿、從第 1 關重來（學習紀錄保留）
   function rest() {
     var a = A(), s = a.get(), H = SH().HP;
-    hideAnswer();
-    SH().Stats.endRound(roundResult());
+    hideAnswer(); stopVoice();
+    SH().Stats.endRound(S.results);
     var reset = Prog.resetUnfinished(); H.restart(STAGE);
     var box = $('s5-result');
     box.innerHTML = '<div class="s5-card-big s5-rest"><div class="s5-sign">🏥 天空治療中心</div>' +
@@ -373,9 +493,14 @@
   }
   function close() { stopVoice(); S = null; isOpen = false; if (root) root.classList.remove('s5-open'); }
 
-  window.BraveSky = { open: open, close: close, isLocked: isLocked, levels: LEVELS, _state: function () { return S; }, _prog: Prog, _submit: function (key) { var c = document.querySelector('#s5-cards .s5-card[data-key="' + key + '"]'); if (c) submit(c); return !!c; } };
+  // 所有需要的 Lauren 句子音檔清單（給語音製作用）
+  function audioList() { var seen = {}, out = []; LEVELS.forEach(function (l) { l.qs.forEach(function (q) { if (!seen[q.audio]) { seen[q.audio] = 1; out.push({ file: q.audio, text: q.text }); } }); });
+    Object.keys(ITEM).forEach(function (k) { ['bring', 'get'].forEach(function (v) { var q = makeQ(k, v); if (!seen[q.audio]) { seen[q.audio] = 1; out.push({ file: q.audio, text: q.text }); } }); }); return out; }
 
-  // 直接網址：…/#sky
+  window.BraveSky = { open: open, close: close, isLocked: isLocked, levels: LEVELS, audioList: audioList, addFoes: function (ids) { ids.forEach(function (id) { if (NEW_FOES.indexOf(id) < 0) NEW_FOES.push(id); }); },
+    _state: function () { return S; }, _prog: Prog,
+    _submit: function (key) { var c = document.querySelector('#s5-cards .s5-card[data-key="' + key + '"]'); if (c) submit(c); return !!c; } };
+
   function route() {
     if (!/^#sky$/i.test(location.hash) && window.BRAVE_PREVIEW_ROUTE !== 'sky') return;
     var n = 0;
