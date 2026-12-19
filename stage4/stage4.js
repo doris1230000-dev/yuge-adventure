@@ -11,6 +11,7 @@
   'use strict';
 
   var AUDIO_DIR = 'audio/lauren/';
+  var WORD_DIR = 'audio/english/words/'; // 原遊戲的單字發音
   var LS_KEY = 'bpmf-wordstats-v1';
   var STATS_VERSION = 1;
   var ROUND_LEN = 5;
@@ -112,6 +113,7 @@
       // 版本相容：未來若升級欄位，在這裡遷移；目前 v1 只補齊缺少的欄位
       if (data.v !== STATS_VERSION) data.v = STATS_VERSION;
       if (typeof data.round !== 'number') data.round = 0;
+      if (!(data.pool instanceof Array)) data.pool = []; // 第四階段錯題池（新增欄位，舊資料自動補上）
       return data;
     }
     function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(data)); } catch (e) {} }
@@ -119,13 +121,19 @@
       var d = load(), w = BY_KEY[key];
       var r = d.words[key];
       if (!r) r = d.words[key] = { wrong: 0, right: 0, hints: 0, replays: 0, streak: 0, last: null, lastAt: 0, stage: w ? w.stage : 0 };
-      ['wrong', 'right', 'hints', 'replays', 'streak'].forEach(function (f) { if (typeof r[f] !== 'number') r[f] = 0; });
+      ['wrong', 'right', 'hints', 'replays', 'streak', 'listenRight', 'listenWrong', 'mastery', 'masteryRound'].forEach(function (f) { if (typeof r[f] !== 'number') r[f] = 0; });
       if (w) r.stage = w.stage;
       return r;
     }
     function answer(key, ok, src) {
       var r = rec(key);
       if (ok) { r.right++; } else { r.wrong++; r.streak = 0; }
+      if (src === 'stage4') {
+        // 第四階段聽力辨識：每個單字獨立的答對 / 答錯次數
+        if (ok) r.listenRight++; else r.listenWrong++;
+        var d = load();
+        if (!ok && d.pool.indexOf(key) < 0) d.pool.push(key); // 答錯 → 加入錯題池
+      }
       r.last = ok ? 'right' : 'wrong'; r.lastAt = Date.now(); r.src = src;
       save();
     }
@@ -136,13 +144,17 @@
       var d = load(); d.round++;
       Object.keys(results).forEach(function (k) {
         var r = rec(k);
-        if (results[k] === 'first') r.streak++;
-        else r.streak = 0;
+        if (results[k] === 'first') {
+          r.streak++;
+          // 熟練度：同一單字只有在「不同回合」第一次就聽對，才會提升（同一回合內的錯題複習不算）
+          if (r.masteryRound !== d.round) { r.mastery = Math.min(3, r.mastery + 1); r.masteryRound = d.round; }
+          var i = d.pool.indexOf(k); if (i >= 0) d.pool.splice(i, 1); // 在之後的回合聽對 → 離開錯題池
+        } else r.streak = 0;
       });
       save();
     }
     function get(key) { var d = load(); return d.words[key] || null; }
-    return { load: load, answer: answer, hint: hint, replay: replay, endRound: endRound, get: get, all: function () { return load().words; } };
+    return { pool: function () { return load().pool.slice(); }, load: load, answer: answer, hint: hint, replay: replay, endRound: endRound, get: get, all: function () { return load().words; } };
   })();
 
   // 原遊戲英文第 1～3 階段每次作答時呼叫（由 index.html 中的一行掛勾觸發）
@@ -176,6 +188,7 @@
     var r = Stats.get(w.key);
     if (!r) return 0;
     var s = 0, att = r.right + r.wrong;
+    if (Stats.pool().indexOf(w.key) >= 0) s += 3000;  // 錯題池優先
     if (r.wrong > 0) s += 1000 + r.wrong * 100;     // 1. 答錯過 2. 錯越多越前面
     s += r.hints * 40;                               // 3. 使用過提示
     if (att > 0) s += (1 - r.right / att) * 200;     // 4. 正確率越低越前面
@@ -291,6 +304,7 @@
           '<div class="s4-banner" id="s4-banner"></div>' +
           '<div id="s4-combo-burst"></div>' +
           '<div id="s4-wordshow" aria-live="polite"></div>' +
+          '<div id="s4-answer" aria-live="polite"></div>' +
         '</div>' +
         '<div id="s4-choices"></div>' +
         '<div id="s4-panel"><div class="s4-panel-head s4-panel-head">' +
@@ -450,7 +464,7 @@
     var seen = {}; for (var k in s.seen) seen[k] = s.seen[k]; seen[foeId] = 1;
     A.set(Object.assign({}, s, { seen: seen }));
     S = {
-      tier: tier, level: pickedTier, foe: foeId, zi: zi, qs: qs, q: 0, combo: 0, maxCombo: 0, mistakes: 0, hints: 0,
+      tier: tier, level: pickedTier, baseN: qs.length, review: {}, reviewCount: 0, foe: foeId, zi: zi, qs: qs, q: 0, combo: 0, maxCombo: 0, mistakes: 0, hints: 0,
       foeMax: A.Vc(A.kt[foeId], zi), myMax: A.k2(lead, xp), busy: true, frozen: false, results: {}, wrongNow: 0, dead: false
     };
     S.foeHp = S.foeMax; S.myHp = S.myMax;
@@ -466,6 +480,7 @@
   function updateHud() {
     if (!S) return;
     $('s4-q-now').textContent = Math.min(S.q + 1, S.qs.length);
+    $('s4-q-total').textContent = S.qs.length;
     $('s4-my-hp').textContent = S.myHp; $('s4-my-fill').style.width = (100 * S.myHp / S.myMax) + '%';
     $('s4-foe-hp').textContent = S.foeHp;
     $('s4-foe-fill').style.width = (100 * S.foeHp / S.foeMax) + '%'; $('s4-foe-ghost').style.width = (100 * S.foeHp / S.foeMax) + '%';
@@ -522,6 +537,16 @@
     if (S && !S.frozen) place(dt);
     rafId = balloons.length ? requestAnimationFrame(tick) : 0;
   }
+  function reshuffle() {
+    var alive = balloons.filter(function (o) { return o.alive && !o.el.classList.contains('s4-wrong'); });
+    var lanes = Math.min(balloons.length, 6), laneW = 1360 / lanes;
+    var slots = shuffle(balloons.map(function (_, i) { return i; }));
+    alive.forEach(function (o, i) {
+      var lane = slots[i] % lanes;
+      o.baseX = 120 + laneW * lane + laneW / 2 - 95 + (Math.random() - 0.5) * laneW * 0.2;
+      o.y = -60 - Math.random() * 260; o.ph = Math.random() * 6.28;
+    });
+  }
   function stopBalloons() { balloons = []; var b = $('s4-choices'); if (b) b.innerHTML = ''; }
   function balloonOf(el) { for (var i = 0; i < balloons.length; i++) if (balloons[i].el === el) return balloons[i]; return null; }
 
@@ -537,6 +562,7 @@
   function speak() { showWord(); return Voice.play(cur().audio); }
   function startQuestion() {
     S.busy = true; S.wrongNow = 0;
+    if (S.q >= S.baseN) banner('REVIEW!');
     updateHud();
     renderBalloons();
     var me = S;
@@ -572,6 +598,8 @@
     S.mistakes++; S.wrongNow++; S.combo = 0;
     S.results[w.key] = 'wrong';
     Stats.answer(w.key, false, 'stage4');
+    // 錯題稍後在本回合以氣球形式再出現一次（每回合最多 3 題複習）
+    if (!S.review[w.key] && S.reviewCount < 3) { S.review[w.key] = 1; S.reviewCount++; S.qs.push(w); }
     updateHud();
     btn.classList.add('s4-wrong');
     var o = balloonOf(btn);
@@ -579,11 +607,31 @@
     setTimeout(function () { if (o) o.alive = false; btn.classList.add('s4-gone'); }, 700);
     banner('TRY AGAIN!', true);
     setPose($('s4-foe'), 'taunt', 650);
-    // 溫和：答錯不扣血（與原遊戲相同），答錯 2 次自動給提示
     if (S.wrongNow >= 2) useHint();
+    // 答錯：顯示正確的圖片與英文單字，並播放正確單字的語音
     var me = S;
-    Voice.play(AUDIO_DIR + 'try_again.mp3').then(function () { if (me === S && !S.busy) speak(); });
+    S.busy = true; S.frozen = true;
+    showAnswerCard(w);
+    Voice.play(AUDIO_DIR + 'try_again.mp3').then(function () {
+      if (me !== S) return;
+      return Voice.play(w.audio); // Lauren 念正確單字
+    }).then(function () {
+      if (me !== S) return;
+      return wait(500);
+    }).then(function () {
+      if (me !== S) return;
+      hideAnswerCard();
+      reshuffle(); // 重新出題：隨機調整剩下氣球的位置
+      S.frozen = false; S.busy = false;
+      speak();
+    });
   }
+  function showAnswerCard(w) {
+    var el = $('s4-answer');
+    el.innerHTML = '<div class="s4-ans-t">正確答案是</div><img src="' + img(w.img) + '" alt=""><div class="s4-ans-en">' + w.en + '</div><div class="s4-ans-zh">' + w.zh + '</div>';
+    el.className = 's4-show';
+  }
+  function hideAnswerCard() { var el = $('s4-answer'); if (el) el.className = ''; }
 
   function correct(btn) {
     var A = api(), w = cur(), me = S;
@@ -602,6 +650,7 @@
     // 【整合衝突處理】原敵方 HP 不一定能在 5 題內打完 → 「氣球終結補正」：每題至少打掉「剩餘 HP ÷ 剩餘題數」
     dmg = Math.max(dmg, Math.ceil(S.foeHp / left));
     dmg = Math.min(dmg, S.foeHp);
+    if (left > 1) dmg = Math.max(1, Math.min(dmg, S.foeHp - (left - 1))); // 還有題目（含錯題複習）時不提早打倒
     var skill = lead.s[crit ? 1 : 0], lvUp = A.Kt(xp + 5) > A.Kt(xp);
     var mons = {}; for (var k in s.mons) mons[k] = s.mons[k]; mons[s.lead] = xp + 5;
     A.set(Object.assign({}, s, { correct: s.correct + 1, mons: mons }));
@@ -649,7 +698,7 @@
     }).then(function () {
       if (me !== S) throw 0;
       S.q++; S.frozen = false; stopBalloons(); hideWord();
-      if (S.q >= S.qs.length || S.foeHp <= 0) return victory();
+      if (S.q >= S.qs.length) return victory();
       startQuestion();
     }).catch(function () {});
   }
@@ -712,8 +761,12 @@
     var A = api(), me = S;
     S.busy = true;
     Stats.endRound(roundResults());
-    var firstClear = !Prog.isCleared(S.level);
-    Prog.clear(S.level);
+    // 解鎖條件：不是答完題數，而是聽力辨識表現 —— 原本 5 題中「第一次就聽對（不用提示）」至少 3 題
+    var firstTry = 0, base = S.qs.slice(0, S.baseN);
+    base.forEach(function (w) { if (S.results[w.key] === 'first' && !S.results[w.key + ':hint']) firstTry++; });
+    S.firstTry = firstTry; S.passNeed = Math.ceil(S.baseN * 0.6); S.passed = firstTry >= S.passNeed;
+    var firstClear = S.passed && !Prog.isCleared(S.level);
+    if (S.passed) Prog.clear(S.level);
     S.unlocked = firstClear && TIER_ORDER.indexOf(S.level) < TIER_ORDER.length - 1 ? TIER_ORDER[TIER_ORDER.indexOf(S.level) + 1] : null;
     $('s4-foe').className = 's4-monster s4-enemy s4-defeat';
     return wait(900).then(function () {
@@ -757,7 +810,8 @@
       box.appendChild(el);
     });
     $('s4-r-note').textContent = '金幣 +30　怪獸食物 +1　經驗值 +15' + (S.reward && S.reward.length === 4 ? '　衝擊球 +1' : '') + '　（最高 COMBO ' + S.maxCombo + '）';
-    $('s4-r-catch').textContent = S.unlocked ? '🔓 「' + S.unlocked + '」關卡開通了！' : '';
+    $('s4-r-catch').textContent = (S.unlocked ? '🔓 「' + S.unlocked + '」關卡開通了！' : '') +
+      (!S.passed ? '第一次就聽對 ' + S.firstTry + '／' + S.baseN + ' 題，要 ' + S.passNeed + ' 題以上才能開通下一關，再挑戰一次吧！' : '');
     var canCatch = S.foe !== 'magicdragon' && !S.caught;
     var bb = $('s4-r-ball');
     bb.style.display = canCatch ? '' : 'none';

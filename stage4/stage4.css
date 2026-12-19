@@ -232,3 +232,11 @@
 #s4-wordshow b{display:inline-block;font-size:76px;line-height:1;font-weight:900;color:#2382d8;-webkit-text-stroke:3px #fff;paint-order:stroke fill;
   opacity:0;transform:translateY(20px) scale(.4);animation:s4k-letter .35s cubic-bezier(.3,1.6,.5,1) forwards;font-family:"Arial Rounded MT Bold",ui-rounded,Arial,sans-serif}
 @keyframes s4k-letter{to{opacity:1;transform:none}}
+/* 答錯時顯示正確答案 */
+#s4-answer{position:absolute;left:50%;top:300px;transform:translate(-50%,0);z-index:10;display:none;flex-direction:column;align-items:center;pointer-events:none;
+  background:#fffdf4;border:6px solid #fff;border-radius:34px;padding:16px 46px 18px;box-shadow:0 8px 0 #c99b4a,0 16px 40px #0005}
+#s4-answer.s4-show{display:flex;animation:s4k-dealIn .35s}
+#s4-answer img{width:200px;height:200px;object-fit:contain}
+#s4-answer .s4-ans-t{font-size:28px;font-weight:900;color:#8a5a2a}
+#s4-answer .s4-ans-en{font-size:72px;font-weight:900;color:#2382d8;line-height:1.1}
+#s4-answer .s4-ans-zh{font-size:30px;font-weight:900;color:#8a5a2a}
