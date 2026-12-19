@@ -277,3 +277,24 @@
 .s4-wm-art{width:300px;height:170px;object-fit:cover;border-radius:20px;margin-bottom:8px}
 #s4 .s4-wm.s4-lock .s4-wm-art{filter:grayscale(1)}
 .s4-world-card .s4-isles{margin:10px 0}
+
+/* 進化 */
+.s4-evo-btn{margin-top:4px}
+.s4-evo-prog{display:block;font-size:.8rem;color:#7a5a2a;font-weight:800}
+.s4-evo-ov{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 45%,#5a7ac8,#1a2548 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.s4-evo-ov .s4-evo-t{position:absolute;top:8vh;left:0;right:0;text-align:center;font-size:min(7vw,56px);font-weight:900;color:#fff;text-shadow:0 4px 0 #2b4a9a}
+.s4-evo-ov img{position:absolute;left:50%;top:50%;width:min(60vw,52vh);height:min(60vw,52vh);object-fit:contain;transform:translate(-50%,-50%)}
+.s4-evo-ov .s4-evo-b{opacity:0;transform:translate(-50%,-50%) scale(.2)}
+.s4-evo-ov .s4-evo-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.s4-evo-ov .s4-evo-sp{position:absolute;left:0;right:0;bottom:12vh;text-align:center;font-size:min(8vw,60px);opacity:0;letter-spacing:20px}
+.s4-evo-glow .s4-evo-a{animation:s4evo-pulse .45s ease-in-out infinite alternate;filter:brightness(1.3) drop-shadow(0 0 30px #fff)}
+.s4-evo-flashing .s4-evo-a{filter:brightness(5) saturate(0);transition:filter .6s}
+.s4-evo-flashing .s4-evo-flash{animation:s4evo-flash .8s ease-in forwards}
+.s4-evo-new .s4-evo-a{display:none}
+.s4-evo-new .s4-evo-b{animation:s4evo-pop .8s cubic-bezier(.2,1.4,.4,1) forwards}
+.s4-evo-new .s4-evo-sp{opacity:1;transition:opacity .6s}
+.s4-evo-new .s4-evo-flash{animation:s4evo-fade 1s ease-out forwards}
+@keyframes s4evo-pulse{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.12)}}
+@keyframes s4evo-flash{0%{opacity:0}100%{opacity:1}}
+@keyframes s4evo-fade{0%{opacity:1}100%{opacity:0}}
+@keyframes s4evo-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}

@@ -58,12 +58,60 @@
     },
     canEvolve: function (id) { return Catch.count(id) >= EVOLVE_NEED; }
   };
+  /* ---------- 進化：同一種怪獸收服滿 5 隻 → 夥伴畫面按「進化」→ 變成新怪獸（5 隻合成 1 隻） ---------- */
+  var EVO_BASES = ['fox', 'turtle', 'rabbit', 'mouse', 'rock', 'bird', 'dino', 'cyclops', 'jelly', 'fireimp', 'rockgiant', 'frostghost', 'bee', 'octopus', 'icepenguin', 'horndino'];
+  window.BraveEvolve = {
+    need: EVOLVE_NEED,
+    bases: EVO_BASES,
+    ready: function (id) { var A = api(); return EVO_BASES.indexOf(id) >= 0 && !!(A && A.kt[id + '_evo']); },
+    can: function (id) { return window.BraveEvolve.ready(id) && Catch.count(id) >= EVOLVE_NEED; },
+    // 夥伴畫面：滿 5 隻顯示「進化」按鈕，未滿顯示進度（由修補後的原夥伴畫面呼叫）
+    btn: function (id, jsx) {
+      try {
+        if (!window.BraveEvolve.ready(id)) return null;
+        var n = Catch.count(id);
+        if (n >= EVOLVE_NEED) return jsx('button', { className: 'btn btn-gold btn-small s4-evo-btn', type: 'button', onClick: function () { window.BraveEvolve.go(id); }, children: '進化 ✨' });
+        return jsx('small', { className: 's4-evo-prog', children: '收服 ' + n + '/' + EVOLVE_NEED + ' 可進化' });
+      } catch (e) { return null; }
+    },
+    go: function (id) {
+      var A = api(), s = A && A.get(), E = window.BraveEvolve;
+      if (!s || !E.can(id)) return false;
+      var evo = id + '_evo', d = Catch.load();
+      var mons = {}; for (var k in s.mons) mons[k] = s.mons[k];
+      var xp = mons[id] || 0; mons[evo] = Math.max(mons[evo] || 0, xp);   // 等級、經驗保留
+      d.counts[id] = Math.max(0, (d.counts[id] || 0) - EVOLVE_NEED); d.counts[evo] = d.counts[evo] || 1;
+      if (d.counts[id] <= 0) delete mons[id];                              // 5 隻全部合成；多的還留著
+      var seen = {}; for (var j in s.seen) seen[j] = s.seen[j]; seen[evo] = 1;
+      var nxt = Object.assign({}, s, { mons: mons, seen: seen, lead: s.lead === id ? evo : s.lead });
+      try { localStorage.setItem(CATCH_KEY, JSON.stringify(d)); } catch (e) {}
+      A.set(nxt);
+      scene(id, evo, A.kt[id].n, A.kt[evo].n);
+      return true;
+    }
+  };
+  // 進化動畫：舊怪獸發光 → 白光 → 新怪獸出現（點一下可略過）
+  function scene(oldId, newId, oldName, newName) {
+    var A = api(), ov = document.createElement('div'); ov.className = 's4-evo-ov';
+    ov.innerHTML = '<div class="s4-evo-t">咦？' + oldName + ' 在發光！</div><img class="s4-evo-a" src="' + A.img('/game/' + oldId + '.png') + '" alt="">' +
+      '<img class="s4-evo-b" src="' + A.img('/game/' + newId + '.png') + '" alt=""><div class="s4-evo-flash"></div><div class="s4-evo-sp">✨ ✨ ✨</div>';
+    document.body.appendChild(ov);
+    var t = ov.querySelector('.s4-evo-t'), done = false;
+    function end() { if (done) return; done = true; ov.remove(); }
+    ov.addEventListener('click', end);
+    sfx('tap');
+    setTimeout(function () { ov.className = 's4-evo-ov s4-evo-glow'; }, 50);
+    setTimeout(function () { ov.className = 's4-evo-ov s4-evo-glow s4-evo-flashing'; sfx('win'); }, 2200);
+    setTimeout(function () { ov.className = 's4-evo-ov s4-evo-new'; t.textContent = '恭喜！進化成了「' + newName + '」！'; try { A.toast('🌟 ' + oldName + ' 進化成了 ' + newName + '！'); } catch (e) {} }, 3000);
+    setTimeout(end, 7500);
+  }
+
   // 原遊戲戰鬥捕捉成功時呼叫（index.html 修補 #11）
   window.__braveCatch = function (id) {
     try {
       var A = api(), n = Catch.add(id), name = A && A.kt[id] ? A.kt[id].n : id;
       if (!A) return;
-      if (n === EVOLVE_NEED) A.toast('🌟 ' + name + ' 已累積 ' + n + ' 隻，獲得進化資格！');
+      if (n === EVOLVE_NEED) A.toast('🌟 ' + name + ' 已累積 ' + n + ' 隻，獲得進化資格！到「夥伴」按進化');
       else if (n > 1) A.toast(name + ' ×' + n + (n < EVOLVE_NEED ? '（再 ' + (EVOLVE_NEED - n) + ' 隻可進化）' : '（可進化）'));
     } catch (e) {}
   };
@@ -961,8 +1009,8 @@
     $('s4-r-ball').style.display = 'none';
     var msg = first ? '🎉 ' + name + ' 加入了你的隊伍！' : '🎉 又抓到一隻 ' + name + '！';
     msg += '　目前 ×' + n;
-    msg += n >= EVOLVE_NEED ? '　🌟 已獲得進化資格！' : '（再 ' + (EVOLVE_NEED - n) + ' 隻可進化）';
-    if (n === EVOLVE_NEED) A.toast('🌟 ' + name + ' 已累積 ' + n + ' 隻，獲得進化資格！');
+    msg += n >= EVOLVE_NEED ? '　🌟 已獲得進化資格！到「夥伴」按進化' : '（再 ' + (EVOLVE_NEED - n) + ' 隻可進化）';
+    if (n === EVOLVE_NEED) A.toast('🌟 ' + name + ' 已累積 ' + n + ' 隻，獲得進化資格！到「夥伴」按進化');
     $('s4-r-catch').textContent = msg + (S.unlocked ? '　🔓 「' + S.unlocked + '」開通了！' : '');
   }
 
