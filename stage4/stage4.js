@@ -182,7 +182,7 @@
     function answer(key, ok, src) {
       var r = rec(key);
       if (ok) { r.right++; } else { r.wrong++; r.streak = 0; }
-      if (src === 'stage4') {
+      if (src === 'stage4' || src === 'stage5') {
         // 第四階段聽力辨識：每個單字獨立的答對 / 答錯次數
         if (ok) r.listenRight++; else r.listenWrong++;
         var d = load();
@@ -888,7 +888,7 @@
       '</div><button class="s4-btn-sub" id="s4-wm-back" type="button">關閉</button></div>';
     box.className = 's4-overlay s4-show';
     $('s4-wm-1').addEventListener('click', function () { box.className = 's4-overlay'; close(); });
-    $('s4-wm-2').addEventListener('click', function () { sfx(sky ? 'tap' : 'bad'); api().toast(sky ? '天空浮島王國的第五階段正在準備中，敬請期待！' : '先完成第四階段才能前往'); });
+    $('s4-wm-2').addEventListener('click', function () { if (sky && window.BraveSky) { box.className = 's4-overlay'; close(); window.BraveSky.open(); return; } sfx(sky ? 'tap' : 'bad'); api().toast(sky ? '天空浮島王國的第五階段正在準備中，敬請期待！' : '先完成第四階段才能前往'); });
     $('s4-wm-back').addEventListener('click', function () { box.className = 's4-overlay'; });
   }
   function roundResults() {
@@ -971,6 +971,8 @@
   (function seedLoop(n) { var A = api(); if (A && A.get()) { Catch.seed(); return; } if (n < 600) setTimeout(function () { seedLoop(n + 1); }, 1000); })(0);
 
   /* ---------- 對外 ---------- */
+  // 第五階段（天空之島）共用：學習紀錄、單字、語音、音效、HP、世界
+  window.BraveShared = { Stats: Stats, words: words, Voice: Voice, sfx: sfx, sfxUnlock: sfxUnlock, img: img, shuffle: shuffle, wait: wait, HP: HP, World: World, isLocked4: isLocked };
   window.BraveStage4 = {
     open: open, close: close, isLocked: isLocked, catchCount: function (id) { return Catch.count(id); }, canEvolve: function (id) { return Catch.canEvolve(id); },
     tag: function (t) { return (isLocked(t) ? '🔒' : Prog.isCleared(t) ? '⭐' : '') + '氣球・' + t; },
