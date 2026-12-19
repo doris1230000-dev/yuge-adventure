@@ -32,7 +32,9 @@
   var Prog = {
     load: function () { var d = null; try { d = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); } catch (e) {} if (!d || typeof d.cleared !== 'object') d = { v: 1, cleared: {} }; return d; },
     clear: function (t) { var d = Prog.load(); d.cleared[t] = true; try { localStorage.setItem(PROG_KEY, JSON.stringify(d)); } catch (e) {} },
-    isCleared: function (t) { return !!Prog.load().cleared[t]; }
+    isCleared: function (t) { return !!Prog.load().cleared[t]; },
+    // 戰敗：只重置「尚未完成」的本階段關卡進度（第四階段已全部完成就不重置）
+    resetUnfinished: function () { var d = Prog.load(); if (d.cleared['高級']) return false; d.cleared = {}; d.restarts = (d.restarts || 0) + 1; try { localStorage.setItem(PROG_KEY, JSON.stringify(d)); } catch (e) {} return true; }
   };
   /* ---------- 重複捕捉：同種怪獸累積數量（存放在獨立 key，不改原存檔結構） ---------- */
   var CATCH_KEY = 'bpmf-catches-v1';
@@ -64,6 +66,58 @@
       if (n === EVOLVE_NEED) A.toast('🌟 ' + name + ' 已累積 ' + n + ' 隻，獲得進化資格！');
       else if (n > 1) A.toast(name + ' ×' + n + (n < EVOLVE_NEED ? '（再 ' + (EVOLVE_NEED - n) + ' 隻可進化）' : '（可進化）'));
     } catch (e) {}
+  };
+
+  /* =========================================================
+   * 夥伴 HP 系統（第四階段起；第五階段以後沿用 BraveHP.xxx(階段編號)）
+   * 獨立存檔 bpmf-hp-v1，不改原存檔；學習紀錄另存 bpmf-wordstats-v1
+   * ========================================================= */
+  var HP_KEY = 'bpmf-hp-v1', HP_BASE = 100, HP_FROM_STAGE = 4;
+  var HP_DMG = { normal: 10, advanced: 15, boss: 20 };
+  // 道具資料結構（預留給商店；不覆蓋原商店商品，存在 bpmf-hp-v1.items）
+  var ITEMS = {
+    potion_s: { name: '小型生命藥水', heal: 20 },
+    potion_m: { name: '中型生命藥水', heal: 50 },
+    revive_stone: { name: '復活石', revive: true },
+    guard_charm: { name: '守護護符', nextHitCut: 0.5 },
+    armor: { name: '防禦盔甲', armorCut: 3, equip: true }
+  };
+  var HP = (function () {
+    function load() { var d = null; try { d = JSON.parse(localStorage.getItem(HP_KEY) || 'null'); } catch (e) {}
+      if (!d || typeof d !== 'object') d = {}; d.v = 1; if (typeof d.stages !== 'object' || !d.stages) d.stages = {}; if (typeof d.items !== 'object' || !d.items) d.items = {}; if (typeof d.equip !== 'object' || !d.equip) d.equip = {}; return d; }
+    function save(d) { try { localStorage.setItem(HP_KEY, JSON.stringify(d)); } catch (e) {} }
+    function st(d, n) { var r = d.stages[n]; if (!r || typeof r.hp !== 'number') r = d.stages[n] = { hp: HP_BASE, max: HP_BASE, run: 1, charm: 0 }; r.hp = Math.max(0, Math.min(r.max, r.hp)); return r; }
+    var api = {
+      active: function (n) { return n >= HP_FROM_STAGE; },
+      get: function (n) { var d = load(), r = st(d, n); save(d); return { hp: r.hp, max: r.max, run: r.run }; },
+      restart: function (n) { var d = load(), r = st(d, n); r.hp = r.max; r.run++; r.charm = 0; save(d); return r.hp; },  // 新階段 / 重新挑戰：補滿
+      damage: function (n, amount) {
+        var d = load(), r = st(d, n);
+        if (r.charm) { amount = Math.ceil(amount * (1 - ITEMS.guard_charm.nextHitCut)); r.charm = 0; }
+        if (d.equip.armor) amount = Math.max(1, amount - ITEMS.armor.armorCut);
+        r.hp = Math.max(0, r.hp - amount);
+        var revived = false;
+        if (r.hp === 0 && (d.items.revive_stone || 0) > 0) { d.items.revive_stone--; r.hp = Math.ceil(r.max / 2); revived = true; }
+        save(d); return { hp: r.hp, dealt: amount, revived: revived };
+      },
+      heal: function (n, amount) { var d = load(), r = st(d, n); r.hp = Math.min(r.max, r.hp + amount); save(d); return r.hp; },
+      addItem: function (id, k) { if (!ITEMS[id]) return 0; var d = load(); d.items[id] = (d.items[id] || 0) + (k || 1); save(d); return d.items[id]; },
+      useItem: function (n, id) { var d = load(), it = ITEMS[id]; if (!it || !(d.items[id] > 0)) return false; var r = st(d, n);
+        if (it.heal) r.hp = Math.min(r.max, r.hp + it.heal); else if (it.nextHitCut) r.charm = 1; else if (it.equip) { d.equip[id] = 1; } else return false;
+        d.items[id]--; save(d); return true; },
+      items: function () { return load().items; }, catalog: ITEMS, damageTable: HP_DMG
+    };
+    return api;
+  })();
+  window.BraveHP = HP;
+  function tierDamage(level) { var t = tierOf(level); return t === '高級' ? HP_DMG.boss : t === '進階' ? HP_DMG.advanced : HP_DMG.normal; }
+
+  /* ---------- 世界：第四階段完成 → 解鎖天空浮島王國 ---------- */
+  var WORLD_KEY = 'bpmf-world-v1';
+  var World = {
+    load: function () { var d = null; try { d = JSON.parse(localStorage.getItem(WORLD_KEY) || 'null'); } catch (e) {} if (!d || !(d.unlocked instanceof Array)) d = { v: 1, unlocked: ['world1'], current: 'world1' }; return d; },
+    unlock: function (id) { var d = World.load(); if (d.unlocked.indexOf(id) < 0) d.unlocked.push(id); d.current = id; try { localStorage.setItem(WORLD_KEY, JSON.stringify(d)); } catch (e) {} },
+    has: function (id) { return World.load().unlocked.indexOf(id) >= 0; }
   };
 
   function prevTier(t) { var i = TIER_ORDER.indexOf(t); return i > 0 ? TIER_ORDER[i - 1] : null; }
@@ -321,10 +375,13 @@
           '<div class="s4-title-tag" id="s4-st-tag"></div>' +
           '<div class="s4-diff" id="s4-diff"></div>' +
           '<div class="s4-btn-row"><button class="s4-btn-sub" id="s4-st-back" type="button">回地圖</button>' +
+          '<button class="s4-btn-sub" id="s4-st-world" type="button">🌍 世界地圖</button>' +
           '<button class="s4-btn-big" id="s4-st-go" type="button">開始戰鬥！</button></div>' +
           '<div class="s4-title-hint">聽 Lauren 老師說英文 → 點破裝著答案的氣球 🎈</div>' +
         '</div></div>' +
         // 結果畫面
+        '<div class="s4-overlay" id="s4-rest"></div>' +
+        '<div class="s4-overlay" id="s4-world"></div>' +
         '<div class="s4-overlay" id="s4-result"><div class="s4-result-card">' +
           '<div class="s4-result-ribbon">VICTORY!</div>' +
           '<div class="s4-result-title" id="s4-r-title">打贏了！</div>' +
@@ -345,9 +402,12 @@
     $('s4-btn-hint').addEventListener('click', onHint);
     $('s4-btn-back').addEventListener('click', close);
     $('s4-st-back').addEventListener('click', close);
-    $('s4-r-map').addEventListener('click', close);
+    // 第四階段完成：先看第一世界通關動畫，不能直接跳過
+    function worldFirst(fn) { return function () { if (S && S.worldPending) { worldClear(); return; } fn(); }; }
+    $('s4-r-map').addEventListener('click', worldFirst(close));
     $('s4-st-go').addEventListener('click', function () { begin(); });
-    $('s4-r-again').addEventListener('click', function () { showStart(S ? S.level : '初級1'); });
+    $('s4-st-world').addEventListener('click', function () { showWorldMap(); });
+    $('s4-r-again').addEventListener('click', worldFirst(function () { showStart(S ? S.level : '初級1'); }));
     $('s4-r-ball').addEventListener('click', throwBall);
     // 鍵盤 / 電視遙控器：第四階段開啟時，按鍵不傳給地圖
     window.addEventListener('keydown', onKey, true);
@@ -418,7 +478,7 @@
     pendingFoe = chooseFoe(tier);
     $('s4-st-hero').src = img('/game/' + s.lead + '.png');
     $('s4-st-foe').src = img('/game/' + pendingFoe + '.png');
-    $('s4-st-tag').textContent = A.kt[s.lead].n + '  VS  ' + A.kt[pendingFoe].n;
+    $('s4-st-tag').textContent = A.kt[s.lead].n + ' ❤ ' + HP.get(4).hp + '/' + HP_BASE + '  VS  ' + A.kt[pendingFoe].n;
     var d = $('s4-diff'); d.innerHTML = '';
     TIER_ORDER.forEach(function (t) {
       var b = document.createElement('button');
@@ -444,7 +504,7 @@
     $('s4-my-name').textContent = lead.n; $('s4-my-lv').textContent = 'Lv.' + A.Kt(xp); $('s4-my-type').textContent = lead.t;
     $('s4-foe-name').textContent = foe.n; $('s4-foe-type').textContent = foe.t;
     var my = A.k2(lead, xp), fh = A.Vc(foe, zi);
-    $('s4-my-hp').textContent = my; $('s4-my-max').textContent = my; $('s4-my-fill').style.width = '100%';
+    var hpn = HP.get(4); $('s4-my-hp').textContent = hpn.hp; $('s4-my-max').textContent = hpn.max; $('s4-my-fill').style.width = (100 * hpn.hp / hpn.max) + '%';
     $('s4-foe-hp').textContent = fh; $('s4-foe-max').textContent = fh; $('s4-foe-fill').style.width = '100%'; $('s4-foe-ghost').style.width = '100%';
     $('s4-hero').className = 's4-monster s4-hero s4-idle'; $('s4-foe').className = 's4-monster s4-enemy s4-idle';
     $('s4-tier-label').textContent = pickedTier;
@@ -467,7 +527,10 @@
       tier: tier, level: pickedTier, baseN: qs.length, review: {}, reviewCount: 0, foe: foeId, zi: zi, qs: qs, q: 0, combo: 0, maxCombo: 0, mistakes: 0, hints: 0,
       foeMax: A.Vc(A.kt[foeId], zi), myMax: A.k2(lead, xp), busy: true, frozen: false, results: {}, wrongNow: 0, dead: false
     };
-    S.foeHp = S.foeMax; S.myHp = S.myMax;
+    var noneCleared = !TIER_ORDER.some(function (t) { return Prog.isCleared(t); });
+    if (noneCleared && pickedTier === TIER_ORDER[0]) HP.restart(4); // 新階段開始：補滿
+    var hp = HP.get(4); S.myHp = hp.hp; S.myMax = hp.max; S.foeHp = S.foeMax;
+    if (S.myHp <= 0) { S.myHp = HP.restart(4); }
     $('s4-q-total').textContent = qs.length;
     var list = qs.map(function (w) { return w.audio; }).concat([AUDIO_DIR + 'try_again.mp3', AUDIO_DIR + 'awesome.mp3', AUDIO_DIR + 'combo.mp3', AUDIO_DIR + 'victory.mp3', AUDIO_DIR + 'intro.mp3']);
     Voice.preload(list);
@@ -482,6 +545,7 @@
     $('s4-q-now').textContent = Math.min(S.q + 1, S.qs.length);
     $('s4-q-total').textContent = S.qs.length;
     $('s4-my-hp').textContent = S.myHp; $('s4-my-fill').style.width = (100 * S.myHp / S.myMax) + '%';
+    var ratio = S.myHp / S.myMax; $('s4-my-fill').className = 's4-hp-fill ' + (ratio > 0.5 ? 's4-hp-good' : ratio > 0.25 ? 's4-hp-mid' : 's4-hp-low');
     $('s4-foe-hp').textContent = S.foeHp;
     $('s4-foe-fill').style.width = (100 * S.foeHp / S.foeMax) + '%'; $('s4-foe-ghost').style.width = (100 * S.foeHp / S.foeMax) + '%';
     $('s4-combo').textContent = S.combo;
@@ -598,6 +662,9 @@
     S.mistakes++; S.wrongNow++; S.combo = 0;
     S.results[w.key] = 'wrong';
     Stats.answer(w.key, false, 'stage4');
+    S.busy = true; // 同一顆氣球 / 連點只算一次
+    var hit = HP.damage(4, tierDamage(S.level));
+    S.myHp = hit.hp; hurtHero(hit.dealt, hit.revived);
     // 錯題稍後在本回合以氣球形式再出現一次（每回合最多 3 題複習）
     if (!S.review[w.key] && S.reviewCount < 3) { S.review[w.key] = 1; S.reviewCount++; S.qs.push(w); }
     updateHud();
@@ -612,6 +679,9 @@
     var me = S;
     S.busy = true; S.frozen = true;
     showAnswerCard(w);
+    if (S.myHp <= 0) { // HP 歸零：立即停止本關
+      return Voice.play(w.audio).then(function () { if (me === S) defeat(); });
+    }
     Voice.play(AUDIO_DIR + 'try_again.mp3').then(function () {
       if (me !== S) return;
       return Voice.play(w.audio); // Lauren 念正確單字
@@ -625,6 +695,36 @@
       S.frozen = false; S.busy = false;
       speak();
     });
+  }
+  function hurtHero(n, revived) {
+    var fx = $('s4-fx-layer'), c = centerOf($('s4-hero'));
+    sfx('hit'); setPose($('s4-hero'), 'hurt', 600); restartAnim($('s4-my-fill').parentNode, 's4-shake');
+    var d = document.createElement('div'); d.className = 's4-dmg s4-dmg-me'; d.textContent = '-' + n;
+    d.style.left = (c.x - 60) + 'px'; d.style.top = (c.y - 190) + 'px'; fx.appendChild(d);
+    setTimeout(function () { d.remove(); }, 1200);
+    updateHud();
+    if (revived) api().toast('✨ 復活石發光了！夥伴恢復了精神！');
+  }
+  // 戰敗：夥伴回到治療中心休息（不是受傷或消失）
+  function defeat() {
+    var me = S; S.busy = true; S.dead = true; S.frozen = true; stopBalloons(); hideWord(); hideAnswerCard(); Voice.stop();
+    var A = api(), s = A.get();
+    var right = 0, wrongN = 0; Object.keys(S.results).forEach(function (k) { if (k.indexOf(':') > 0) return; if (S.results[k] === 'first') right++; else wrongN++; });
+    Stats.endRound(roundResults()); // 學習紀錄保留（熟練度、錯題池不清除）
+    var reset = Prog.resetUnfinished();
+    HP.restart(4); // 重新挑戰時 HP 恢復完整
+    $('s4-hero').className = 's4-monster s4-hero s4-rest';
+    var box = $('s4-rest');
+    box.innerHTML = '<div class="s4-rest-card"><div class="s4-rest-sign">🏥 治療中心</div>' +
+      '<div class="s4-rest-bed"><img src="' + img('/game/' + s.lead + '.png') + '" alt=""><span class="s4-zz">Z z z</span><div class="s4-rest-blanket"></div></div>' +
+      '<div class="s4-rest-title">' + A.kt[s.lead].n + ' 累了，回治療中心休息一下</div>' +
+      '<div class="s4-rest-stat">這次答對 <b>' + right + '</b> 題　答錯 <b>' + wrongN + '</b> 題　（學到的單字都有記下來喔！）</div>' +
+      '<div class="s4-rest-note">' + (reset ? '休息好了，從第四階段的第一關重新出發！體力已經補滿 ❤ ' + HP_BASE : '體力已經補滿 ❤ ' + HP_BASE) + '</div>' +
+      '<button class="s4-btn-big" id="s4-rest-go" type="button">休息好了，重新出發！</button></div>';
+    box.className = 's4-overlay s4-show';
+    sfx('bad');
+    $('s4-rest-go').addEventListener('click', function () { box.className = 's4-overlay'; S = null; showStart(TIER_ORDER[0]); });
+    setTimeout(function () { try { $('s4-rest-go').focus(); } catch (e) {} }, 60);
   }
   function showAnswerCard(w) {
     var el = $('s4-answer');
@@ -683,14 +783,7 @@
     }).then(function () {
       if (me !== S) throw 0;
       // 原遊戲：沒打倒時敵人會反擊（pg），我方 HP 最低保持 1，不會輸
-      if (S.foeHp > 0) {
-        return wait(350).then(function () {
-          S.myHp = Math.max(1, S.myHp - A.pg(S.zi));
-          setPose($('s4-foe'), 'taunt', 500);
-          setTimeout(function () { setPose($('s4-hero'), 'hurt', 500); sfx('hit'); updateHud(); }, 250);
-          return wait(500);
-        });
-      }
+      // 第四階段 HP 規則：答對不扣夥伴 HP（不再有反擊）
     }).then(function () {
       if (me !== S) throw 0;
       var praise = S.combo >= 3 && S.foeHp > 0 ? 'combo.mp3' : (S.q % 2 ? 'awesome.mp3' : 'great_job.mp3');
@@ -775,8 +868,28 @@
       banner('VICTORY!'); sfx('win');
       grantReward();
       Voice.play(AUDIO_DIR + 'victory.mp3');
-      return wait(2000).then(function () { if (me === S) showResult(); });
+      return wait(2000).then(function () { if (me !== S) return; showResult(); if (firstClear && S.level === '高級') { World.unlock('sky'); HP.restart(5); S.worldPending = true; } });
     });
+  }
+  function worldClear() {
+    if (S) S.worldPending = false; overlay('s4-result', false);
+    var box = $('s4-world');
+    box.innerHTML = '<div class="s4-world-card"><div class="s4-world-fw">🎆</div><div class="s4-world-title">第一世界 通關！</div>' +
+      '<div class="s4-world-sub">天空浮島王國 解鎖了！</div><div class="s4-isles"><span>☁️</span><span class="s4-isle">🏝️</span><span>☁️</span><span class="s4-isle s4-isle2">🏰</span><span>☁️</span></div>' +
+      '<button class="s4-btn-big" id="s4-world-go" type="button">前往世界地圖</button></div>';
+    box.className = 's4-overlay s4-show'; sfx('win');
+    $('s4-world-go').addEventListener('click', function () { showWorldMap(); });
+  }
+  function showWorldMap() {
+    var box = $('s4-world'), sky = World.has('sky');
+    box.innerHTML = '<div class="s4-worldmap"><div class="s4-world-title">🌍 世界地圖</div><div class="s4-wm-row">' +
+      '<button class="s4-wm" id="s4-wm-1" type="button"><span class="s4-wm-ic">🌳</span>第一世界<small>勇者大陸（可隨時回來）</small></button>' +
+      '<button class="s4-wm s4-wm-sky' + (sky ? '' : ' s4-lock') + '" id="s4-wm-2" type="button"><span class="s4-wm-ic">🏝️</span>天空浮島王國<small>' + (sky ? '第五階段・準備中 ❤ ' + HP.get(5).hp + '/' + HP_BASE : '🔒 完成第四階段解鎖') + '</small></button>' +
+      '</div><button class="s4-btn-sub" id="s4-wm-back" type="button">關閉</button></div>';
+    box.className = 's4-overlay s4-show';
+    $('s4-wm-1').addEventListener('click', function () { box.className = 's4-overlay'; close(); });
+    $('s4-wm-2').addEventListener('click', function () { sfx(sky ? 'tap' : 'bad'); api().toast(sky ? '天空浮島王國的第五階段正在準備中，敬請期待！' : '先完成第四階段才能前往'); });
+    $('s4-wm-back').addEventListener('click', function () { box.className = 's4-overlay'; });
   }
   function roundResults() {
     var r = {};
@@ -862,6 +975,7 @@
     open: open, close: close, isLocked: isLocked, catchCount: function (id) { return Catch.count(id); }, canEvolve: function (id) { return Catch.canEvolve(id); },
     tag: function (t) { return (isLocked(t) ? '🔒' : Prog.isCleared(t) ? '⭐' : '') + '氣球・' + t; },
     // 測試 / 整合報告用（不影響遊戲）
+    hp: HP, world: World,
     _debug: { words: words, learned: learned, pickRound: pickRound, score: score, stats: function () { return Stats.load(); }, voiceFailed: Voice.failed, state: function () { return S; } }
   };
 
