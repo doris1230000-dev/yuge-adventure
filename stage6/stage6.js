@@ -42,7 +42,7 @@
     isCleared: function (n) { return !!Prog.load().cleared[n]; },
     allDone: function () { var d = Prog.load(); return LEVELS.every(function (l) { return d.cleared[l.n]; }); }
   };
-  function worldOpen() { var k = window.BraveSky; return !!(k && k.allDone && k.allDone()) || !!window.BRAVE_PREVIEW_ROUTE; }
+  function worldOpen() { var k = window.BraveSky; return !!(k && k.allDone && k.allDone()) || !!window.BRAVE_PREVIEW_ROUTE || /^#sky2$/i.test(location.hash); } // 直接網址 #sky2 可跳過第一層檢查，方便測試；第二層內部關卡仍須依序解鎖
   function isLocked(n) { if (!worldOpen()) return true; return n > 1 && !Prog.isCleared(n - 1); }
 
   function $(id) { return document.getElementById(id); }
