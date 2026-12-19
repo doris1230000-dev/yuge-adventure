@@ -875,7 +875,7 @@
     if (S) S.worldPending = false; overlay('s4-result', false);
     var box = $('s4-world');
     box.innerHTML = '<div class="s4-world-card"><div class="s4-world-fw">🎆</div><div class="s4-world-title">第一世界 通關！</div>' +
-      '<div class="s4-world-sub">天空浮島王國 解鎖了！</div><div class="s4-isles"><span>☁️</span><span class="s4-isle">🏝️</span><span>☁️</span><span class="s4-isle s4-isle2">🏰</span><span>☁️</span></div>' +
+      '<div class="s4-world-sub">天空浮島王國 解鎖了！</div><div class="s4-isles"><img class="s4-sky-art" src="stage4/img/sky-kingdom.jpg" alt="天空浮島王國"></div>' +
       '<button class="s4-btn-big" id="s4-world-go" type="button">前往世界地圖</button></div>';
     box.className = 's4-overlay s4-show'; sfx('win');
     $('s4-world-go').addEventListener('click', function () { showWorldMap(); });
@@ -884,7 +884,7 @@
     var box = $('s4-world'), sky = World.has('sky');
     box.innerHTML = '<div class="s4-worldmap"><div class="s4-world-title">🌍 世界地圖</div><div class="s4-wm-row">' +
       '<button class="s4-wm" id="s4-wm-1" type="button"><span class="s4-wm-ic">🌳</span>第一世界<small>勇者大陸（可隨時回來）</small></button>' +
-      '<button class="s4-wm s4-wm-sky' + (sky ? '' : ' s4-lock') + '" id="s4-wm-2" type="button"><span class="s4-wm-ic">🏝️</span>天空浮島王國<small>' + (sky ? '第五階段・準備中 ❤ ' + HP.get(5).hp + '/' + HP_BASE : '🔒 完成第四階段解鎖') + '</small></button>' +
+      '<button class="s4-wm s4-wm-sky' + (sky ? '' : ' s4-lock') + '" id="s4-wm-2" type="button"><img class="s4-wm-art" src="stage4/img/sky-kingdom.jpg" alt="">天空浮島王國<small>' + (sky ? '第五階段・準備中 ❤ ' + HP.get(5).hp + '/' + HP_BASE : '🔒 完成第四階段解鎖') + '</small></button>' +
       '</div><button class="s4-btn-sub" id="s4-wm-back" type="button">關閉</button></div>';
     box.className = 's4-overlay s4-show';
     $('s4-wm-1').addEventListener('click', function () { box.className = 's4-overlay'; close(); });

@@ -272,3 +272,8 @@
 #s4 .s4-wm-sky{background:#e2f2ff;color:#2a5a9a;box-shadow:0 8px 0 #8ec2ea}
 #s4 .s4-wm.s4-lock{filter:grayscale(.8);opacity:.7}
 .s4-wm-ic{font-size:80px}
+
+.s4-sky-art{width:520px;border-radius:30px;box-shadow:0 8px 30px #0004;animation:s4k-breathe 3s ease-in-out infinite}
+.s4-wm-art{width:300px;height:170px;object-fit:cover;border-radius:20px;margin-bottom:8px}
+#s4 .s4-wm.s4-lock .s4-wm-art{filter:grayscale(1)}
+.s4-world-card .s4-isles{margin:10px 0}
