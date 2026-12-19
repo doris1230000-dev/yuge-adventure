@@ -78,6 +78,7 @@
   var ITEMS = {
     potion_s: { name: '小型生命藥水', heal: 20 },
     potion_m: { name: '中型生命藥水', heal: 50 },
+    potion_red: { name: '紅色藥水', heal: 100, img: 'stage4/img/potion_red.png', price: 100 },
     revive_stone: { name: '復活石', revive: true },
     guard_charm: { name: '守護護符', nextHitCut: 0.5 },
     armor: { name: '防禦盔甲', armorCut: 3, equip: true }
@@ -110,6 +111,18 @@
     return api;
   })();
   window.BraveHP = HP;
+  // 商店：紅色藥水（100 金幣，回復 100 HP；存在 bpmf-hp-v1.items，不改原存檔的商品）
+  window.BravePotion = {
+    id: 'potion_red', price: ITEMS.potion_red.price, img: ITEMS.potion_red.img,
+    count: function () { return HP.items().potion_red || 0; },
+    buy: function () {
+      var A = api(), s = A && A.get(); if (!s) return false;
+      if (s.gold < ITEMS.potion_red.price) { A.sfx('bad'); A.toast('金幣不夠喔！紅色藥水要 ' + ITEMS.potion_red.price + ' 金幣'); return false; }
+      A.set(Object.assign({}, s, { gold: s.gold - ITEMS.potion_red.price }));
+      var n = HP.addItem('potion_red', 1); A.sfx('coin'); A.toast('買到紅色藥水！（現在有 ' + n + ' 瓶，戰鬥中可以喝，回復 100 HP）');
+      return true;
+    }
+  };
   function tierDamage(level) { var t = tierOf(level); return t === '高級' ? HP_DMG.boss : t === '進階' ? HP_DMG.advanced : HP_DMG.normal; }
 
   /* ---------- 世界：第四階段完成 → 解鎖天空浮島王國 ---------- */

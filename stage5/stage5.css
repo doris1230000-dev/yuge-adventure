@@ -182,3 +182,18 @@
 .s5-tip{left:600px!important;transform:none!important}
 #s5-r-ball{display:inline-flex;align-items:center;white-space:nowrap}
 .s5-ball-ico{margin:-14px 10px -14px -6px}
+
+/* 紅色藥水按鈕 */
+.s5-potion{position:absolute;left:40px;top:165px;width:96px;height:96px;padding:0;border:5px solid #fff;border-radius:50%;background:#fff3f3;box-shadow:0 6px 0 #d98a8a;cursor:pointer;z-index:6}
+.s5-potion img{width:78px;height:78px;margin-top:4px}
+.s5-potion b{position:absolute;right:-8px;bottom:-8px;min-width:38px;height:38px;border-radius:19px;background:#e2243a;color:#fff;font-size:24px;line-height:38px;border:3px solid #fff}
+.s5-potion.s5-empty{filter:grayscale(1);opacity:.55}
+.s5-potion.s5-glow{animation:s5k-pglow 1s ease-in-out infinite}
+@keyframes s5k-pglow{0%,100%{transform:scale(1);box-shadow:0 6px 0 #d98a8a}50%{transform:scale(1.1);box-shadow:0 0 26px 8px #ff5a6a}}
+#s5-hero.s5-heal img{filter:drop-shadow(0 0 26px #ff7a88) brightness(1.2)}
+/* 戰敗換夥伴 */
+.s5-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:1100px;margin:14px auto;max-height:330px;overflow:auto}
+.s5-pick-mon{width:150px;padding:8px;border:4px solid #cfe3f5;border-radius:22px;background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:22px;color:#2a4a7a}
+.s5-pick-mon img{width:110px;height:110px;object-fit:contain}
+.s5-pick-mon small{color:#7a8aa8;font-size:18px}
+.s5-pick-mon:hover,.s5-pick-mon:focus-visible{border-color:#ffb02e;transform:scale(1.05);outline:none}

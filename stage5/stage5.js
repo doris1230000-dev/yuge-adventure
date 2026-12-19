@@ -96,6 +96,7 @@
             '<div class="s5-me"><img id="s5-me-img" alt=""><div><div class="s5-me-name" id="s5-me-name"></div>' +
               '<div class="s5-me-hp">❤ <span id="s5-hp"></span> / <span id="s5-hpmax"></span></div><div class="s5-bar"><div id="s5-hpfill"></div></div></div></div>' +
             '<div class="s5-gold">🪙 <span id="s5-gold"></span></div>' +
+            '<button class="s5-potion" id="s5-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.png" alt=""><b id="s5-potion-n">0</b></button>' +
             '<div class="s5-steps" id="s5-steps"></div>' +
             '<div class="s5-lvl">天空之島<b id="s5-lvl"></b></div>' +
           '</div>' +
@@ -118,6 +119,7 @@
     stage = $('s5-stage');
     window.addEventListener('resize', fit);
     $('s5-home').addEventListener('click', close);
+    $('s5-potion').addEventListener('click', drinkPotion);
     [].forEach.call(root.querySelectorAll('.s5-dock-btn'), function (b) { b.addEventListener('click', function () { dock(b.getAttribute('data-label')); }); });
     $('s5-next').addEventListener('click', function () { tap(); toast(Prog.allDone() ? '天空之島第二層還在準備中，敬請期待！' : '先完成第一層的七個關卡，第二層才會開放喔！'); });
     $('s5-back').addEventListener('click', function () { tap(); showMap(); });
@@ -212,8 +214,20 @@
     var me = S;
     wait(450).then(function () { if (me === S) { S.busy = false; say(); } });
   }
+  function drinkPotion() {
+    var sh = SH(), h = sh.HP.get(STAGE);
+    if (!S || S.busy) return;
+    if (!window.BravePotion || !window.BravePotion.count()) { sh.sfx('bad'); toast('沒有紅色藥水了，可以到商店購買（100 金幣）'); return; }
+    if (h.hp >= h.max) { toast('夥伴的體力是滿的喔！'); return; }
+    sh.HP.useItem(STAGE, 'potion_red'); sh.sfx('coin');
+    floatText('+' + Math.min(100, h.max - h.hp), $('s5-hero')); $('s5-hero').className = 's5-heal';
+    setTimeout(function () { if ($('s5-hero').className === 's5-heal') $('s5-hero').className = ''; }, 900);
+    updateHp();
+  }
   function updateHp() {
     var h = SH().HP.get(STAGE); $('s5-hp').textContent = h.hp; $('s5-hpmax').textContent = h.max;
+    var pn = window.BravePotion ? window.BravePotion.count() : 0, pb = $('s5-potion');
+    $('s5-potion-n').textContent = pn; pb.classList.toggle('s5-empty', !pn); pb.classList.toggle('s5-glow', pn > 0 && h.hp <= h.max * 0.4);
     var f = $('s5-hpfill'), r = h.hp / h.max; f.style.width = (100 * r) + '%'; f.className = r > .5 ? 's5-good' : r > .25 ? 's5-mid' : 's5-low';
   }
   function updateFoe() { $('s5-foefill').style.width = (100 * S.foeHp / S.foeMax) + '%'; $('s5-foehp').textContent = S.foeHp + ' / ' + S.foeMax; }
@@ -302,16 +316,12 @@
     c.classList.add('s5-no');
     sh.sfx('bad');
     $('s5-resident').className = 's5-wait'; $('s5-bubble').textContent = '…?';
-    var dead = false;
-    if (S.wrongNow >= 2) {
-      var hit = sh.HP.damage(STAGE, sh.HP.damageTable.normal);
-      $('s5-hero').className = 's5-hurt'; floatText('-' + hit.dealt, $('s5-hero'), true); updateHp();
-      if (hit.revived) toast('✨ 復活石發光了！夥伴恢復了精神！');
-      dead = hit.hp <= 0;
-      showAnswer(q);  // 第二次答錯：顯示正確圖片與單字
-    } else {
-      hint(q);        // 第一次答錯：提示（再聽一次、單字閃爍）
-    }
+    // 每次答錯都扣 10 HP（避免亂按）；第一次給提示，第二次直接顯示答案
+    var hit = sh.HP.damage(STAGE, sh.HP.damageTable.normal);
+    $('s5-hero').className = 's5-hurt'; floatText('-' + hit.dealt, $('s5-hero'), true); updateHp();
+    if (hit.revived) toast('✨ 復活石發光了！夥伴恢復了精神！');
+    var dead = hit.hp <= 0;
+    if (S.wrongNow >= 2) showAnswer(q); else hint(q);
     say().then(function () { return wait(1300); }).then(function () {
       if (me !== S) return;
       if (dead) return rest();
@@ -494,21 +504,28 @@
     });
   }
   // HP 歸零：夥伴回治療中心休息 → 本層未完成進度歸零、HP 補滿、從第 1 關重來（學習紀錄保留）
+  // 夥伴 HP 歸零：回治療中心休息 → 換選一隻夥伴，這一關重新開始（學習紀錄保留）
   function rest() {
-    var a = A(), s = a.get(), H = SH().HP;
+    var a = A(), s = a.get(), H = SH().HP, tired = s.lead, l = S.l;
     hideAnswer(); stopVoice();
     SH().Stats.endRound(S.results);
-    var reset = Prog.resetUnfinished(); H.restart(STAGE);
+    Prog.setQ(l.n, 0); H.restart(STAGE);
+    var mine = Object.keys(s.mons).filter(function (k) { return s.mons[k] != null && a.kt[k]; });
+    var pick = mine.filter(function (k) { return k !== tired; }); if (!pick.length) pick = mine;
     var box = $('s5-result');
     box.innerHTML = '<div class="s5-card-big s5-rest"><div class="s5-sign">🏥 天空治療中心</div>' +
-      '<div class="s5-bed"><img src="' + img('/game/' + s.lead + '.png') + '" alt=""><span class="s5-zz">Z z z</span><div class="s5-blanket"></div></div>' +
-      '<div class="s5-r-t">' + a.kt[s.lead].n + ' 累了，回治療中心休息一下</div>' +
-      '<div class="s5-r-note">這一關答錯 ' + S.wrongs + ' 次（學過的單字都有記下來喔！）</div>' +
-      '<div class="s5-r-note">' + (reset ? '休息好了，從天空之島第 1 關重新出發！' : '') + '體力已經補滿 ❤ 100</div>' +
-      '<div class="s5-row"><button class="s5-btn s5-go" id="s5-rest-go" type="button">休息好了，重新出發！</button></div></div>';
+      '<div class="s5-bed"><img src="' + img('/game/' + tired + '.png') + '" alt=""><span class="s5-zz">Z z z</span><div class="s5-blanket"></div></div>' +
+      '<div class="s5-r-t">' + a.kt[tired].n + ' 累倒了，在治療中心休息</div>' +
+      '<div class="s5-r-note">請選一隻夥伴，第 ' + l.n + ' 關重新開始！（體力補滿 ❤ 100）</div>' +
+      '<div class="s5-pick">' + pick.map(function (k) {
+        return '<button class="s5-pick-mon" type="button" data-id="' + k + '"><img src="' + img('/game/' + k + '.png') + '" alt=""><span>' + a.kt[k].n + '</span><small>Lv.' + a.Kt(s.mons[k] || 0) + '</small></button>'; }).join('') + '</div>' +
+      '<div class="s5-row"><button class="s5-btn s5-sub" id="s5-rest-map" type="button">回地圖</button></div></div>';
     box.className = 's5-overlay s5-show';
-    $('s5-rest-go').addEventListener('click', function () { tap(); showMap(); });
-    setTimeout(function () { try { $('s5-rest-go').focus(); } catch (e) {} }, 60);
+    [].forEach.call(box.querySelectorAll('.s5-pick-mon'), function (b) {
+      b.addEventListener('click', function () { var v = a.get(); a.set(Object.assign({}, v, { lead: b.getAttribute('data-id') })); tap(); begin(l); });
+    });
+    $('s5-rest-map').addEventListener('click', function () { tap(); showMap(); });
+    setTimeout(function () { try { box.querySelector('.s5-pick-mon').focus(); } catch (e) {} }, 60);
   }
 
   function open() {
