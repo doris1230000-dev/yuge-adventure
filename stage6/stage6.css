@@ -1,0 +1,97 @@
+/* 天空之島第二層：字母方塊大作戰（沿用 stage5 的 s5-* 元件樣式） */
+#s6{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:#8fd0f5;
+  font-family:"Arial Rounded MT Bold",ui-rounded,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#3a2a10;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden}
+#s6.s6-open{display:flex}
+#s6 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#s6 img{display:block;-webkit-user-drag:none;pointer-events:none;max-width:none}
+:where(#s6) button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0;margin:0}
+#s6-stage{position:relative;width:1600px;height:900px;flex:none;transform-origin:center;overflow:hidden;border-radius:28px;box-shadow:0 20px 60px #0006}
+#s6 button:focus-visible{outline:6px solid #ffe04a;outline-offset:4px}
+
+/* 地圖 */
+.s6-title{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:linear-gradient(#ffffff,#e6f4ff);border:5px solid #fff;border-radius:999px;padding:6px 40px;font-size:40px;font-weight:900;color:#2a5aa0;text-align:center;box-shadow:0 6px 18px #0003;z-index:4}
+.s6-title small{display:block;font-size:22px;color:#7a5aa8}
+.s6-back1{position:absolute;left:24px;top:24px;z-index:5;background:linear-gradient(#5ab8ff,#2a7ad8);color:#fff;border:4px solid #fff;border-radius:999px;padding:10px 24px;font-size:26px;font-weight:900}
+.s6-next{position:absolute;left:1414px;top:130px;width:130px;height:170px;z-index:4}
+.s6-next span{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:#7a5aa8;color:#fff;border:3px solid #fff;border-radius:999px;padding:2px 14px;font-size:20px;font-weight:900;white-space:nowrap}
+.s6-next.s6-show span{background:#e8861a}
+.s6-node{position:absolute;width:140px;height:120px;transform:translate(-50%,-50%);border-radius:50%;z-index:4}
+.s6-node .s6-tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;border:3px solid #fff;border-radius:999px;padding:2px 14px;font-size:20px;font-weight:900;color:#fff;background:#3fa03a;box-shadow:0 3px 8px #0004}
+.s6-node.s6-open{animation:s6k-pulse 1.4s ease-in-out infinite}
+.s6-node.s6-open .s6-tag{background:#e8861a}
+.s6-node.s6-done .s6-tag{background:#3fa03a}
+.s6-node.s6-locked{background:#0003}
+.s6-node.s6-locked .s6-tag{background:#777}
+@keyframes s6k-pulse{50%{box-shadow:0 0 0 14px #fff6,0 0 40px #ffe04a}}
+.s6-tip{position:absolute;left:600px;bottom:40px;background:#fffc;border:4px solid #fff;border-radius:999px;padding:8px 26px;font-size:26px;font-weight:900;color:#2a5aa0;z-index:4}
+
+/* 戰鬥畫面 */
+.s6-hud{position:absolute;left:24px;right:24px;top:20px;display:flex;justify-content:space-between;align-items:flex-start;z-index:6}
+.s6-prog{background:#fffd;border:4px solid #fff;border-radius:22px;padding:6px 22px;text-align:center;font-size:24px;font-weight:900;color:#2a5aa0;box-shadow:0 4px 12px #0003}
+.s6-prog b{display:block;font-size:30px;color:#7a5aa8}
+.s6-prog i{font-style:normal;color:#ccc;font-size:28px;margin:0 1px}
+.s6-prog i.s6-ok{color:#ffb800}.s6-prog i.s6-now{color:#ff7a8a;animation:s6k-pulse2 1s infinite}
+@keyframes s6k-pulse2{50%{opacity:.4}}
+.s6-foebox{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.s6-foe-name{background:#fff;border-radius:999px;padding:2px 18px;font-size:24px;font-weight:900}
+#s6-foefill{height:100%;background:linear-gradient(#ff6a5a,#d83a2a);transition:width .6s}
+.s6-foebox b{font-size:22px;color:#fff;-webkit-text-stroke:1px #a03020;min-width:110px}
+#s6 .s5-potion{top:150px}
+#s6-sky{position:absolute;inset:0;z-index:4}
+#s6-hero{position:absolute;left:120px;top:470px;z-index:3}
+#s6-hero img{width:240px;height:240px;object-fit:contain;filter:drop-shadow(0 10px 10px #0004)}
+#s6-hero.s6-shoot img{animation:s6k-recoil .25s}
+#s6-hero.s6-attack{animation:s6k-dash .6s}
+@keyframes s6k-recoil{50%{transform:translateX(-12px) scale(1.05)}}
+@keyframes s6k-dash{50%{transform:translateX(600px) translateY(-140px) scale(1.1)}}
+#s6-foe{position:absolute;left:1220px;top:330px;z-index:3;transition:opacity .6s,transform .6s}
+#s6-foe img{width:300px;height:300px;object-fit:contain;filter:drop-shadow(0 10px 10px #0004);animation:s5k-sway 2s ease-in-out infinite}
+#s6-foe.s6-enter{animation:s6k-enter .8s}
+#s6-foe.s6-hit img{animation:s5k-shake .5s;filter:brightness(2)}
+#s6-foe.s6-down{opacity:.15;transform:translateY(40px) rotate(12deg)}
+@keyframes s6k-enter{from{transform:translateX(400px);opacity:0}}
+#s6-beams{position:absolute;inset:0;pointer-events:none;z-index:5}
+.s6-beam{position:absolute;height:12px;margin-top:-6px;transform-origin:0 50%;border-radius:6px;background:linear-gradient(90deg,#fff0,#ffe04a,#fff);box-shadow:0 0 18px #ffe04a;animation:s6k-beam .38s forwards}
+@keyframes s6k-beam{from{opacity:1}to{opacity:0}}
+#s6-fx{position:absolute;inset:0;pointer-events:none;z-index:9}
+
+/* 字母方塊 */
+.s6-block{position:absolute;left:0;top:0;width:96px;height:96px;border-radius:22px !important;
+  background:linear-gradient(145deg,var(--c1),var(--c2)) !important;border:5px solid #fff !important;
+  box-shadow:inset 0 -10px 0 #0002,inset 0 8px 0 #fff6,0 8px 0 #0003,0 12px 20px #0003;will-change:transform}
+.s6-block span{display:block;font-size:66px;line-height:84px;font-weight:900;color:#fff;font-family:"Arial Rounded MT Bold",Arial,sans-serif;
+  -webkit-text-stroke:3px #2a1a40;paint-order:stroke fill;animation:s6k-bob 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes s6k-bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+.s6-block.s6-glow{box-shadow:0 0 0 8px #ffe04a,0 0 40px #ffe04a !important}
+.s6-block.s6-no span{animation:s6k-no .45s}
+@keyframes s6k-no{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.s6-block.s6-pop{animation:s6k-pop .45s forwards}
+@keyframes s6k-pop{to{opacity:0;filter:brightness(2);scale:1.7}}
+.s6-block.s6-fade{transition:opacity .4s;opacity:0}
+
+/* 下方題目列 */
+.s6-bottom{position:absolute;left:330px;right:200px;bottom:18px;height:140px;display:flex;align-items:center;gap:16px;background:#fffe;border:5px solid #fff;border-radius:30px;padding:10px 20px;box-shadow:0 8px 24px #0004;z-index:6}
+.s6-say{width:96px;height:96px;flex:none;border-radius:50% !important;background:linear-gradient(#ffb84a,#e8861a) !important;border:4px solid #fff !important;font-size:46px;box-shadow:0 5px 0 #b05a10}
+.s6-say.s5-mute{filter:grayscale(1)}
+.s6-pic{width:110px;height:110px;object-fit:contain;flex:none}
+.s6-target{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.s6-word{display:flex;gap:6px}
+.s6-word b{font-size:42px;color:#bbb;font-weight:900;min-width:34px;text-align:center}
+.s6-word b.s6-got{color:#3fa03a}.s6-word b.s6-cur{color:#e2405a;text-decoration:underline}
+.s6-word b.s6-flash{animation:s6k-flash .6s 2}
+@keyframes s6k-flash{50%{transform:scale(1.5)}}
+.s6-slots{display:flex;gap:8px}
+.s6-slots i{width:58px;height:58px;border-radius:12px;border:4px dashed #9ab;font-style:normal;font-size:40px;font-weight:900;text-align:center;line-height:50px;color:#fff;background:#eef}
+.s6-slots i.s6-cur{border-color:#e2405a;border-style:solid;background:#fff0f2}
+.s6-slots i.s6-fill{border:4px solid #fff;background:linear-gradient(#7ad36a,#3fa03a);animation:s6k-flash .3s}
+.s6-hint{width:96px;height:110px;flex:none;border-radius:24px !important;background:linear-gradient(#fff6b0,#ffd84a) !important;border:4px solid #fff !important;font-size:44px;box-shadow:0 5px 0 #c8a000;line-height:1}
+.s6-hint small{display:block;font-size:20px;font-weight:900}
+#s6 .s5-back{bottom:40px;left:24px;font-size:22px;padding:10px 18px}
+#s6-msg{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:7;opacity:0;background:#fff;border:4px solid #3fa03a;border-radius:999px;padding:8px 30px;font-size:32px;font-weight:900;color:#2a7a2a;white-space:nowrap;pointer-events:none}
+#s6-msg.s6-show{animation:s6k-msg 2.2s forwards}
+#s6-msg.s6-bad{border-color:#e2405a;color:#c02040}
+@keyframes s6k-msg{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
+#s6-big{position:absolute;left:50%;top:230px;transform:translateX(-50%);z-index:8;display:none;flex-direction:column;align-items:center;background:#fff;border:6px solid #ffd84a;border-radius:36px;padding:18px 50px;box-shadow:0 10px 40px #0005}
+#s6-big.s6-show{display:flex;animation:s5k-letter .4s}
+#s6-big img{width:220px;height:220px;object-fit:contain}
+#s6-big b{font-size:72px;color:#2a5aa0;letter-spacing:6px}

@@ -243,7 +243,7 @@
     function answer(key, ok, src) {
       var r = rec(key);
       if (ok) { r.right++; } else { r.wrong++; r.streak = 0; }
-      if (src === 'stage4' || src === 'stage5') {
+      if (src === 'stage4' || src === 'stage5' || src === 'stage6') {
         // 第四階段聽力辨識：每個單字獨立的答對 / 答錯次數
         if (ok) r.listenRight++; else r.listenWrong++;
         var d = load();

@@ -121,7 +121,7 @@
     $('s5-home').addEventListener('click', close);
     $('s5-potion').addEventListener('click', drinkPotion);
     [].forEach.call(root.querySelectorAll('.s5-dock-btn'), function (b) { b.addEventListener('click', function () { dock(b.getAttribute('data-label')); }); });
-    $('s5-next').addEventListener('click', function () { tap(); toast(Prog.allDone() ? '天空之島第二層還在準備中，敬請期待！' : '先完成第一層的七個關卡，第二層才會開放喔！'); });
+    $('s5-next').addEventListener('click', function () { tap(); if (Prog.allDone() && window.BraveSky2) { close(); window.BraveSky2.open(); return; } toast(Prog.allDone() ? '天空之島第二層還在準備中，敬請期待！' : '先完成第一層的七個關卡，第二層才會開放喔！'); });
     $('s5-back').addEventListener('click', function () { tap(); showMap(); });
     $('s5-say').addEventListener('click', function () { if (S && !S.busy && S.q) { SH().Stats.replay(S.q.key); S.replays++; say(); } });
     root.addEventListener('keydown', onKey, true);
@@ -154,7 +154,7 @@
     });
     var all = Prog.allDone();
     $('s5-next').classList.toggle('s5-show', all);
-    $('s5-next-tag').textContent = all ? '準備中' : '';
+    $('s5-next-tag').textContent = all ? (window.BraveSky2 ? '前往' : '準備中') : '';
     var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
     $('s5-tip').textContent = all ? '🎉 第一層全部完成！第二層準備中' : '第一層進度 ' + n + ' / 7　點數字開始居民委託';
     var cur = box.querySelector('.s5-open') || box.querySelector('button:not(.s5-locked)');
@@ -493,12 +493,12 @@
     catchScene(foe, a.kt[foe].n).then(function () { var m = $('s5-r-msg'); if (m) m.textContent = msg; });
   }
   // 衝擊球捕捉畫面：丟球 → 怪獸被吸進球裡 → 球搖晃三下 → 收服成功（點一下可略過）
-  function catchScene(foe, name) {
+  function catchScene(foe, name, box) {
     var ov = document.createElement('div'); ov.id = 's5-catch';
     ov.innerHTML = '<div class="s5-c-foe"><img src="' + img('/game/' + foe + '.png') + '" alt=""></div>' +
       '<div class="s5-c-flash"></div><img class="s5-c-ball" src="' + img('/game/ball-shock.png') + '" alt="">' +
       '<div class="s5-c-stars">★ ★ ★</div><div class="s5-c-text">丟出衝擊球！</div>';
-    $('s5-result').appendChild(ov);
+    (box || $('s5-result')).appendChild(ov);
     var sh = SH(), t = ov.querySelector('.s5-c-text');
     var step = function (ms, cls, txt, sfx) { return wait(ms).then(function () { ov.className = cls; if (txt) t.textContent = txt; if (sfx) sh.sfx(sfx); }); };
     return new Promise(function (resolve) {
@@ -567,7 +567,7 @@
     Object.keys(ITEM).forEach(function (k) { out.push({ file: WORD_AUDIO + k + '.mp3', text: k }); }); return out; }
 
   window.BraveSky = { open: open, close: close, isLocked: isLocked, levels: LEVELS, audioList: audioList, addFoes: function (ids) { ids.forEach(function (id) { if (NEW_FOES.indexOf(id) < 0) NEW_FOES.push(id); }); },
-    _state: function () { return S; }, _prog: Prog,
+    _state: function () { return S; }, _prog: Prog, catchScene: catchScene, allDone: function () { return Prog.allDone(); },
     _submit: function (key) { var c = document.querySelector('#s5-cards .s5-card[data-key="' + key + '"]'); if (c) submit(c); return !!c; } };
 
   function route() {
