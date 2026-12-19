@@ -448,7 +448,7 @@
     root.classList.add('s4-open');
     fit();
     sfxUnlock();
-    showStart(TIER_ORDER.indexOf(label) >= 0 ? label : '初級1');
+    showStart(TIER_ORDER.indexOf(label) >= 0 ? label : firstOpenLevel());
   }
   function close() {
     stopBalloons(); Voice.stop();
