@@ -87,6 +87,8 @@
           '<button class="s5-next" id="s5-next" type="button" aria-label="天空之島第二層"><span id="s5-next-tag"></span></button>' +
           '<div id="s5-nodes"></div>' +
           '<div class="s5-tip" id="s5-tip"></div>' +
+          '<div class="s5-dock" role="toolbar" aria-label="功能列">' + DOCK.map(function (d) {
+            return '<button class="s5-dock-btn" type="button" data-label="' + d[0] + '" aria-label="' + d[0] + '"><img src="' + img(d[1]) + '" alt=""></button>'; }).join('') + '</div>' +
         '</div>' +
         '<div id="s5-play" class="s5-screen">' +
           '<img class="s5-bg s5-blur" src="' + DIR + 'sky-map.jpg" alt="">' +
@@ -116,6 +118,7 @@
     stage = $('s5-stage');
     window.addEventListener('resize', fit);
     $('s5-home').addEventListener('click', close);
+    [].forEach.call(root.querySelectorAll('.s5-dock-btn'), function (b) { b.addEventListener('click', function () { dock(b.getAttribute('data-label')); }); });
     $('s5-next').addEventListener('click', function () { tap(); toast(Prog.allDone() ? '天空之島第二層還在準備中，敬請期待！' : '先完成第一層的七個關卡，第二層才會開放喔！'); });
     $('s5-back').addEventListener('click', function () { tap(); showMap(); });
     $('s5-say').addEventListener('click', function () { if (S && !S.busy && S.q) { SH().Stats.replay(S.q.key); S.replays++; say(); } });
@@ -449,7 +452,7 @@
       '<div class="s5-r-note">金幣 +30　怪獸食物 +1　經驗值 +15' + (items.length === 4 ? '　衝擊球 +1' : '') + '　居民謝禮 ❤ +30（目前 ' + hp + '）　最高 COMBO ' + S.maxCombo + '</div>' +
       '<div class="s5-r-msg" id="s5-r-msg">' + (S.unlocked ? '🔓 第 ' + S.unlocked + ' 關開通了！' : S.l.n === 7 ? '🎉 天空之島第一層全部完成！' : '') + '</div>' +
       '<div class="s5-row"><button class="s5-btn s5-sub" id="s5-r-map" type="button">回地圖</button>' +
-      (canCatch ? '<button class="s5-btn s5-ball" id="s5-r-ball" type="button"' + (v.balls > 0 ? '' : ' disabled') + '>丟衝擊球捕捉 ' + a.kt[S.foe].n + '（剩 ' + v.balls + ' 顆）</button>' : '') +
+      (canCatch ? '<button class="s5-btn s5-ball" id="s5-r-ball" type="button"' + (v.balls > 0 ? '' : ' disabled') + '><img class="s5-ball-ico" src="' + img('/game/ball-shock.png') + '" alt="">丟衝擊球捕捉 ' + a.kt[S.foe].n + '（剩 ' + v.balls + ' 顆）</button>' : '') +
       (S.l.n < 7 ? '<button class="s5-btn s5-go" id="s5-r-next" type="button">下一關</button>' : '') + '</div></div>';
     box.className = 's5-overlay s5-show';
     $('s5-r-map').addEventListener('click', function () { tap(); showMap(); });
@@ -512,6 +515,24 @@
     var a = A(); if (!a || !a.get() || !SH()) return;
     if (!worldOpen()) { SH().sfx('bad'); toast('先完成第四階段（冰霜山谷）的高級關卡，才能前往天空之島喔！'); return; }
     build(); isOpen = true; root.classList.add('s5-open'); fit(); showMap();
+  }
+  // 原本地圖的四個按鈕（設定／背包／夥伴／商店）：開啟原本的畫面，關掉後回到天空之島
+  var DOCK = [['設定', '/assets/ui/buttons/07_settings.png'], ['背包', '/assets/ui/buttons/08_backpack.png'],
+    ['夥伴', '/assets/ui/buttons/09_companion.png'], ['商店', '/assets/ui/buttons/10_shop.png']];
+  var backTimer = null;
+  function dock(label) {
+    var a = A(); if (!a) return;
+    SH().sfxUnlock(); close();
+    var go = function () { var b = document.querySelector('.dock-btn[aria-label="' + label + '"]'); if (b) b.click(); };
+    if (a.screen() !== 'map') { a.toMap(); setTimeout(go, 300); } else go();
+    clearInterval(backTimer);
+    var t0 = Date.now();
+    backTimer = setInterval(function () {
+      if (isOpen) { clearInterval(backTimer); return; }
+      if (Date.now() - t0 < 600) return;
+      // 回到地圖、而且沒有開著的選單視窗 → 回天空之島
+      if (a.screen() === 'map' && !document.querySelector('.sheet')) { clearInterval(backTimer); open(); }
+    }, 300);
   }
   function close() { stopVoice(); S = null; isOpen = false; if (root) root.classList.remove('s5-open'); }
 
