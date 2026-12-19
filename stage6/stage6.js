@@ -21,13 +21,13 @@
 
   // 七關：怪獸 HP、單字長度、畫面上最多幾個方塊、掉落速度（px/秒，只微幅增加，難度主要在拼字）
   var LEVELS = [
-    { n: 1, hp: 50, len: [3, 4], max: 4, speed: 46, foe: 'rabbit' },
-    { n: 2, hp: 100, len: [3, 4], max: 4, speed: 48, foe: 'stardust_crab' },
-    { n: 3, hp: 100, len: [3, 4], max: 5, speed: 50, foe: 'mouse' },
-    { n: 4, hp: 150, len: [4, 5], max: 5, speed: 52, foe: 'lava_pangolin' },
-    { n: 5, hp: 150, len: [4, 5], max: 6, speed: 54, foe: 'octopus' },
-    { n: 6, hp: 200, len: [5, 9], max: 6, speed: 56, foe: 'moss_sloth' },
-    { n: 7, hp: 250, len: [5, 9], max: 7, speed: 58, foe: 'rockgiant' }
+    { n: 1, hp: 150, len: [3, 4], max: 4, speed: 46, foe: 'rabbit' },
+    { n: 2, hp: 200, len: [3, 4], max: 4, speed: 48, foe: 'stardust_crab' },
+    { n: 3, hp: 250, len: [3, 4], max: 5, speed: 50, foe: 'mouse' },
+    { n: 4, hp: 300, len: [4, 5], max: 5, speed: 52, foe: 'lava_pangolin' },
+    { n: 5, hp: 350, len: [4, 5], max: 6, speed: 54, foe: 'octopus' },
+    { n: 6, hp: 400, len: [5, 9], max: 6, speed: 56, foe: 'moss_sloth' },
+    { n: 7, hp: 450, len: [5, 9], max: 7, speed: 58, foe: 'rockgiant' }
   ];
   LEVELS.forEach(function (l) { l.words = Math.ceil(l.hp / DMG); });
   // 地圖上七個星星底座的位置（1600×900）
