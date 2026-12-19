@@ -979,6 +979,20 @@
     _debug: { words: words, learned: learned, pickRound: pickRound, score: score, stats: function () { return Stats.load(); }, voiceFailed: Voice.failed, state: function () { return S; } }
   };
 
+  // 正式網址直接進第四階段：…/yuge-adventure/#stage4（不改動原存檔的位置，只開啟第四階段畫面）
+  function firstOpenLevel() { for (var i = TIER_ORDER.length - 1; i >= 0; i--) if (!isLocked(TIER_ORDER[i])) return TIER_ORDER[i]; return TIER_ORDER[0]; }
+  function routeStage4() {
+    if (!/^#stage4$/i.test(location.hash)) return;
+    var n = 0;
+    (function go() {
+      var A = api();
+      if (A && A.get() && document.querySelector('.game-root')) { A.toMap(); setTimeout(function () { open(firstOpenLevel()); }, 300); return; }
+      if (++n < 300) setTimeout(go, 100);
+    })();
+  }
+  routeStage4();
+  window.addEventListener('hashchange', routeStage4);
+
   // 預覽專用路由（只有預覽版會載入 preview.js 並設定 BRAVE_PREVIEW_ROUTE）
   if (window.BRAVE_PREVIEW_ROUTE) {
     var tries = 0;
