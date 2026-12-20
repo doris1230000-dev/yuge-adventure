@@ -214,12 +214,12 @@
     function f(t) {
       if (me !== S || !S || S.busy || !isOpen) return;
       if (!S.last) S.last = t;
-      var dt = Math.min(0.05, (t - S.last) / 1000); S.last = t;
+      var dt = Math.min(0.12, (t - S.last) / 1000); S.last = t;
       S.spawnT -= dt;
       if (S.spawnT <= 0 && S.blocks.length < S.l.max) { spawn(); S.spawnT = 1.1 + Math.random() * 0.6; }
       S.blocks.slice().forEach(function (b) {
         b.y += S.l.speed * b.v * dt;
-        b.el.style.transform = 'translate(' + b.x + 'px,' + b.y + 'px)';
+        b.el.style.transform = 'translate3d(' + b.x.toFixed(0) + 'px,' + b.y.toFixed(0) + 'px,0)';
         if (b.y > SKY.bottom) remove(b, 's6-fade');
       });
       raf = requestAnimationFrame(f);
@@ -358,7 +358,13 @@
     a.reward(items, '關卡完成！獲得獎勵');
     return items;
   }
+  // 原遊戲的獎勵彈窗（太棒了）會蓋住結果畫面，電視遙控器也按不到，所以自動關閉
+  function dismissReward() {
+    var bs = document.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) if (!root.contains(bs[i]) && /太棒了/.test(bs[i].textContent)) { try { bs[i].click(); } catch (e) {} }
+  }
   function result(items) {
+    dismissReward();
     var a = A(), v = a.get(), box = $('s6-result');
     var spelled = S.list.slice(0, S.wi).map(function (w) { return '<span class="' + (S.results[w.key] === 'first' ? '' : 's5-miss') + '"><img src="' + img(w.img) + '" alt="">' + w.key.toUpperCase() + '</span>'; }).join('');
     box.innerHTML = '<div class="s5-card-big"><div class="s5-ribbon">第 ' + S.l.n + ' 關完成！</div>' +
@@ -376,6 +382,7 @@
     setTimeout(function () { try { (!bb.disabled ? bb : nb || $('s6-r-map')).focus(); } catch (e) {} }, 60);
   }
   function throwBall() {
+    dismissReward();
     var a = A(), v = a.get();
     if (!S || S.caught || v.balls <= 0) return;
     var foe = S.foe, first = v.mons[foe] == null;

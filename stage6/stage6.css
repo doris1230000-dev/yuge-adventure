@@ -58,9 +58,9 @@
 /* 字母方塊 */
 .s6-block{position:absolute;left:0;top:0;width:96px;height:96px;border-radius:22px !important;
   background:linear-gradient(145deg,var(--c1),var(--c2)) !important;border:5px solid #fff !important;
-  box-shadow:inset 0 -10px 0 #0002,inset 0 8px 0 #fff6,0 8px 0 #0003,0 12px 20px #0003;will-change:transform}
+  box-shadow:inset 0 -10px 0 #0002,inset 0 8px 0 #fff6,0 8px 0 #0003;will-change:transform;contain:layout}
 .s6-block span{display:block;font-size:66px;line-height:84px;font-weight:900;color:#fff;font-family:"Arial Rounded MT Bold",Arial,sans-serif;
-  -webkit-text-stroke:3px #2a1a40;paint-order:stroke fill;animation:s6k-bob 1.6s ease-in-out infinite;pointer-events:none}
+  -webkit-text-stroke:3px #2a1a40;paint-order:stroke fill;pointer-events:none}
 @keyframes s6k-bob{50%{transform:translateY(-5px) rotate(-3deg)}}
 .s6-block.s6-glow{box-shadow:0 0 0 8px #ffe04a,0 0 40px #ffe04a !important}
 .s6-block.s6-no span{animation:s6k-no .45s}

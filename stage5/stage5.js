@@ -460,7 +460,13 @@
   function stopVoice() { var s = SH(); if (s) s.Voice.stop(); }
 
   /* ---------- 結算（可丟衝擊球捕捉怪獸） ---------- */
+  // 原遊戲的獎勵彈窗（太棒了）會蓋住結果畫面，電視遙控器也按不到，所以自動關閉
+  function dismissReward() {
+    var bs = document.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) if (!root.contains(bs[i]) && /太棒了/.test(bs[i].textContent)) { try { bs[i].click(); } catch (e) {} }
+  }
   function result(items, hp) {
+    dismissReward();
     var a = A(), v = a.get(), box = $('s5-result');
     var canCatch = S.foe !== 'magicdragon';
     var words = S.l.qs.map(function (q) { return '<span class="' + (S.results[q.key] === 'first' ? '' : 's5-miss') + '"><img src="' + wordImg(q.key) + '" alt="">' + q.word + '</span>'; }).join('');
@@ -479,6 +485,7 @@
     setTimeout(function () { try { (bb && !bb.disabled ? bb : nb || $('s5-r-map')).focus(); } catch (e) {} }, 60);
   }
   function throwBall() {
+    dismissReward();
     var a = A(), v = a.get();
     if (!S || S.caught || v.balls <= 0) return;
     var foe = S.foe, first = v.mons[foe] == null;

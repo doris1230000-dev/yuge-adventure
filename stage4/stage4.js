@@ -619,14 +619,15 @@
    * ========================================================= */
   var COLORS = ['#ff6b6b', '#4dabff', '#ffc93c', '#7ed957', '#c77dff', '#ff8fc8'];
   var balloons = [], rafId = 0, lastT = 0;
-  function balloonCount() { return S.tier.n || (9 + Math.floor(Math.random() * 4)); }
+  function balloonCount() { return Math.max(4, Math.min(8, S.tier.n || 8)); }
   function renderBalloons() {
     var w = cur(), n = Math.min(balloonCount(), learned().length);
     var opts = shuffle([w].concat(distractors(w, n - 1, learned())));
     var box = $('s4-choices'); box.innerHTML = ''; balloons = [];
-    var lanes = Math.min(opts.length, 6), rows = Math.ceil(opts.length / lanes);
-    var size = opts.length <= 4 ? 1 : opts.length <= 6 ? 0.92 : opts.length <= 8 ? 0.82 : 0.72;
-    var laneW = 1360 / lanes, order = shuffle(opts.map(function (_, i) { return i; }));
+    // 靜態排列（不飄落、不跑動畫迴圈，電視也不吃效能）：每排最多 4 顆，最多 2 排
+    var cols = Math.min(opts.length, 4), rowsN = Math.ceil(opts.length / cols);
+    var size = opts.length <= 4 ? 1 : 0.8, colW = 1360 / cols;
+    var slots = shuffle(opts.map(function (_, i) { return i; }));
     opts.forEach(function (o, i) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -638,38 +639,10 @@
       b.addEventListener('pointerdown', function (e) { e.preventDefault(); onPick(b); });
       b.addEventListener('click', function (e) { if (e.detail === 0) onPick(b); }); // 遙控器 OK 鍵
       box.appendChild(b);
-      var slot = order[i], lane = slot % lanes, row = Math.floor(slot / lanes);
-      balloons.push({
-        el: b, key: o.key, s: size, alive: true,
-        baseX: 120 + laneW * lane + laneW / 2 - 95 + (Math.random() - 0.5) * laneW * 0.2,
-        y: -40 - row * 330 - Math.random() * 80 - (lane % 2) * 90,
-        v: S.tier.speed * (0.85 + Math.random() * 0.3), ph: Math.random() * 6.28
-      });
-    });
-    place(0);
-    if (!rafId) { lastT = performance.now(); rafId = requestAnimationFrame(tick); }
-  }
-  function place(dt) {
-    balloons.forEach(function (o) {
-      if (!o.alive) return;
-      if (dt) { o.y += o.v * dt; o.ph += dt * 1.4; if (o.y > 760) o.y = -300 - Math.random() * 100; }
-      var x = o.baseX + Math.sin(o.ph) * 24;
-      o.el.style.transform = 'translate3d(' + x.toFixed(0) + 'px,' + o.y.toFixed(0) + 'px,0) rotate(' + (Math.sin(o.ph) * 5).toFixed(0) + 'deg) scale(' + o.s + ')';
-    });
-  }
-  function tick(t) {
-    var dt = Math.min(0.12, (t - lastT) / 1000); lastT = t;
-    if (S && !S.frozen) place(dt);
-    rafId = balloons.length ? requestAnimationFrame(tick) : 0;
-  }
-  function reshuffle() {
-    var alive = balloons.filter(function (o) { return o.alive && !o.el.classList.contains('s4-wrong'); });
-    var lanes = Math.min(balloons.length, 6), laneW = 1360 / lanes;
-    var slots = shuffle(balloons.map(function (_, i) { return i; }));
-    alive.forEach(function (o, i) {
-      var lane = slots[i] % lanes;
-      o.baseX = 120 + laneW * lane + laneW / 2 - 95 + (Math.random() - 0.5) * laneW * 0.2;
-      o.y = -60 - Math.random() * 260; o.ph = Math.random() * 6.28;
+      var slot = slots[i], col = slot % cols, row = Math.floor(slot / cols);
+      var x = 120 + colW * col + colW / 2 - 95, y = rowsN === 1 ? 300 : 295 + row * 235;
+      b.style.transform = 'translate3d(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px,0) scale(' + size + ')';
+      balloons.push({ el: b, key: o.key, s: size, alive: true });
     });
   }
   function stopBalloons() { balloons = []; var b = $('s4-choices'); if (b) b.innerHTML = ''; }
@@ -736,26 +709,13 @@
     banner('TRY AGAIN!', true);
     setPose($('s4-foe'), 'taunt', 650);
     if (S.wrongNow >= 2) useHint();
-    // 答錯：顯示正確的圖片與英文單字，並播放正確單字的語音
+    // 答錯：不顯示答案圖卡、不重排，繼續選到對為止
     var me = S;
-    S.busy = true; S.frozen = true;
-    showAnswerCard(w);
     if (S.myHp <= 0) { // HP 歸零：立即停止本關
-      return Voice.play(w.audio).then(function () { if (me === S) defeat(); });
+      S.busy = true; S.frozen = true;
+      return wait(600).then(function () { if (me === S) defeat(); });
     }
-    Voice.play(AUDIO_DIR + 'try_again.mp3').then(function () {
-      if (me !== S) return;
-      return Voice.play(w.audio); // Lauren 念正確單字
-    }).then(function () {
-      if (me !== S) return;
-      return wait(500);
-    }).then(function () {
-      if (me !== S) return;
-      hideAnswerCard();
-      reshuffle(); // 重新出題：隨機調整剩下氣球的位置
-      S.frozen = false; S.busy = false;
-      speak();
-    });
+    setTimeout(function () { if (me === S) S.busy = false; }, 500);
   }
   function hurtHero(n, revived) {
     var fx = $('s4-fx-layer'), c = centerOf($('s4-hero'));
