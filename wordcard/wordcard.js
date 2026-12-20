@@ -1,0 +1,252 @@
+/* 勇者的單字魔法卡（第四階段起）
+ * 出發冒險前，認識一個新單字！ — 不是測驗：不拼字、不作答、不影響 HP / 金幣 / 分數。
+ * 對外：window.BraveWordCard = { gate(cb), show(opts), setEnabled(b), isEnabled(), bank, _debug }
+ * 存檔：只存輪替順序、目前位置、最後一張、功能開關（localStorage 'bpmf-wordcards-v1'），絕不碰玩家進度。
+ * 音檔：預先產生的 mp3（英文 Lauren／中文台灣國語女聲），執行時不即時生成、不用瀏覽器 TTS。 */
+(function () {
+  'use strict';
+  var DIR = 'audio/wordcard/';
+  var KEY = 'bpmf-wordcards-v1';
+  var GAP = 500; // 兩段語音之間的停頓（毫秒）
+
+  /* ---------- 單字資料庫（之後加字只要加一筆） ---------- */
+  function W(id, en, zh, anim, enabled) {
+    return { id: id, en: en, zh: zh, enAudio: DIR + id + '_en.mp3', zhAudio: DIR + id + '_zh.mp3',
+      img: '/game/en2-' + id + '.png', anim: anim, enabled: enabled };
+  }
+  var BANK = [
+    W('table', 'Table', '桌子', 'table', true),
+    W('chair', 'Chair', '椅子', 'chair', true),
+    W('fork', 'Fork', '叉子', 'fork', true),
+    W('plate', 'Plate', '盤子', 'plate', true),
+    W('cup', 'Cup', '杯子', 'cup', true),
+    W('socks', 'Socks', '襪子', 'socks', true),
+    W('shoes', 'Shoes', '鞋子', 'shoes', true),
+    // 之後預計加入（目前「不啟用」，也尚未備音檔）
+    { id: 'bed', en: 'Bed', zh: '床', enAudio: null, zhAudio: null, img: '/game/en2-bed.png', anim: 'generic', enabled: false },
+    { id: 'bowl', en: 'Bowl', zh: '碗', enAudio: null, zhAudio: null, img: '/game/en2-bowl.png', anim: 'generic', enabled: false },
+    { id: 'spoon', en: 'Spoon', zh: '湯匙', enAudio: null, zhAudio: null, img: '/game/en2-spoon.png', anim: 'generic', enabled: false },
+    { id: 'hat', en: 'Hat', zh: '帽子', enAudio: null, zhAudio: null, img: '/game/en2-hat.png', anim: 'generic', enabled: false },
+    { id: 'nose', en: 'Nose', zh: '鼻子', enAudio: null, zhAudio: null, img: '/game/en2-nose.png', anim: 'generic', enabled: false },
+    { id: 'eyes', en: 'Eyes', zh: '眼睛', enAudio: null, zhAudio: null, img: '/game/en2-eyes.png', anim: 'generic', enabled: false },
+    { id: 'ears', en: 'Ears', zh: '耳朵', enAudio: null, zhAudio: null, img: '/game/en2-ears.png', anim: 'generic', enabled: false }
+  ];
+  function enabledIds() { return BANK.filter(function (w) { return w.enabled; }).map(function (w) { return w.id; }); }
+  function byId(id) { for (var i = 0; i < BANK.length; i++) if (BANK[i].id === id) return BANK[i]; return null; }
+
+  /* ---------- 輪替（隨機輪，每輪 7 張各一次，換輪時頭尾不重複） ---------- */
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function load() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (!s || s.v !== 1 || !Array.isArray(s.order)) s = { v: 1, on: true, order: [], pos: 0, last: null };
+    if (typeof s.on !== 'boolean') s.on = true;
+    return s;
+  }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function sameSet(a, b) { if (a.length !== b.length) return false; var x = a.slice().sort().join(','), y = b.slice().sort().join(','); return x === y; }
+  // 取得下一張（並把位置往前推；略過也算看過）
+  function drawNext() {
+    var s = load(), ids = enabledIds();
+    if (!ids.length) return null;
+    if (!sameSet(s.order, ids) || s.pos >= s.order.length || s.pos < 0) {
+      var o = shuffle(ids);
+      if (ids.length > 1 && o[0] === s.last) { var k = 1 + Math.floor(Math.random() * (o.length - 1)); var t = o[0]; o[0] = o[k]; o[k] = t; }
+      s.order = o; s.pos = 0;
+    }
+    var id = s.order[s.pos]; s.pos++; s.last = id;
+    save(s);
+    return byId(id);
+  }
+
+  /* ---------- 小工具 ---------- */
+  function $(id) { return document.getElementById(id); }
+  function SH() { return window.BraveShared || null; }
+  function api() { return window.__braveApi || null; }
+  function imgSrc(path) { var h = SH(); try { return h && h.img ? h.img(path) : path; } catch (e) { return path; } }
+  function heroSrc() { var a = api(), s = a && a.get && a.get(); return imgSrc('/game/' + ((s && s.hero) || 'boy') + '.png'); }
+  function wordImg(id) { var w = byId(id); return w ? imgSrc(w.img) : ''; }
+  function muted() { var a = api(); return !!(a && a.muted && a.muted()); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* ---------- 畫面 ---------- */
+  var root = null, card = null, scene = null, busy = false, cur = null, token = 0, audio = null, hadOverlay = false;
+  function build() {
+    if (root) return;
+    root = document.createElement('div'); root.id = 'wc-root';
+    root.innerHTML = '<div class="wc-card" id="wc-card">' +
+      '<div class="wc-head"><div class="wc-title">✨ 勇者的單字魔法卡 ✨</div><div class="wc-sub">出發冒險前，認識一個新單字！</div></div>' +
+      '<div class="wc-speak">🔊</div>' +
+      '<div class="wc-scene" id="wc-scene"></div>' +
+      '<div class="wc-tap" id="wc-tap"><button type="button" id="wc-tapbtn">👆 點一下開始聽單字</button></div>' +
+      '<div class="wc-en" id="wc-en"></div><div class="wc-zh" id="wc-zh"></div>' +
+      '<div class="wc-btns"><button class="wc-btn" id="wc-replay" type="button">🔁 再聽一次</button><button class="wc-btn wc-go" id="wc-go" type="button">直接出發 ▶</button></div>' +
+      '</div>';
+    document.body.appendChild(root);
+    card = $('wc-card'); scene = $('wc-scene');
+    $('wc-replay').addEventListener('click', function () { if (cur) play(); });
+    $('wc-go').addEventListener('click', function () { finish(true); });
+    $('wc-tapbtn').addEventListener('click', function () { $('wc-tap').classList.remove('wc-on'); if (cur) play(); });
+    // 遙控器：左右切換按鈕、Enter 確認；其他按鍵不外漏給底下的遊戲
+    root.addEventListener('keydown', function (e) {
+      if (!root.classList.contains('wc-open')) return;
+      var k = e.key;
+      if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') {
+        var cur2 = document.activeElement === $('wc-go') ? $('wc-replay') : $('wc-go'); cur2.focus(); e.preventDefault();
+      } else if (k === 'Escape' || k === 'Backspace' || k === 'GoBack') { finish(true); e.preventDefault(); }
+      e.stopPropagation();
+    }, true);
+    window.addEventListener('resize', fit);
+  }
+  function fit() {
+    if (!card) return;
+    var s = Math.min(window.innerWidth / 1040, window.innerHeight / 690, 1.5);
+    card.style.transform = 'scale(' + s + ')';
+  }
+
+  /* 每個單字的場景（用既有圖片 + 勇者） */
+  function im(cls, src) { return '<div class="wc-i ' + cls + '"><img alt="" src="' + src + '"></div>'; }
+  function em(cls, ch) { return '<div class="wc-i ' + cls + '">' + ch + '</div>'; }
+  function sceneHtml(w) {
+    var me = wordImg(w.id), hero = heroSrc(), snack = '';
+    switch (w.anim) {
+      case 'table': return im('m', me) + im('p1', wordImg('plate')) + im('p2', wordImg('cup')) + im('p3', wordImg('fork')) + em('s1', '⭐') + em('s2', '✨') + em('s3', '⭐');
+      case 'chair': return '<div class="wc-i g">' + im('m', me) + im('h', hero) + '</div>' + em('s1', '⭐') + em('s2', '✨');
+      case 'fork': return '<div class="wc-i glow"></div>' + im('m', me) + em('p1', '🍎') + em('s1', '✨') + em('s2', '✨');
+      case 'plate': return im('m', me) + em('p1', '🍎') + em('s1', '⭐') + em('s2', '✨');
+      case 'cup': return im('m', me) + em('w1', '💧') + em('w2', '💧') + em('w3', '💧') + em('s1', '✨') + em('s2', '✨');
+      case 'socks': return im('h', hero) + im('m', me) + im('m2', me) + em('s1', '⭐') + em('s2', '✨');
+      case 'shoes': return im('h', hero) + im('m', me) + im('m2', me) + em('s1', '⭐') + em('s2', '✨');
+      default: return im('m', me) + em('s1', '⭐') + em('s2', '✨');
+    }
+  }
+  function restartAnim(w) {
+    scene.className = 'wc-scene wc-a-' + w.anim;
+    scene.innerHTML = sceneHtml(w);
+    void scene.offsetWidth;
+    scene.className = 'wc-scene wc-play wc-a-' + w.anim;
+  }
+
+  /* ---------- 播放：英文 → 0.5 秒 → 中文 → 0.5 秒 → 英文（不重疊；失敗就跳過） ---------- */
+  function playClip(src, my) {
+    return new Promise(function (resolve) {
+      if (!src || muted()) return resolve('skip');
+      if (!audio) { audio = new Audio(); audio.preload = 'auto'; }
+      var a = audio, done = false, t;
+      function end(r) { if (done) return; done = true; clearTimeout(t); a.onended = a.onerror = null; resolve(r); }
+      a.onended = function () { end('ok'); };
+      a.onerror = function () { end('fail'); };
+      try { a.pause(); a.src = src; a.currentTime = 0; } catch (e) {}
+      var p;
+      try { p = a.play(); } catch (e) { return end('fail'); }
+      if (p && p.catch) p.catch(function (e) { end(e && e.name === 'NotAllowedError' ? 'blocked' : 'fail'); });
+      t = setTimeout(function () { end('fail'); }, 7000); // 保險：單段最多等 7 秒
+      if (my !== token) end('skip');
+    });
+  }
+  function play() {
+    if (!cur) return Promise.resolve();
+    var my = ++token, w = cur.word;
+    try { if (audio) audio.pause(); } catch (e) {}
+    restartAnim(w);
+    root.classList.add('wc-playing'); $('wc-tap').classList.remove('wc-on');
+    var t0 = Date.now(), blocked = false, log = [];
+    return (async function () {
+      var seq = [w.enAudio, w.zhAudio, w.enAudio];
+      for (var i = 0; i < seq.length; i++) {
+        if (my !== token) return;
+        var r = await playClip(seq[i], my);
+        log.push(r);
+        if (my !== token) return;
+        if (r === 'blocked') { blocked = true; break; }
+        if (i < seq.length - 1) await wait(GAP);
+      }
+      if (my !== token) return;
+      root.classList.remove('wc-playing');
+      API._lastLog = log;
+      if (blocked) { $('wc-tap').classList.add('wc-on'); try { $('wc-tapbtn').focus(); } catch (e) {} return; }
+      // 動畫至少看完約 3.6 秒，再自動出發（音檔全失敗也不會卡住遊戲）
+      var left = 3600 - (Date.now() - t0); if (left > 0) await wait(left);
+      if (my !== token) return;
+      await wait(500);
+      if (my === token && cur && !cur.preview) finish(false);
+      else if (my === token && cur && cur.preview) { root.classList.remove('wc-playing'); }
+    })();
+  }
+
+  var resolver = null;
+  function finish(skipped) {
+    if (!cur) return;
+    token++; try { if (audio) audio.pause(); } catch (e) {}
+    var c = cur; cur = null; busy = false;
+    root.classList.remove('wc-open', 'wc-playing'); scene.innerHTML = '';
+    if (!hadOverlay) document.documentElement.classList.remove('brave-overlay');
+    var r = resolver; resolver = null;
+    if (r) r({ id: c.id, skipped: !!skipped });
+  }
+
+  /* opts: { word: id（指定就不抽輪替）, preview: true（預覽選單用：播完不自動關閉） } */
+  function show(opts) {
+    opts = opts || {};
+    if (busy) return Promise.resolve({ id: null, skipped: true, busy: true }); // 防止重複觸發
+    var w = opts.word ? byId(opts.word) : drawNext();
+    if (!w) return Promise.resolve({ id: null, skipped: true });
+    build(); busy = true;
+    cur = { id: w.id, word: w, preview: !!opts.preview };
+    hadOverlay = document.documentElement.classList.contains('brave-overlay');
+    document.documentElement.classList.add('brave-overlay');
+    $('wc-en').textContent = w.en; $('wc-zh').textContent = w.zh;
+    fit(); root.classList.add('wc-open');
+    try { $('wc-go').focus(); } catch (e) {}
+    var p = new Promise(function (res) { resolver = res; });
+    play();
+    return p;
+  }
+
+  /* ---------- 掛在「選好關卡 → 開始」之前 ---------- */
+  function isOn() { return load().on !== false; }
+  // 第四階段起的關卡開始時呼叫：先看字卡，看完（或略過）自動執行 cb（原本的開始關卡），不重新載入、不重置狀態
+  function gate(cb) {
+    if (!isOn() || busy) { return cb(); } // 功能關閉，或字卡正在顯示（防重複）→ 直接進原關卡；
+    var a = api(); try { a && a.unlock && a.unlock(); } catch (e) {}
+    var called = false;
+    function go() { if (called) return; called = true; try { cb(); } catch (e) { console.error(e); } }
+    try {
+      show().then(go, go);
+    } catch (e) { go(); }
+    setTimeout(go, 30000); // 最後保險：任何狀況都不擋遊戲
+  }
+
+  /* ---------- 預覽選單（網址 #cards） ---------- */
+  function menu() {
+    var m = document.createElement('div'); m.id = 'wc-menu';
+    var btns = BANK.filter(function (w) { return w.enabled; }).map(function (w) { return '<button type="button" data-w="' + w.id + '">' + w.en + ' ' + w.zh + '</button>'; }).join('');
+    m.innerHTML = '<div class="wcm-box"><h2>✨ 勇者的單字魔法卡（範本預覽）</h2><p>點單字看動畫＋三段語音（英→中→英）。這裡不會影響遊戲存檔。</p>' +
+      '<div class="wcm-grid">' + btns + '</div>' +
+      '<div class="wcm-grid"><button class="o" id="wcm-rand" type="button">🎲 輪替抽下一張</button><button class="g" id="wcm-flow" type="button">▶ 模擬進入關卡（看完自動出發）</button><button id="wcm-reset" type="button">重置輪替</button><button id="wcm-close" type="button">關閉選單</button></div>' +
+      '<div id="wcm-state"></div></div>';
+    document.body.appendChild(m);
+    function st() { var s = load(); $('wcm-state').textContent = '輪替：順序 [' + s.order.join(', ') + ']　位置 ' + s.pos + '　最後一張 ' + (s.last || '—'); }
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'wcm-close') { m.classList.remove('wc-open'); return; }
+      if (b.id === 'wcm-reset') { try { localStorage.removeItem(KEY); } catch (er) {} st(); return; }
+      if (b.id === 'wcm-flow') { show().then(function (r) { $('wcm-state').textContent = '（原關卡會從這裡開始）結果：' + JSON.stringify(r); setTimeout(st, 1500); }); return; }
+      if (b.id === 'wcm-rand') { show({ preview: true }).then(st); return; }
+      var id = b.getAttribute('data-w'); if (id) show({ word: id, preview: true }).then(st);
+    });
+    m.classList.add('wc-open'); st();
+    return m;
+  }
+
+  var API = window.BraveWordCard = {
+    bank: BANK, gate: gate, show: show, isEnabled: isOn,
+    setEnabled: function (b) { var s = load(); s.on = !!b; save(s); },
+    _debug: { state: load, drawNext: drawNext, reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} }, busy: function () { return busy; }, enabledIds: enabledIds, key: KEY, lastLog: function () { return API._lastLog; } }
+  };
+
+  if (/^#cards$/i.test(location.hash) || window.BRAVE_PREVIEW_ROUTE === 'cards') {
+    var tries = 0;
+    (function w() { if (window.BraveShared && document.body && api() && api().get && api().get()) { menu(); } else if (++tries < 200) setTimeout(w, 100); })();
+  }
+})();

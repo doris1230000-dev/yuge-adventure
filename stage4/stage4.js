@@ -466,7 +466,7 @@
     // 第四階段完成：先看第一世界通關動畫，不能直接跳過
     function worldFirst(fn) { return function () { if (S && S.worldPending) { worldClear(); return; } fn(); }; }
     $('s4-r-map').addEventListener('click', worldFirst(close));
-    $('s4-st-go').addEventListener('click', function () { begin(); });
+    $('s4-st-go').addEventListener('click', function () { try { Voice.unlock(); sfxUnlock(); } catch (e) {} if (window.BraveWordCard) window.BraveWordCard.gate(begin); else begin(); });
     $('s4-st-world').addEventListener('click', function () { showWorldMap(); });
     $('s4-r-again').addEventListener('click', worldFirst(function () { showStart(S ? S.level : '初級1'); }));
     $('s4-r-ball').addEventListener('click', throwBall);

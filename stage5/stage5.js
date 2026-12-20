@@ -168,7 +168,9 @@
     if (nw.length && l.n % 2 === 1) return l.n < 7 ? nw[((l.n - 1) / 2) % nw.length] : nw[Math.floor(Math.random() * nw.length)];
     return old[Math.floor(Math.random() * old.length)];
   }
-  function begin(l) {
+  // 第四階段起：開始關卡前先看「勇者的單字魔法卡」（看完或略過會自動進入原關卡）
+  function begin(l) { if (window.BraveWordCard) window.BraveWordCard.gate(function () { beginReal(l); }); else beginReal(l); }
+  function beginReal(l) {
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
     S = { l: l, phase: 'battle', i: 0, q: null, busy: true, wrongs: 0, wrongNow: 0, replays: 0, results: {}, combo: 0, maxCombo: 0, foe: pickFoe(l), caught: false };
