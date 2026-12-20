@@ -59,7 +59,7 @@
     canEvolve: function (id) { return Catch.count(id) >= EVOLVE_NEED; }
   };
   /* ---------- 進化：同一種怪獸收服滿 5 隻 → 夥伴畫面按「進化」→ 變成新怪獸（5 隻合成 1 隻） ---------- */
-  var EVO_BASES = ['fox', 'turtle', 'rabbit', 'mouse', 'rock', 'bird', 'dino', 'cyclops', 'jelly', 'fireimp', 'rockgiant', 'frostghost', 'bee', 'octopus', 'icepenguin', 'horndino'];
+  var EVO_BASES = ['fox', 'turtle', 'rabbit', 'mouse', 'rock', 'bird', 'dino', 'cyclops', 'jelly', 'fireimp', 'rockgiant', 'frostghost', 'bee', 'octopus', 'icepenguin', 'horndino', 'amber_beetle', 'crescent_otter', 'windbell_lizard', 'lava_pangolin', 'stardust_crab', 'moss_sloth', 'thunder_drum', 'crystal_snail', 'dune_fennec', 'coral_deer', 'magnetic_mole', 'frost_ram', 'mist_bat', 'molten_salamander', 'vine_spider'];
   window.BraveEvolve = {
     need: EVOLVE_NEED,
     bases: EVO_BASES,
