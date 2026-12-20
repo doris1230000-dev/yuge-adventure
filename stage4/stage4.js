@@ -978,7 +978,11 @@
     msg += '　目前 ×' + n;
     msg += n >= EVOLVE_NEED ? '　🌟 已獲得進化資格！到「夥伴」按進化' : '（再 ' + (EVOLVE_NEED - n) + ' 隻可進化）';
     if (n === EVOLVE_NEED) A.toast('🌟 ' + name + ' 已累積 ' + n + ' 隻，獲得進化資格！到「夥伴」按進化');
-    $('s4-r-catch').textContent = msg + (S.unlocked ? '　🔓 「' + S.unlocked + '」開通了！' : '');
+    var done = function () { $('s4-r-catch').textContent = msg + (S.unlocked ? '　🔓 「' + S.unlocked + '」開通了！' : ''); };
+    // 衝擊球捕捉小動畫（沿用天空之島的捕捉畫面）
+    var sc = window.BraveSky && window.BraveSky.catchScene;
+    if (sc) { try { sc(foe, name, $('s4-result')).then(done, done); return; } catch (e) {} }
+    done();
   }
 
   /* ---------- 鍵盤 / 遙控器 ---------- */
