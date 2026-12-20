@@ -1,5 +1,5 @@
 /* 勇者的單字魔法卡（第四階段起）— 樣式。只用 transform / opacity 動畫，電視與手機較順 */
-#wc-root{position:fixed;inset:0;z-index:99990;display:none;align-items:center;justify-content:center;background:rgba(20,28,60,.78);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#wc-root{position:fixed;inset:0;z-index:99990;display:none;align-items:center;justify-content:center;background:rgba(20,28,60,.78);font-family:"PingFang TC","Microsoft JhengHei","Heiti TC","Noto Sans CJK TC","Noto Sans TC",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #wc-root.wc-open{display:flex}
 .wc-card{position:absolute;left:50%;top:50%;width:1000px;height:660px;margin:-330px 0 0 -500px;transform-origin:center center;border-radius:36px;background:linear-gradient(180deg,#fff7d6 0,#ffe9a8 100%);border:8px solid #ff9b2f;box-shadow:0 10px 0 #c76a0f,0 24px 50px rgba(0,0,0,.45);overflow:hidden}
 .wc-head{position:absolute;left:0;right:0;top:10px;text-align:center}
@@ -8,8 +8,8 @@
 .wc-scene{position:absolute;left:60px;top:104px;width:880px;height:290px;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#9fe0ff 0,#d8f4ff 70%,#9bdc72 70%,#7cc255 100%);border:5px solid #fff;box-shadow:inset 0 0 0 4px #5ab8e8}
 .wc-scene .wc-i{position:absolute;opacity:0;transform-origin:50% 100%;pointer-events:none}
 .wc-scene .wc-i img{display:block;width:100%;height:auto}
-.wc-en{position:absolute;left:0;right:0;top:398px;text-align:center;font-size:104px;line-height:112px;font-weight:900;color:#fff;-webkit-text-stroke:0;text-shadow:0 5px 0 #2b7bd6,0 8px 0 #1c4f95,3px 0 0 #1c4f95,-3px 0 0 #1c4f95,0 -3px 0 #1c4f95;letter-spacing:6px}
-.wc-zh{position:absolute;left:0;right:0;top:514px;text-align:center;font-size:56px;line-height:64px;font-weight:900;color:#ff7a12;text-shadow:0 3px 0 #fff,0 5px 0 #c7600b}
+.wc-en{position:absolute;left:0;right:0;top:398px;text-align:center;font-size:104px;line-height:112px;font-weight:900;color:#fff;text-shadow:0 4px 0 #1c4f95;letter-spacing:6px}
+.wc-zh{position:absolute;left:0;right:0;top:514px;text-align:center;font-size:56px;line-height:64px;font-weight:700;color:#e8600a;text-shadow:0 2px 0 #fff}
 .wc-btns{position:absolute;left:0;right:0;top:590px;display:flex;justify-content:center;gap:40px}
 .wc-btn{font:inherit;font-size:28px;font-weight:900;color:#fff;border:0;border-radius:30px;padding:8px 36px;min-width:220px;height:56px;cursor:pointer;background:#3aa7ff;box-shadow:0 6px 0 #1e6fb8;outline:none}
 .wc-btn.wc-go{background:#ff8a1f;box-shadow:0 6px 0 #c4600a}
@@ -17,12 +17,12 @@
 .wc-btn:focus{box-shadow:0 0 0 6px #fff,0 6px 0 #1e6fb8}
 .wc-btn.wc-go:focus{box-shadow:0 0 0 6px #fff,0 6px 0 #c4600a}
 .wc-speak{position:absolute;right:26px;top:26px;font-size:40px;opacity:0}
-.wc-playing .wc-speak{opacity:1;animation:wcBeat .5s ease-in-out infinite alternate}
+.wc-playing .wc-speak{opacity:1;animation:wcBeat .5s ease-in-out 3 alternate}
 .wc-tap{position:absolute;left:60px;top:104px;width:880px;height:290px;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);border-radius:26px;z-index:5}
 .wc-tap.wc-on{display:flex}
 .wc-tap button{font:inherit;font-size:44px;font-weight:900;color:#fff;background:#ff8a1f;border:0;border-radius:40px;padding:20px 50px;box-shadow:0 8px 0 #c4600a;cursor:pointer}
 /* ---- 預覽模式選單 ---- */
-#wc-menu{position:fixed;inset:0;z-index:99980;display:none;align-items:center;justify-content:center;background:rgba(20,28,60,.6);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#wc-menu{position:fixed;inset:0;z-index:99980;display:none;align-items:center;justify-content:center;background:rgba(20,28,60,.6);font-family:"PingFang TC","Microsoft JhengHei","Heiti TC","Noto Sans CJK TC","Noto Sans TC",sans-serif}
 #wc-menu.wc-open{display:flex}
 .wcm-box{background:#fff7d6;border:8px solid #ff9b2f;border-radius:28px;padding:26px 32px;max-width:92vw;text-align:center;box-shadow:0 8px 0 #c76a0f}
 .wcm-box h2{margin:0 0 4px;font-size:34px;color:#7a3f00}
@@ -65,44 +65,44 @@
 .wc-a-table .p2{left:456px;bottom:160px;width:70px;animation:wcPop .45s ease-out 1.6s}
 .wc-a-table .p3{left:322px;bottom:152px;width:66px;animation:wcPop .45s ease-out 1.95s}
 .wc-a-table .s1,.wc-a-table .s2,.wc-a-table .s3{font-size:44px;width:auto}
-.wc-a-table .s1{left:250px;bottom:190px;animation:wcStar 1.4s ease-out 2.2s infinite}
-.wc-a-table .s2{left:620px;bottom:200px;animation:wcStar 1.4s ease-out 2.5s infinite}
-.wc-a-table .s3{left:420px;bottom:225px;animation:wcStar 1.4s ease-out 2.8s infinite}
+.wc-a-table .s1{left:250px;bottom:190px;animation:wcStar 1.4s ease-out 2.2s 3}
+.wc-a-table .s2{left:620px;bottom:200px;animation:wcStar 1.4s ease-out 2.5s 3}
+.wc-a-table .s3{left:420px;bottom:225px;animation:wcStar 1.4s ease-out 2.8s 3}
 /* CHAIR */
-.wc-a-chair .g{left:330px;bottom:18px;width:240px;height:260px;opacity:1;animation:wcSway 1.6s ease-in-out 2.3s infinite}
+.wc-a-chair .g{left:330px;bottom:18px;width:240px;height:260px;opacity:1;animation:wcSway 1.6s ease-in-out 2.3s 3}
 .wc-a-chair .m{left:20px;bottom:0;width:200px;animation:wcSlideL 1.1s ease-out .1s}
 .wc-a-chair .h{left:50px;bottom:62px;width:130px;animation:wcPop .5s ease-out 1.4s}
-.wc-a-chair .s1{left:250px;bottom:240px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.2s infinite}
-.wc-a-chair .s2{left:600px;bottom:200px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.6s infinite}
+.wc-a-chair .s1{left:250px;bottom:240px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.2s 3}
+.wc-a-chair .s2{left:600px;bottom:200px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.6s 3}
 /* FORK */
-.wc-a-fork .glow{left:300px;bottom:30px;width:280px;height:230px;border-radius:50%;background:radial-gradient(circle,#fff6a8 0,rgba(255,236,120,.5) 45%,rgba(255,236,120,0) 70%);animation:wcGlow 1.2s ease-in-out 1.1s infinite}
+.wc-a-fork .glow{left:300px;bottom:30px;width:280px;height:230px;border-radius:50%;background:radial-gradient(circle,#fff6a8 0,rgba(255,236,120,.5) 45%,rgba(255,236,120,0) 70%);animation:wcGlow 1.2s ease-in-out 1.1s 2}
 .wc-a-fork .m{left:360px;bottom:20px;width:160px;animation:wcSlideR 1.1s ease-out .1s}
-.wc-a-fork .p1{left:560px;bottom:70px;width:auto;font-size:84px;animation:wcPop .5s ease-out 1.6s,wcHop 1s ease-in-out 2.1s infinite}
-.wc-a-fork .s1{left:300px;bottom:210px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 1.4s infinite}
-.wc-a-fork .s2{left:560px;bottom:200px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 1.9s infinite}
+.wc-a-fork .p1{left:560px;bottom:70px;width:auto;font-size:84px;animation:wcPop .5s ease-out 1.6s,wcHop 1s ease-in-out 2.1s 3}
+.wc-a-fork .s1{left:300px;bottom:210px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 1.4s 3}
+.wc-a-fork .s2{left:560px;bottom:200px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 1.9s 3}
 /* PLATE */
 .wc-a-plate .m{left:340px;bottom:20px;width:200px;animation:wcDrop 1.2s ease-in .1s}
 .wc-a-plate .p1{left:395px;bottom:92px;width:auto;font-size:70px;animation:wcSnack 1.2s ease-out 1.5s}
-.wc-a-plate .s1{left:300px;bottom:190px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.7s infinite}
-.wc-a-plate .s2{left:520px;bottom:200px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 3s infinite}
+.wc-a-plate .s1{left:300px;bottom:190px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.7s 3}
+.wc-a-plate .s2{left:520px;bottom:200px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 3s 3}
 /* CUP */
 .wc-a-cup .m{left:370px;bottom:20px;width:160px;animation:wcPopUp .9s ease-out .1s,wcWiggle .7s ease-in-out 1.1s 2}
 .wc-a-cup .w1,.wc-a-cup .w2,.wc-a-cup .w3{font-size:40px;width:auto}
 .wc-a-cup .w1{left:425px;bottom:160px;animation:wcWater .7s ease-in 1.9s 3}
 .wc-a-cup .w2{left:455px;bottom:150px;animation:wcWater .7s ease-in 2.15s 3}
 .wc-a-cup .w3{left:395px;bottom:150px;animation:wcWater .7s ease-in 2.4s 3}
-.wc-a-cup .s1{left:360px;bottom:170px;font-size:40px;width:auto;animation:wcTwinkle 1s ease-in-out 3.6s infinite}
-.wc-a-cup .s2{left:500px;bottom:150px;font-size:40px;width:auto;animation:wcTwinkle 1s ease-in-out 3.9s infinite}
+.wc-a-cup .s1{left:360px;bottom:170px;font-size:40px;width:auto;animation:wcTwinkle 1s ease-in-out 3.6s 3}
+.wc-a-cup .s2{left:500px;bottom:150px;font-size:40px;width:auto;animation:wcTwinkle 1s ease-in-out 3.9s 3}
 /* SOCKS */
 .wc-a-socks .h{left:360px;bottom:10px;width:160px;animation:wcPop .5s ease-out 1.5s}
 .wc-a-socks .m{left:200px;bottom:30px;width:170px;animation:wcFlyL 1.2s ease-out .1s,wcPutSockL .8s ease-in-out 2.4s}
 .wc-a-socks .m2{left:510px;bottom:30px;width:170px;animation:wcFlyR 1.2s ease-out .1s,wcPutSockR .8s ease-in-out 2.4s}
-.wc-a-socks .s1{left:330px;bottom:230px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.6s infinite}
-.wc-a-socks .s2{left:540px;bottom:230px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.9s infinite}
+.wc-a-socks .s1{left:330px;bottom:230px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.6s 3}
+.wc-a-socks .s2{left:540px;bottom:230px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.9s 3}
 /* SHOES */
-.wc-a-shoes .h{left:350px;bottom:10px;width:170px;animation:wcPop .5s ease-out 1.6s,wcHop .8s ease-in-out 3.7s infinite}
+.wc-a-shoes .h{left:350px;bottom:10px;width:170px;animation:wcPop .5s ease-out 1.6s,wcHop .8s ease-in-out 3.7s 3}
 .wc-a-shoes .m{left:210px;bottom:20px;width:180px;animation:wcJumpUp 1.2s ease-out .1s,wcHop .7s ease-in-out 1.3s 2,wcPutShoeL .8s ease-in-out 2.8s}
 .wc-a-shoes .m2{left:490px;bottom:20px;width:180px;animation:wcJumpUp 1.2s ease-out .25s,wcHop .7s ease-in-out 1.45s 2,wcPutShoeR .8s ease-in-out 2.8s}
-.wc-a-shoes .s1{left:300px;bottom:230px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.7s infinite}
-.wc-a-shoes .s2{left:560px;bottom:230px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 3s infinite}
+.wc-a-shoes .s1{left:300px;bottom:230px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.7s 3}
+.wc-a-shoes .s2{left:560px;bottom:230px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 3s 3}
 @media (prefers-reduced-motion:reduce){.wc-play .wc-i{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
