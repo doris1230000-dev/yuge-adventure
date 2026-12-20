@@ -505,7 +505,7 @@
       return;
     }
     build(); words();
-    isOpen = true;
+    isOpen = true; document.documentElement.classList.add('brave-overlay');
     root.classList.add('s4-open');
     fit();
     sfxUnlock();
@@ -514,7 +514,7 @@
   function close() {
     stopBalloons(); Voice.stop();
     if (S) S.dead = true;
-    S = null; isOpen = false;
+    S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay');
     if (root) root.classList.remove('s4-open');
     var A = api(); if (A && A.toMap && A.screen() !== 'map') A.toMap();
   }

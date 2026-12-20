@@ -546,7 +546,7 @@
   function open() {
     var a = A(); if (!a || !a.get() || !SH()) return;
     if (!worldOpen()) { SH().sfx('bad'); toast('先完成第四階段（冰霜山谷）的高級關卡，才能前往天空之島喔！'); return; }
-    build(); isOpen = true; root.classList.add('s5-open'); fit(); showMap();
+    build(); isOpen = true; document.documentElement.classList.add('brave-overlay'); root.classList.add('s5-open'); fit(); showMap();
   }
   // 原本地圖的四個按鈕（設定／背包／夥伴／商店）：開啟原本的畫面，關掉後回到天空之島
   var DOCK = [['設定', '/assets/ui/buttons/07_settings.png'], ['背包', '/assets/ui/buttons/08_backpack.png'],
@@ -566,7 +566,7 @@
       if (a.screen() === 'map' && !document.querySelector('.sheet')) { clearInterval(backTimer); open(); }
     }, 300);
   }
-  function close() { stopVoice(); S = null; isOpen = false; if (root) root.classList.remove('s5-open'); }
+  function close() { stopVoice(); S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay'); if (root) root.classList.remove('s5-open'); }
 
   // 所有需要的 Lauren 句子音檔清單（給語音製作用）
   function audioList() { var out = [];

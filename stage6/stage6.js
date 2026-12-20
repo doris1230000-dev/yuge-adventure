@@ -472,9 +472,9 @@
     var a = A(); if (!a || !a.get() || !SH()) return;
     if (!worldOpen()) { SH().sfx('bad'); toast('先完成天空之島第一層的七個關卡，第二層才會開放喔！'); return; }
     if (window.BraveSky && window.BraveSky.close) window.BraveSky.close();
-    build(); isOpen = true; root.classList.add('s6-open'); fit(); showMap();
+    build(); isOpen = true; document.documentElement.classList.add('brave-overlay'); root.classList.add('s6-open'); fit(); showMap();
   }
-  function close() { stop(); S = null; isOpen = false; if (root) root.classList.remove('s6-open'); }
+  function close() { stop(); S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay'); if (root) root.classList.remove('s6-open'); }
 
   window.BraveSky2 = { open: open, close: close, levels: LEVELS, _state: function () { return S; }, _prog: Prog,
     _shoot: function (ch) { if (!S) return false; var b = S.blocks.filter(function (x) { return x.ch === ch && !x.dead; })[0]; if (!b) return false; shoot(b); return true; },

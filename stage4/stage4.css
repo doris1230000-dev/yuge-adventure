@@ -298,3 +298,6 @@
 @keyframes s4evo-flash{0%{opacity:0}100%{opacity:1}}
 @keyframes s4evo-fade{0%{opacity:1}100%{opacity:0}}
 @keyframes s4evo-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+/* 效能：全螢幕關卡開啟時，隱藏底下原遊戲地圖場景（它仍在繪製動畫，會讓電視嚴重卡頓）。彈窗與提示不在這個容器內，不受影響 */
+html.brave-overlay #app .play>.stage{display:none!important}
