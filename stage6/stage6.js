@@ -151,9 +151,7 @@
   }
 
   /* ---------- 關卡 ---------- */
-  // 第四階段起：開始關卡前先看「勇者的單字魔法卡」（看完或略過會自動進入原關卡）
-  function begin(l) { if (window.BraveWordCard) window.BraveWordCard.gate(function () { beginReal(l); }); else beginReal(l); }
-  function beginReal(l) {
+  function begin(l) {
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
     var foe = a.kt[l.foe] ? l.foe : 'fox';

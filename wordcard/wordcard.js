@@ -80,7 +80,7 @@
       '<div class="wc-scene" id="wc-scene"></div>' +
       '<div class="wc-tap" id="wc-tap"><button type="button" id="wc-tapbtn">👆 點一下開始聽單字</button></div>' +
       '<div class="wc-en" id="wc-en"></div><div class="wc-zh" id="wc-zh"></div>' +
-      '<div class="wc-btns"><button class="wc-btn" id="wc-replay" type="button">🔁 再聽一次</button><button class="wc-btn wc-go" id="wc-go" type="button">直接出發 ▶</button></div>' +
+      '<div class="wc-btns"><button class="wc-btn" id="wc-replay" type="button">🔁 再聽一次</button><button class="wc-btn wc-go" id="wc-go" type="button">Go ⚔️</button></div>' +
       '</div>';
     document.body.appendChild(root);
     card = $('wc-card'); scene = $('wc-scene');
