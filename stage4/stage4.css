@@ -124,13 +124,13 @@
 
 /* 氣球層 */
 #s4-choices{position:absolute;left:0;top:0;width:1600px;height:790px;z-index:9;pointer-events:none}
-.s4-balloon{position:absolute;left:0;top:0;width:190px;height:290px;padding:0;background:none;pointer-events:auto;will-change:transform;touch-action:none}
+.s4-balloon{position:absolute;left:0;top:0;width:190px;height:290px;padding:0;background:none;pointer-events:auto;will-change:transform;touch-action:none;contain:layout}
 .s4-balloon .s4-skin{position:absolute;left:0;top:0;width:190px;height:220px;border-radius:50% 50% 47% 47% / 54% 54% 46% 46%;
   background:radial-gradient(circle at 32% 26%,#ffffffcc 0 9%,transparent 22%),radial-gradient(circle at 45% 40%,#ffffff66,#ffffff00 70%);
-  background-color:var(--c);box-shadow:inset -14px -18px 0 #0002,0 10px 22px #0003;display:flex;align-items:center;justify-content:center;transition:transform .25s}
+  background-color:var(--c);box-shadow:inset -14px -18px 0 #0002;display:flex;align-items:center;justify-content:center;transition:transform .25s}
 .s4-balloon .s4-skin img{width:132px;height:132px;object-fit:contain;background:#fffffff0;border-radius:50%;padding:12px;box-shadow:0 4px 0 #0002}
 .s4-balloon .s4-knot{position:absolute;left:83px;top:212px;width:24px;height:18px;background:var(--c);clip-path:polygon(50% 0,100% 100%,0 100%);filter:brightness(.85)}
-.s4-balloon .s4-string{position:absolute;left:94px;top:228px;width:3px;height:62px;background:#fff;opacity:.85;border-radius:2px;transform-origin:top;animation:s4k-str 1.6s ease-in-out infinite alternate}
+.s4-balloon .s4-string{position:absolute;left:94px;top:228px;width:3px;height:62px;background:#fff;opacity:.85;border-radius:2px;transform-origin:top}
 @keyframes s4k-str{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
 .s4-balloon:active .s4-skin{transform:scale(.94)}
 .s4-balloon:focus-visible{outline:none}.s4-balloon:focus-visible .s4-skin{outline:8px solid #fff36a;outline-offset:4px}

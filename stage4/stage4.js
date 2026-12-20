@@ -654,11 +654,11 @@
       if (!o.alive) return;
       if (dt) { o.y += o.v * dt; o.ph += dt * 1.4; if (o.y > 760) o.y = -300 - Math.random() * 100; }
       var x = o.baseX + Math.sin(o.ph) * 24;
-      o.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px) rotate(' + (Math.sin(o.ph) * 5).toFixed(1) + 'deg) scale(' + o.s + ')';
+      o.el.style.transform = 'translate3d(' + x.toFixed(0) + 'px,' + o.y.toFixed(0) + 'px,0) rotate(' + (Math.sin(o.ph) * 5).toFixed(0) + 'deg) scale(' + o.s + ')';
     });
   }
   function tick(t) {
-    var dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+    var dt = Math.min(0.12, (t - lastT) / 1000); lastT = t;
     if (S && !S.frozen) place(dt);
     rafId = balloons.length ? requestAnimationFrame(tick) : 0;
   }
@@ -969,6 +969,11 @@
     S.reward = items;
     A.reward(items, '打贏了！獲得獎勵');
   }
+  // 原遊戲的獎勵彈窗（太棒了）若還開著，會蓋住結果畫面，電視遙控器也按不到，所以自動關閉
+  function dismissReward() {
+    var bs = document.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) if (!root.contains(bs[i]) && /太棒了/.test(bs[i].textContent)) { try { bs[i].click(); } catch (e) {} }
+  }
   function showResult() {
     var A = api(), v = A.get();
     var stars = S.mistakes === 0 && S.hints === 0 ? 3 : S.mistakes <= 2 ? 2 : 1;
@@ -991,11 +996,13 @@
     bb.style.display = canCatch ? '' : 'none';
     bb.disabled = v.balls <= 0;
     bb.textContent = '丟衝擊球（剩 ' + v.balls + ' 顆）・已有 ×' + Catch.count(S.foe);
+    dismissReward();
     overlay('s4-result', true);
     setTimeout(function () { try { (canCatch && v.balls > 0 ? bb : $('s4-r-again')).focus(); } catch (e) {} }, 60);
   }
   // 原 rd()：消耗 1 顆衝擊球；敵人 HP 為 0 時必定成功；+20 金幣、加入隊伍、圖鑑登錄
   function throwBall() {
+    dismissReward();
     var A = api(), v = A.get();
     if (!S || v.balls <= 0 || S.foe === 'magicdragon' || S.caught) return;
     var foe = S.foe, first = v.mons[foe] == null;
