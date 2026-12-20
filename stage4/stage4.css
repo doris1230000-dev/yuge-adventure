@@ -301,3 +301,9 @@
 
 /* 效能：全螢幕關卡開啟時，隱藏底下原遊戲地圖場景（它仍在繪製動畫，會讓電視嚴重卡頓）。彈窗與提示不在這個容器內，不受影響 */
 html.brave-overlay #app .play>.stage{display:none!important}
+
+/* 夥伴畫面：怪獸名稱、進化進度字體放大（電視上看得清楚） */
+.pick-grid .pick>span{font-size:26px;font-weight:900}
+.pick-grid .pick>small{font-size:26px;font-weight:900;color:#5a3a10}
+.pick-grid .pick .s4-evo-prog{font-size:26px;font-weight:900;color:#b05a00}
+.pick-grid .pick .btn-small{font-size:24px;padding:8px 20px}
