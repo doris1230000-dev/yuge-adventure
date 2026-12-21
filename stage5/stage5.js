@@ -19,22 +19,24 @@
   var ITEM = {
     cup: ['a', 'CUP', '杯子'], chair: ['a', 'CHAIR', '椅子'], spoon: ['a', 'SPOON', '湯匙'], hat: ['a', 'HAT', '帽子'],
     book: ['a', 'BOOK', '書本'], ball: ['a', 'BALL', '球'], plate: ['a', 'PLATE', '盤子'], fork: ['a', 'FORK', '叉子'],
-    table: ['a', 'TABLE', '桌子'], bed: ['a', 'BED', '床'], car: ['a', 'CAR', '車子'], banana: ['a', 'BANANA', '香蕉']
+    table: ['a', 'TABLE', '桌子'], bed: ['a', 'BED', '床'], car: ['a', 'CAR', '車子']
   };
+  // 新單字（獅子、長頸鹿、雞蛋、雞腿、腳踏車）；香蕉已移除
+  (window.BraveNewWords || []).forEach(function (w) { ITEM[w.key] = [w.article, w.label, w.zh]; });
   // 七關，每關 5 個不同物品（物品逐關增加）；戰鬥約 6 回合
   var PLAN = [
-    ['cup', 'ball', 'book', 'car', 'banana'],
-    ['chair', 'cup', 'table', 'ball', 'banana'],
-    ['spoon', 'fork', 'plate', 'book', 'car'],
-    ['hat', 'chair', 'table', 'spoon', 'ball'],
-    ['book', 'bed', 'hat', 'plate', 'cup'],
-    ['ball', 'bed', 'fork', 'car', 'chair'],
-    ['table', 'hat', 'spoon', 'banana', 'bed']
+    ['cup', 'ball', 'book', 'car', 'egg'],
+    ['chair', 'cup', 'table', 'ball', 'lion'],
+    ['spoon', 'fork', 'plate', 'book', 'chickenleg'],
+    ['hat', 'chair', 'table', 'spoon', 'giraffe'],
+    ['book', 'bed', 'hat', 'plate', 'bicycle'],
+    ['ball', 'egg', 'fork', 'car', 'lion'],
+    ['table', 'giraffe', 'chickenleg', 'bicycle', 'bed']
   ];
   var VERB0 = ['bring', 'get', 'bring', 'get', 'bring', 'get', 'bring']; // 每關第 1 題的句型（與原題目相同）
   function makeQ(key, verb) {
     var it = ITEM[key];
-    return { key: key, verb: verb, word: it[1], zh: it[2], text: 'Can you ' + verb + ' me ' + it[0] + ' ' + key + '?', audio: AUDIO + verb + '_' + it[0] + '.mp3', word_audio: WORD_AUDIO + key + '.mp3' };
+    return { key: key, verb: verb, word: it[1], zh: it[2], text: 'Can you ' + verb + ' me ' + it[0] + ' ' + it[1].toLowerCase() + '?', audio: AUDIO + verb + '_' + it[0] + '.mp3', word_audio: WORD_AUDIO + key + '.mp3' };
   }
   var LEVELS = PLAN.map(function (keys, i) {
     return { n: i + 1, qs: keys.map(function (k, j) { var v = j === 0 ? VERB0[i] : ((i + j) % 2 ? 'get' : 'bring'); return makeQ(k, v); }) };
@@ -67,6 +69,8 @@
   function img(p) { return SH().img(p); }
   function wordImg(key) {
     if (key === 'hat') return DIR + 'hat.png'; // 原題庫沒有 hat 圖，暫用使用者提供畫面裁切的帽子圖
+    var nw = (window.BraveNewWords || []).filter(function (x) { return x.key === key; })[0];
+    if (nw) return nw.img;
     var w = SH().words().filter(function (x) { return x.key === key; })[0];
     return w ? img(w.img) : '';
   }
@@ -204,7 +208,7 @@
     S.wrongNow = 0;
     S.q = S.i < S.l.qs.length ? S.l.qs[S.i] : battleQ();
     var q = S.q;
-    $('s5-sentence').innerHTML = q.text.replace(new RegExp('\\b(' + q.key + ')\\b', 'i'), '<em>$1</em>');
+    $('s5-sentence').innerHTML = q.text.replace(new RegExp('\\b(' + q.word.toLowerCase() + ')\\b', 'i'), '<em>$1</em>');
     var w = $('s5-word'); w.innerHTML = q.word.split('').map(function (c, i) { return '<b style="animation-delay:' + (0.2 + i * 0.1).toFixed(2) + 's">' + c + '</b>'; }).join('');
     w.className = ''; void w.offsetWidth; w.className = 's5-show';
     $('s5-help').textContent = '第 ' + (S.i + 1) + ' 回合：把正確的物品交給居民，夥伴就會攻擊！';

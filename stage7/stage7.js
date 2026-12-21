@@ -25,7 +25,8 @@
   var ACTIVE_DIFF = '初級'; // 本次只啟用初級
 
   // 有 Lauren 單字語音的已學單字（從原遊戲題庫 words() 中挑，不另建題庫）
-  var VOICED = ['apple', 'ball', 'banana', 'bed', 'bird', 'book', 'car', 'cat', 'chair', 'cup', 'dog', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'orange', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
+  // （已移除 apple、banana、cat、dog、bird；新增 lion、giraffe、egg、chicken leg、bicycle）
+  var VOICED = ['ball', 'bed', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'orange', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
 
   var LEVELS = [
     { n: 1, hp: 150, foe: 'crescent_otter' },
@@ -58,7 +59,9 @@
 
   /* ---------- 單字：已學、有語音、有圖片；每局隨機 ---------- */
   function wordList() {
-    return SH().words().filter(function (w) { return VOICED.indexOf(w.key) >= 0 && w.img && /^[a-z]+$/.test(w.key); });
+    var old = SH().words().filter(function (w) { return VOICED.indexOf(w.key) >= 0 && w.img && /^[a-z]+$/.test(w.key); })
+      .map(function (w) { return { key: w.key, img: w.img, label: w.key.toUpperCase() }; });
+    return old.concat((window.BraveNewWords || []).map(function (w) { return { key: w.key, img: w.img, label: w.label }; }));
   }
   function pickWords(n, avoid) {
     var sh = SH().shuffle, all = wordList();
@@ -196,7 +199,7 @@
       el.style.setProperty('--cw', cw + 'px'); el.style.setProperty('--ch', ch + 'px');
       el.setAttribute('aria-label', '卡片 ' + (i + 1));
       el.innerHTML = '<div class="s7-in"><div class="s7-face s7-back"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><span class="s7-rune">✧</span></div>' +
-        '<div class="s7-face s7-front"><img src="' + img(w.img) + '" alt=""><b>' + w.key.toUpperCase() + '</b></div></div>';
+        '<div class="s7-face s7-front"><img src="' + img(w.img) + '" alt=""><b' + (w.label.length > 7 ? ' style="font-size:' + Math.round(cw / w.label.length * 1.45) + 'px"' : '') + '>' + w.label + '</b></div></div>';
       var c = { el: el, w: w, i: i, up: false, done: false };
       el.addEventListener('click', function () { flip(c); });
       box.appendChild(el);
@@ -240,7 +243,7 @@
     sh.Stats.answer(w.key, !miss, 'stage7');
     if (!S.results[w.key]) S.results[w.key] = 'first';
     S.hits++; updateCount();
-    sh.sfx('ok'); msg('配對成功！' + w.key.toUpperCase());
+    sh.sfx('ok'); msg('配對成功！' + w.label);
     var s = a.get(), lead = a.kt[s.lead];
     wait(600).then(function () {
       if (me !== S) throw 0;
@@ -321,8 +324,8 @@
     dismissReward();
     var a = A(), v = a.get(), box = $('s7-result');
     var seenWords = {}, list = [];
-    SH().words().forEach(function (w) { if (S.used.indexOf(w.key) >= 0 && !seenWords[w.key] && S.results[w.key]) { seenWords[w.key] = 1; list.push(w); } });
-    var got = list.map(function (w) { return '<span class="' + (S.results[w.key] === 'first' ? '' : 's5-miss') + '"><img src="' + img(w.img) + '" alt="">' + w.key.toUpperCase() + '</span>'; }).join('');
+    wordList().forEach(function (w) { if (S.used.indexOf(w.key) >= 0 && !seenWords[w.key] && S.results[w.key]) { seenWords[w.key] = 1; list.push(w); } });
+    var got = list.map(function (w) { return '<span class="' + (S.results[w.key] === 'first' ? '' : 's5-miss') + '"><img src="' + img(w.img) + '" alt="">' + w.label + '</span>'; }).join('');
     box.innerHTML = '<div class="s5-card-big"><div class="s5-ribbon">第 ' + S.l.n + ' 關完成！</div>' +
       '<div class="s5-r-t">配對 ' + S.hits + ' 組，打敗了野生 ' + a.kt[S.foe].n + '！</div>' +
       '<div class="s5-r-words">' + got + '</div>' +

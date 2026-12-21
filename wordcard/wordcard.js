@@ -12,7 +12,7 @@
   /* ---------- 單字資料庫（之後加字只要加一筆） ---------- */
   function W(id, en, zh, anim, enabled) {
     return { id: id, en: en, zh: zh, enAudio: DIR + id + '_en.mp3', zhAudio: DIR + id + '_zh.mp3',
-      img: '/game/en2-' + id + '.png', anim: anim, enabled: enabled };
+      img: ({ egg: 1, chickenleg: 1, bicycle: 1 })[id] ? 'words/img/' + id + '.png' : '/game/en2-' + id + '.png', anim: anim, enabled: enabled };
   }
   var BANK = [
     W('table', 'Table', '桌子', 'table', true),
@@ -22,6 +22,9 @@
     W('cup', 'Cup', '杯子', 'cup', true),
     W('socks', 'Socks', '襪子', 'socks', true),
     W('shoes', 'Shoes', '鞋子', 'shoes', true),
+    W('egg', 'Egg', '雞蛋', 'egg', true),
+    W('chickenleg', 'Chicken Leg', '雞腿', 'chickenleg', true),
+    W('bicycle', 'Bicycle', '腳踏車', 'bicycle', true),
     // 之後預計加入（目前「不啟用」，也尚未備音檔）
     { id: 'bed', en: 'Bed', zh: '床', enAudio: null, zhAudio: null, img: '/game/en2-bed.png', anim: 'generic', enabled: false },
     { id: 'bowl', en: 'Bowl', zh: '碗', enAudio: null, zhAudio: null, img: '/game/en2-bowl.png', anim: 'generic', enabled: false },
@@ -116,6 +119,9 @@
       case 'plate': return im('m', me) + em('p1', '🍎') + em('s1', '⭐') + em('s2', '✨');
       case 'cup': return im('m', me) + em('w1', '💧') + em('w2', '💧') + em('w3', '💧') + em('s1', '✨') + em('s2', '✨');
       case 'socks': return im('h', hero) + im('m', me) + im('m2', me) + em('s1', '⭐') + em('s2', '✨');
+      case 'egg': return im('m', me) + im('h', hero) + em('s1', '⭐') + em('s2', '✨') + em('s3', '⭐');
+      case 'chickenleg': return im('pl', wordImg('plate')) + im('m', me) + im('h', hero) + em('s1', '⭐') + em('s2', '✨');
+      case 'bicycle': return '<div class="wc-i g">' + im('h', hero) + im('m', me) + '</div>' + em('s1', '⭐') + em('s2', '✨');
       case 'shoes': return im('h', hero) + im('m', me) + im('m2', me) + em('s1', '⭐') + em('s2', '✨');
       default: return im('m', me) + em('s1', '⭐') + em('s2', '✨');
     }
