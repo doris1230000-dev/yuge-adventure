@@ -115,7 +115,7 @@
     document.body.appendChild(root);
     stage = $('s7-stage');
     $('s7-back1').addEventListener('click', function () { tap(); close(); if (window.BraveSky2) window.BraveSky2.open(); });
-    $('s7-next').addEventListener('click', function () { tap(); toast(Prog.allDone() ? '天空之島第四層還在準備中，敬請期待！' : '先完成第三層的七個關卡喔！'); });
+    $('s7-next').addEventListener('click', function () { tap(); if (Prog.allDone() && window.BraveSky4) { close(); window.BraveSky4.open(); return; } toast(Prog.allDone() ? '天空之島第四層還在準備中，敬請期待！' : '先完成第三層的七個關卡喔！'); });
     $('s7-back').addEventListener('click', function () { tap(); showMap(); });
     $('s7-potion').addEventListener('click', drinkPotion);
     [].forEach.call(root.querySelectorAll('.s5-dock-btn'), function (b) { b.addEventListener('click', function () { dock(b.getAttribute('data-label')); }); });
@@ -145,7 +145,7 @@
     if (window.BraveSkyChest) window.BraveSkyChest.render(box, 3); // 地圖寶箱 ×2
     var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
     $('s7-tip').textContent = '第三層進度 ' + n + ' / 7　翻出兩張一樣的卡片打倒怪獸！';
-    $('s7-next').classList.toggle('s7-show', n === 7);
+    $('s7-next').classList.toggle('s7-show', n === 7); $('s7-next').querySelector('span').textContent = n === 7 && window.BraveSky4 ? '第四層 ➜' : '未開放';
     var cur = box.querySelector('.s7-open') || box.querySelector('.s7-node');
     setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
   }

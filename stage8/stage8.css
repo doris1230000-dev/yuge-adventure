@@ -1,0 +1,154 @@
+/* 天空之島第四層：星空雲海（沿用 stage5 的 s5-* 元件樣式） */
+#s8{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:#8fd0f5;
+  font-family:"Arial Rounded MT Bold",ui-rounded,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#3a2a10;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden}
+#s8.s8-open{display:flex}
+#s8 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#s8 img{display:block;-webkit-user-drag:none;pointer-events:none;max-width:none}
+:where(#s8) button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0;margin:0}
+#s8-stage{position:relative;width:1600px;height:900px;flex:none;transform-origin:center;overflow:hidden;border-radius:28px;box-shadow:0 20px 60px #0006}
+#s8 button:focus-visible{outline:6px solid #ffe04a;outline-offset:4px}
+
+/* 地圖 */
+.s8-title{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:linear-gradient(#ffffff,#e6f4ff);border:5px solid #fff;border-radius:999px;padding:6px 40px;font-size:40px;font-weight:900;color:#2a5aa0;text-align:center;box-shadow:0 6px 18px #0003;z-index:4}
+.s8-title small{display:block;font-size:22px;color:#7a5aa8}
+.s8-back1{position:absolute;left:24px;top:24px;z-index:5;background:linear-gradient(#5ab8ff,#2a7ad8);color:#fff;border:4px solid #fff;border-radius:999px;padding:10px 24px;font-size:26px;font-weight:900}
+.s8-next{position:absolute;left:1414px;top:130px;width:130px;height:170px;z-index:4}
+.s8-next span{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:#7a5aa8;color:#fff;border:3px solid #fff;border-radius:999px;padding:2px 14px;font-size:20px;font-weight:900;white-space:nowrap}
+.s8-next.s8-show span{background:#e8861a}
+.s8-node{position:absolute;width:140px;height:120px;transform:translate(-50%,-50%);border-radius:50%;z-index:4}
+.s8-node .s8-tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;border:3px solid #fff;border-radius:999px;padding:2px 14px;font-size:20px;font-weight:900;color:#fff;background:#3fa03a;box-shadow:0 3px 8px #0004}
+.s8-node.s8-open{animation:s8k-pulse 1.4s ease-in-out infinite}
+.s8-node.s8-open .s8-tag{background:#e8861a}
+.s8-node.s8-done .s8-tag{background:#3fa03a}
+.s8-node.s8-locked{background:#0003}
+.s8-node.s8-locked .s8-tag{background:#777}
+@keyframes s8k-pulse{50%{box-shadow:0 0 0 14px #fff6,0 0 40px #ffe04a}}
+.s8-tip{position:absolute;left:600px;bottom:40px;background:#fffc;border:4px solid #fff;border-radius:999px;padding:8px 26px;font-size:26px;font-weight:900;color:#2a5aa0;z-index:4}
+
+/* 戰鬥畫面 */
+.s8-hud{position:absolute;left:24px;right:24px;top:20px;display:flex;justify-content:space-between;align-items:flex-start;z-index:6}
+.s8-prog{background:#fffd;border:4px solid #fff;border-radius:22px;padding:6px 22px;text-align:center;font-size:24px;font-weight:900;color:#2a5aa0;box-shadow:0 4px 12px #0003}
+.s8-prog b{display:block;font-size:30px;color:#7a5aa8}
+.s8-prog i{font-style:normal;color:#ccc;font-size:28px;margin:0 1px}
+.s8-prog i.s8-ok{color:#ffb800}.s8-prog i.s8-now{color:#ff7a8a;animation:s8k-pulse2 1s infinite}
+@keyframes s8k-pulse2{50%{opacity:.4}}
+.s8-foebox{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.s8-foe-name{background:#fff;border-radius:999px;padding:2px 18px;font-size:24px;font-weight:900}
+#s8-foefill{height:100%;background:linear-gradient(#ff6a5a,#d83a2a);transition:width .6s}
+.s8-foebox b{font-size:22px;color:#fff;-webkit-text-stroke:1px #a03020;min-width:110px}
+#s8 .s5-potion{top:150px}
+#s8-sky{position:absolute;inset:0;z-index:4}
+#s8-hero{position:absolute;left:120px;top:470px;z-index:3}
+#s8-hero img{width:240px;height:240px;object-fit:contain;filter:drop-shadow(0 10px 10px #0004)}
+#s8-hero.s8-shoot img{animation:s8k-recoil .25s}
+#s8-hero.s8-attack{animation:s8k-dash .6s}
+@keyframes s8k-recoil{50%{transform:translateX(-12px) scale(1.05)}}
+@keyframes s8k-dash{50%{transform:translateX(600px) translateY(-140px) scale(1.1)}}
+#s8-foe{position:absolute;left:1220px;top:330px;z-index:3;transition:opacity .6s,transform .6s}
+#s8-foe img{width:300px;height:300px;object-fit:contain;filter:drop-shadow(0 10px 10px #0004);animation:s5k-sway 2s ease-in-out infinite}
+#s8-foe.s8-enter{animation:s8k-enter .8s}
+#s8-foe.s8-hit img{animation:s5k-shake .5s;filter:brightness(2)}
+#s8-foe.s8-down{opacity:.15;transform:translateY(40px) rotate(12deg)}
+@keyframes s8k-enter{from{transform:translateX(400px);opacity:0}}
+#s8-beams{position:absolute;inset:0;pointer-events:none;z-index:5}
+.s8-beam{position:absolute;height:12px;margin-top:-6px;transform-origin:0 50%;border-radius:6px;background:linear-gradient(90deg,#fff0,#ffe04a,#fff);box-shadow:0 0 18px #ffe04a;animation:s8k-beam .38s forwards}
+@keyframes s8k-beam{from{opacity:1}to{opacity:0}}
+#s8-fx{position:absolute;inset:0;pointer-events:none;z-index:9}
+
+#s8 .s5-back{bottom:40px;left:24px;font-size:22px;padding:10px 18px}
+#s8-msg{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:7;opacity:0;background:#fff;border:4px solid #3fa03a;border-radius:999px;padding:8px 30px;font-size:32px;font-weight:900;color:#2a7a2a;white-space:nowrap;pointer-events:none}
+#s8-msg.s8-show{animation:s8k-msg 2.2s forwards}
+#s8-msg.s8-bad{border-color:#e2405a;color:#c02040}
+
+/* ===== 第四層：地圖 ===== */
+.s8-back1{position:absolute;left:30px;top:232px;z-index:5;background:linear-gradient(#5ab8ff,#2a7ad8);color:#fff;border:4px solid #fff;border-radius:999px;padding:10px 24px;font-size:26px;font-weight:900}
+.s8-next{position:absolute;left:1320px;top:20px;width:240px;height:150px;z-index:4}
+.s8-next span{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:#7a5aa8;color:#fff;border:3px solid #fff;border-radius:999px;padding:2px 14px;font-size:20px;font-weight:900;white-space:nowrap}
+.s8-next.s8-show span{background:#e8861a}
+.s8-mapdragon{position:absolute;left:1150px;top:215px;width:240px;z-index:3;pointer-events:none}
+.s8-mapdragon img{width:240px;height:auto}
+.s8-node.s8-bossnode .s8-tag{background:#c0392b}
+.s8-node.s8-bossnode.s8-locked .s8-tag{background:#777}
+.s8-tip{left:620px}
+#s8 .wm-inmap{left:560px;top:24px}
+
+/* ===== 戰鬥：題目列 ===== */
+#s8-msg{top:128px}
+.s8-q{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:18px;background:#fffef6;border:5px solid #fff;border-radius:999px;padding:8px 34px 8px 10px;box-shadow:0 6px 18px #0003;font-size:44px;font-weight:900;color:#5a3a10;white-space:nowrap}
+.s8-q b{color:#2a7ad8;min-width:60px;display:inline-block;text-align:center}
+.s8-q.s8-solved b{color:#3fa03a}
+.s8-say{width:76px;height:76px;flex:none;border-radius:50% !important;background:linear-gradient(#ffb84a,#e8861a) !important;border:4px solid #fff !important;font-size:38px}
+#s8-msg{top:250px}
+#s8-hero{position:absolute;left:90px;top:470px;z-index:3}
+#s8-hero img{width:240px;height:240px;object-fit:contain}
+#s8-hero.s8-shoot img{animation:s8k-recoil .25s}
+#s8-hero.s8-attack{animation:s8k-dash .6s}
+#s8-hero.s8-hurt img{animation:s5k-shake .5s}
+#s8-foe{position:absolute;left:1250px;top:360px;z-index:3;transition:opacity .6s,transform .6s}
+#s8-foe img{width:290px;height:290px;object-fit:contain;animation:s5k-sway 2s ease-in-out infinite}
+#s8-foe.s8-enter{animation:s8k-enter .8s}
+#s8-foe.s8-hit img{animation:s5k-shake .5s;filter:brightness(1.8)}
+#s8-foe.s8-strike{animation:s8k-strike .6s}
+#s8-foe.s8-down{opacity:.15;transform:translateY(40px) rotate(12deg)}
+@keyframes s8k-strike{50%{transform:translateX(-760px) translateY(60px) scale(1.05)}}
+/* 魔王：天空龍很大隻 */
+#s8.s8-isboss #s8-foe{left:1060px;top:300px}
+#s8.s8-isboss #s8-foe img{width:540px;height:360px}
+#s8.s8-isboss #s8-foe.s8-strike{animation:s8k-bstrike .6s}
+@keyframes s8k-bstrike{50%{transform:translateX(-560px) translateY(40px) scale(1.08)}}
+
+/* ===== 氣球 ===== */
+#s8-targets{position:absolute;inset:0;z-index:5;pointer-events:none}
+.s8-balloon,.s8-crystal{position:absolute;width:190px;height:250px;margin:-110px 0 0 -95px;pointer-events:auto;border-radius:30px}
+.s8-bob{position:absolute;inset:0;display:block;animation:s8k-bob 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes s8k-bob{50%{transform:translateY(-16px)}}
+.s8-ball{position:absolute;left:5px;top:0;width:180px;height:200px;border-radius:50% 50% 48% 48%;background:radial-gradient(circle at 32% 28%,#fff9 0 10%,transparent 11%),var(--bc,#ff6b81);border:4px solid #fff;display:flex;align-items:center;justify-content:center}
+.s8-knot{position:absolute;left:83px;top:196px;width:0;height:0;border:12px solid transparent;border-bottom:14px solid var(--bc,#ff6b81);border-top:0}
+.s8-string{position:absolute;left:94px;top:208px;width:3px;height:44px;background:#fff}
+.s8-item{width:120px;height:120px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;border:4px solid #fff8}
+.s8-item img{width:96px;height:96px;object-fit:contain}
+.s8-balloon:focus-visible,.s8-crystal:focus-visible{outline:6px solid #ffe04a;outline-offset:2px}
+.s8-gone{visibility:hidden}
+.s8-fade{opacity:.35;transition:opacity .3s}
+/* ===== 水晶（魔王關） ===== */
+.s8-crystal{width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%}
+.s8-gem{position:absolute;left:0;top:0;width:230px;height:230px}
+.s8-crystal .s8-item{position:absolute;left:55px;top:55px;width:120px;height:120px;background:#ffffffe8;border:5px solid #fff}
+.s8-c-blue{--cc:#4fc3ff}.s8-c-purple{--cc:#b06bff}.s8-c-green{--cc:#3fe07a}.s8-c-orange{--cc:#ff8a2e}
+/* 射擊光束、碎裂 */
+.s8-bolt{position:absolute;height:14px;margin-top:-7px;transform-origin:0 50%;border-radius:7px;background:linear-gradient(90deg,#fff0,#ffe04a,#fff);animation:s8k-bolt .42s forwards;z-index:9}
+.s8-bolt-boss{background:linear-gradient(90deg,#fff0,#9be7ff,#fff)}
+@keyframes s8k-bolt{0%{clip-path:inset(0 100% 0 0);opacity:1}70%{clip-path:inset(0 0 0 0);opacity:1}100%{opacity:0}}
+.s8-shard,.s8-bit{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:9;animation:s8k-burst .75s ease-out forwards}
+.s8-shard{clip-path:polygon(50% 0,100% 40%,70% 100%,10% 80%,0 30%);border:0}
+.s8-bit{width:28px;height:18px;border-radius:50%}
+@keyframes s8k-burst{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.4);opacity:0}}
+@keyframes s8k-recoil{50%{transform:translateX(-12px) scale(1.05)}}
+@keyframes s8k-dash{50%{transform:translateX(600px) translateY(-140px) scale(1.1)}}
+@keyframes s8k-enter{from{transform:translateX(400px);opacity:0}}
+
+/* ===== 魔王登場 ===== */
+#s8-intro{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 50% 45%,#3a5ad8 0,#141a4a 70%)}
+#s8-intro.s8-show{display:flex}
+#s8-intro img{width:1000px;height:auto;animation:s8k-boss 1.1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes s8k-boss{0%{transform:scale(.25) translateY(200px);opacity:0}60%{opacity:1}100%{transform:scale(1)}}
+#s8-intro .s8-bubble{position:absolute;left:90px;top:70px;background:#fff;border:6px solid #ffd84a;border-radius:40px;padding:22px 36px;font-size:46px;font-weight:900;color:#c0392b;line-height:1.3;animation:s8k-pop .5s .9s both}
+#s8-intro .s8-bubble:after{content:"";position:absolute;right:-40px;top:70px;border:22px solid transparent;border-left:40px solid #ffd84a}
+@keyframes s8k-pop{from{transform:scale(0);opacity:0}}
+.s8-skip{position:absolute;right:60px;bottom:50px;background:linear-gradient(#ffb84a,#e8861a) !important;color:#fff;border:5px solid #fff !important;border-radius:999px;padding:14px 40px;font-size:34px;font-weight:900}
+#s8-intro.s8-leave{opacity:0;transition:opacity .5s}
+
+/* ===== 抽寶箱 ===== */
+.s8-chests{display:flex;gap:40px;justify-content:center;margin:20px 0 10px}
+.s8-chest{position:relative;width:230px;height:230px;border-radius:30px;background:#fff7d8 !important;border:5px solid #ffd84a !important;display:flex;align-items:center;justify-content:center}
+.s8-chest img{width:190px;height:143px;object-fit:contain}
+.s8-ch-n{position:absolute;left:12px;top:8px;font-size:28px;font-weight:900;color:#c07a00}
+.s8-ch-p{position:absolute;left:6px;right:6px;bottom:8px;font-size:20px;font-weight:900;color:#c0392b;line-height:1.2}
+.s8-chest:not(.s8-picked):not(.s8-other) img{animation:s8k-bob 1.6s ease-in-out 3}
+.s8-chest.s8-opening img{animation:s8k-shake .7s}
+@keyframes s8k-shake{20%{transform:rotate(-10deg) scale(1.08)}40%{transform:rotate(10deg) scale(1.12)}60%{transform:rotate(-8deg) scale(1.16)}80%{transform:rotate(6deg) scale(1.2)}}
+.s8-chest.s8-picked{background:#fff1a8 !important;border-color:#ff9a1a !important;transform:scale(1.08)}
+.s8-chest.s8-picked img{transform:translateY(-22px)}
+.s8-chest.s8-other{opacity:.55;filter:grayscale(.6)}
+.s8-chest.s8-other img{transform:translateY(-22px)}
+.s8-prizeline{color:#c0392b !important;font-weight:900}
