@@ -26,6 +26,7 @@
   var TIER_ORDER = ['初級1', '初級2', '初級3', '中級1', '中級2', '中級3', '進階', '高級'];
   function tierOf(l) { return String(l).slice(0, 2); }
   var EVOLVE_NEED = 5;
+  var EVOLVE2_NEED = 2; // 第二次進化：擁有 2 隻第一次進化的怪獸
 
   /* ---------- 關卡進度：必須打贏前一關，才能挑戰下一關 ---------- */
   var PROG_KEY = 'bpmf-stage4-v1';
@@ -63,25 +64,31 @@
   window.BraveEvolve = {
     need: EVOLVE_NEED,
     bases: EVO_BASES,
-    ready: function (id) { var A = api(); return EVO_BASES.indexOf(id) >= 0 && !!(A && A.kt[id + '_evo']); },
-    can: function (id) { return window.BraveEvolve.ready(id) && Catch.count(id) >= EVOLVE_NEED; },
+    need2: EVOLVE2_NEED,
+    // 第一次進化：基本型 → _evo（收服 5 隻）；第二次進化：_evo → _evo2（擁有 2 隻第一次進化）
+    next: function (id) { var A = api(); if (!A) return null; if (EVO_BASES.indexOf(id) >= 0 && A.kt[id + '_evo']) return id + '_evo'; if (/_evo$/.test(id) && EVO_BASES.indexOf(id.slice(0, -4)) >= 0 && A.kt[id + '2']) return id + '2'; return null; },
+    needOf: function (id) { return /_evo$/.test(id) ? EVOLVE2_NEED : EVOLVE_NEED; },
+    ready: function (id) { return !!window.BraveEvolve.next(id); },
+    can: function (id) { return window.BraveEvolve.ready(id) && Catch.count(id) >= window.BraveEvolve.needOf(id); },
     // 夥伴畫面：滿 5 隻顯示「進化」按鈕，未滿顯示進度（由修補後的原夥伴畫面呼叫）
     btn: function (id, jsx) {
       try {
         if (!window.BraveEvolve.ready(id)) return null;
-        var n = Catch.count(id);
-        if (n >= EVOLVE_NEED) return jsx('button', { className: 'btn btn-gold btn-small s4-evo-btn', type: 'button', onClick: function () { window.BraveEvolve.go(id); }, children: '進化 ✨' });
-        return jsx('small', { className: 's4-evo-prog', children: '收服 ' + n + '/' + EVOLVE_NEED + ' 可進化' });
+        var n = Catch.count(id), two = /_evo$/.test(id), need = two ? EVOLVE2_NEED : EVOLVE_NEED;
+        if (n >= need) return jsx('button', { className: 'btn btn-gold btn-small s4-evo-btn', type: 'button', onClick: function () { window.BraveEvolve.go(id); }, children: two ? '第二次進化 🌟' : '進化 ✨' });
+        return jsx('small', { className: 's4-evo-prog', children: two ? '擁有 ' + n + '/' + need + ' 隻可再進化' : '收服 ' + n + '/' + need + ' 可進化' });
       } catch (e) { return null; }
     },
     go: function (id) {
       var A = api(), s = A && A.get(), E = window.BraveEvolve;
       if (!s || !E.can(id)) return false;
-      var evo = id + '_evo', d = Catch.load();
+      var evo = E.next(id), need = E.needOf(id), d = Catch.load();
       var mons = {}; for (var k in s.mons) mons[k] = s.mons[k];
       var xp = mons[id] || 0; mons[evo] = Math.max(mons[evo] || 0, xp);   // 等級、經驗保留
-      d.counts[id] = Math.max(0, (d.counts[id] || 0) - EVOLVE_NEED); d.counts[evo] = d.counts[evo] || 1;
-      if (d.counts[id] <= 0) delete mons[id];                              // 5 隻全部合成；多的還留著
+      // 舊版只記 1 隻：已擁有但沒有數量紀錄時先補成 1，再加上這次進化的 1 隻（第二次進化要 2 隻）
+      var had = d.counts[evo] || (s.mons[evo] != null ? 1 : 0);
+      d.counts[id] = Math.max(0, (d.counts[id] || 0) - need); d.counts[evo] = had + 1;
+      if (d.counts[id] <= 0) delete mons[id];                              // 用掉的全部合成；多的還留著
       var seen = {}; for (var j in s.seen) seen[j] = s.seen[j]; seen[evo] = 1;
       var nxt = Object.assign({}, s, { mons: mons, seen: seen, lead: s.lead === id ? evo : s.lead });
       try { localStorage.setItem(CATCH_KEY, JSON.stringify(d)); } catch (e) {}
