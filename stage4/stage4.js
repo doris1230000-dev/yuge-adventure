@@ -686,6 +686,7 @@
     // 靜態排列（不飄落、不跑動畫迴圈，電視也不吃效能）：每排最多 4 顆，最多 2 排
     var cols = Math.min(opts.length, 4), rowsN = Math.ceil(opts.length / cols);
     var size = opts.length <= 4 ? 1 : 0.8, colW = 1360 / cols;
+    if (EXT) size = 1.3; // 天空之島第四層：只有 4 個選項，整組放大，單字圖片更清楚（森林第四階段不變）
     var slots = shuffle(opts.map(function (_, i) { return i; }));
     opts.forEach(function (o, i) {
       var b = document.createElement('button');
@@ -701,7 +702,7 @@
       b.addEventListener('click', function (e) { if (e.detail === 0) onPick(b); }); // 遙控器 OK 鍵
       box.appendChild(b);
       var slot = slots[i], col = slot % cols, row = Math.floor(slot / cols);
-      var x = 120 + colW * col + colW / 2 - 95, y = rowsN === 1 ? 300 : 295 + row * 235;
+      var x = 120 + colW * col + colW / 2 - 95, y = rowsN === 1 ? (EXT ? 330 : 300) : 295 + row * 235;
       b.style.transform = 'translate3d(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px,0) scale(' + size + ')';
       balloons.push({ el: b, key: o.key, s: size, alive: true });
     });

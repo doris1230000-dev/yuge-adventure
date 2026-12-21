@@ -209,8 +209,31 @@
       return c;
     });
     if (S.round > 1) { var r = $('s7-round'); r.textContent = '第 ' + S.round + ' 輪！'; r.className = 's7-round'; void r.offsetWidth; r.className = 's7-round s7-show'; setTimeout(function () { r.className = 's7-round'; }, 1200); }
-    S.busy = false;
-    setTimeout(function () { try { S.cards[0].el.focus(); } catch (e) {} }, 60);
+    S.busy = true;
+    preview();
+  }
+  // 開局：先讓孩子看一下卡片正面（約 1.5 秒）再翻回去；第一關第一輪先用中文語音說明玩法
+  var PEEK = 1500;
+  function preview() {
+    var me = S, intro = S.l.n === 1 && S.round === 1;
+    var talk = intro ? SH().Voice.play('audio/sky3/flip_intro_zh.mp3') : null;
+    if (intro) msg('翻出兩張一樣的單字卡，就能攻擊怪獸！先記住卡片的位置喔！');
+    var said = talk && talk.then ? Promise.race([talk.catch(function () {}), wait(9000)]) : wait(300);
+    said.then(function () {
+      if (me !== S) return;
+      S.cards.forEach(function (c) { c.el.classList.add('s7-up', 's7-peek'); });
+      SH().sfx('tap');
+      return wait(intro ? 2500 : PEEK); // 第一關說明時配合語音「先看清楚卡片在哪裡，記住喔」
+    }).then(function () {
+      if (me !== S) return;
+      S.cards.forEach(function (c) { c.el.classList.remove('s7-up', 's7-peek'); });
+      return wait(600);
+    }).then(function () {
+      if (me !== S) return;
+      S.busy = false; S.peekDone = S.round;
+      if (intro) msg('開始翻牌吧！');
+      try { S.cards[0].el.focus(); } catch (e) {}
+    });
   }
 
   function flip(c) {

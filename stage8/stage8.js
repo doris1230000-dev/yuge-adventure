@@ -213,12 +213,14 @@
           $('s8-draw-msg').textContent = '🎉 抽到了：' + p.text + '！';
           SH().sfx('win');
         }, 700);
-        setTimeout(function () {
+        // 跟地圖寶箱一樣，彈出「打開寶箱！」視窗，用圖示清楚列出拿到什麼；按「太棒了！」後再看其他寶箱
+        wait(1300).then(function () { return me === S ? prizePopup(p) : null; }).then(function () {
+          if (me !== S) return;
           [].forEach.call(box.querySelectorAll('.s8-chest'), function (o, j) { if (o !== b) { o.classList.add('s8-other'); o.querySelector('.s8-ch-p').textContent = prizes[j].text; } });
           $('s8-draw-row').innerHTML = '<button class="s5-btn s5-go" id="s8-draw-ok" type="button">太好了！</button>';
           $('s8-draw-ok').addEventListener('click', function () { tap(); S.prizeText = p.text; done(p); });
           try { $('s8-draw-ok').focus(); } catch (e) {}
-        }, 1700);
+        });
       });
     });
     setTimeout(function () { try { box.querySelector('.s8-chest').focus(); } catch (e) {} }, 60);
@@ -226,6 +228,32 @@
     var V = SH().Voice;
     V.play(AUD + 'pick_chest_zh.mp3').then(function () { if (me === S && !picked) return V.play(AUD + 'pick_chest_en.mp3'); }).catch(function () {});
     return out;
+  }
+  var COIN_SVG = '<svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="s8rc" cx=".35" cy=".3" r=".8"><stop stop-color="#fff3a8"/><stop offset=".6" stop-color="#ffc928"/><stop offset="1" stop-color="#d98a00"/></radialGradient></defs>' +
+    '<circle cx="32" cy="32" r="28" fill="url(#s8rc)" stroke="#a86400" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="none" stroke="#e8a317" stroke-width="3"/>' +
+    '<path d="M32 17l4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L32 40.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5z" fill="#fff6c2" stroke="#d98a00" stroke-width="1.5"/></svg>';
+  function prizeRows(p) {
+    var rows = [];
+    function icon(src) { return '<img src="' + src + '" width="72" height="72" alt="" style="object-fit:contain">'; }
+    if (p.gold) rows.push([COIN_SVG, p.gold, '金幣']);
+    if (p.potions) rows.push([icon('stage4/img/potion_red.png'), p.potions, '紅色藥水']);
+    if (p.balls) rows.push([icon(img('/game/ball-shock.png')), p.balls, '衝擊球']);
+    return rows;
+  }
+  function prizePopup(p) {
+    return new Promise(function (res) {
+      var ov = document.createElement('div');
+      ov.className = 'reward-overlay s8-prize'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', '打開寶箱！');
+      ov.innerHTML = '<div class="reward-card"><div class="reward-title">打開寶箱！</div>' +
+        prizeRows(p).map(function (r) { return '<div class="reward-row">' + r[0] + '<span class="reward-text"><b>+' + r[1] + '</b> ' + r[2] + '</span></div>'; }).join('') +
+        '<button type="button" class="reward-btn">太棒了！</button></div>';
+      document.body.appendChild(ov);
+      var closed = false;
+      function close() { if (closed) return; closed = true; tap(); ov.remove(); res(); }
+      ov.querySelector('.reward-btn').addEventListener('click', close);
+      ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+      setTimeout(function () { try { ov.querySelector('.reward-btn').focus(); } catch (e) {} }, 60);
+    });
   }
   function givePrize(p) {
     var a = A(), v = a.get();
@@ -254,6 +282,7 @@
   function onKey(e) {
     if (!isOpen || Date.now() < keyQuiet) return;
     var s4 = document.getElementById('s4'); if (s4 && s4.classList.contains('s4-open')) return; // 戰鬥畫面（第四階段樣式）自己處理按鍵
+    if (document.querySelector('.s8-prize')) return; // 寶箱獎勵視窗開著：讓「太棒了！」按鈕自己處理
     var k = e.key;
     if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) {
       e.preventDefault(); e.stopPropagation();

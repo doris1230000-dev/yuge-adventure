@@ -335,7 +335,7 @@ html.brave-overlay #app .play>.stage{display:none!important}
 #s4.s4-ext-boss .s4-monster.s4-enemy img{transform:none}
 /* 水晶（取代氣球） */
 .s4-balloon.s4-crystal .s4-skin{border-radius:0;background:center/contain no-repeat;background-color:transparent;box-shadow:none;filter:drop-shadow(0 8px 14px #0006)}
-.s4-balloon.s4-crystal .s4-skin img{width:112px;height:112px;border-radius:50%;background:#ffffffe8}
+.s4-balloon.s4-crystal .s4-skin img{width:122px;height:122px;border-radius:50%;background:#ffffffe8;padding:6px}
 .s4-balloon.s4-crystal.s4-popped .s4-skin{background-image:none !important}
 .s4-balloon.s4-crystal.s4-wrong .s4-skin{animation:s4k-no .3s;filter:grayscale(.5)}
 .s4-balloon.s4-crystal.s4-wrong .s4-skin{background-image:none !important}
@@ -346,3 +346,4 @@ html.brave-overlay #app .play>.stage{display:none!important}
 @keyframes s4k-shard{from{transform:translate(0,0) rotate(0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.4);opacity:0}}
 #s4-r-note{white-space:pre-line}
 #s4.s4-ext{z-index:70}
+#s4.s4-ext .s4-balloon:not(.s4-crystal) .s4-skin img{width:156px;height:156px;padding:8px}

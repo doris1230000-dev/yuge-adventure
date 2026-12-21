@@ -173,7 +173,7 @@
 
 /* 天空之島地圖：原本的四個功能按鈕 */
 .s5-dock{position:absolute;left:24px;bottom:18px;display:flex;gap:14px;z-index:5}
-.s5-dock-btn{width:128px;height:128px;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s}
+.s5-dock-btn{width:176px;height:176px;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s}
 .s5-dock-btn img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .s5-dock-btn:hover,.s5-dock-btn:focus-visible{transform:scale(1.08);outline:none}
 /* 捕捉按鈕上的衝擊球圖示 */
@@ -205,3 +205,7 @@
 /* 只點一下：居民招手提醒拖過來 */
 #s5-resident.s5-wave img{animation:s5k-wave .5s ease-in-out 2}
 @keyframes s5k-wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg) translateY(-8px)}70%{transform:rotate(6deg) translateY(-8px)}}
+
+/* 原遊戲地圖下方的 設定／背包／夥伴／商店 按鈕放大（孩子比較好按） */
+.dock-btn{width:clamp(84px,22vw,124px)!important;height:clamp(84px,22vw,124px)!important}
+.dock{gap:6px!important}
