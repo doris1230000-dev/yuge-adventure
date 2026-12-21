@@ -106,3 +106,23 @@
 .wc-a-shoes .s1{left:300px;bottom:230px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.7s 3}
 .wc-a-shoes .s2{left:560px;bottom:230px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 3s 3}
 @media (prefers-reduced-motion:reduce){.wc-play .wc-i{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+/* EGG：彈跳落下、搖一搖，勇者開心出現 */
+.wc-a-egg .m{left:350px;bottom:20px;width:170px;animation:wcDrop 1.2s ease-in .1s,wcWiggle .6s ease-in-out 1.4s 3}
+.wc-a-egg .h{left:560px;bottom:10px;width:150px;animation:wcPop .5s ease-out 2.2s}
+.wc-a-egg .s1{left:320px;bottom:210px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 1.5s 3}
+.wc-a-egg .s2{left:500px;bottom:220px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 1.9s 3}
+.wc-a-egg .s3{left:420px;bottom:250px;font-size:40px;width:auto;animation:wcStar 1.4s ease-out 2.3s 3}
+/* CHICKEN LEG：盤子落下，雞腿跳進盤子，勇者開心跳 */
+.wc-a-chickenleg .pl{left:330px;bottom:16px;width:220px;animation:wcDrop 1s ease-in .1s}
+.wc-a-chickenleg .m{left:360px;bottom:70px;width:160px;animation:wcSnack 1.1s ease-out 1.2s}
+.wc-a-chickenleg .h{left:600px;bottom:10px;width:150px;animation:wcPop .5s ease-out 2.3s,wcHop .8s ease-in-out 2.9s 3}
+.wc-a-chickenleg .s1{left:330px;bottom:200px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.3s 3}
+.wc-a-chickenleg .s2{left:500px;bottom:210px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.6s 3}
+/* BICYCLE：腳踏車騎進來，勇者坐上去一起騎 */
+@keyframes wcRideIn{0%{opacity:1;transform:translateX(-820px)}80%{opacity:1;transform:translateX(16px)}100%{opacity:1;transform:none}}
+@keyframes wcRide{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.wc-a-bicycle .g{left:300px;bottom:10px;width:280px;height:280px;opacity:1;animation:wcRide .5s ease-in-out 2.1s 4}
+.wc-a-bicycle .m{left:0;bottom:0;width:280px;animation:wcRideIn 1.3s ease-out .1s}
+.wc-a-bicycle .h{left:60px;bottom:95px;width:140px;animation:wcPop .5s ease-out 1.5s}
+.wc-a-bicycle .s1{left:240px;bottom:220px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.1s 3}
+.wc-a-bicycle .s2{left:620px;bottom:200px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.5s 3}
