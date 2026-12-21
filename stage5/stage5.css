@@ -9,7 +9,7 @@
 .s5-screen{position:absolute;inset:0;display:none}
 .s5-screen.s5-on{display:block}
 .s5-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.s5-blur{filter:blur(6px) brightness(1.05) saturate(1.1);transform:scale(1.06)}
+/* .s5-blur（即時模糊）已改用預先處理好的 sky*-battle.webp */
 /* 地圖 */
 .s5-home{position:absolute;left:1475px;top:18px;width:110px;height:110px;border-radius:50%}
 .s5-next{position:absolute;left:1370px;top:370px;width:230px;height:290px}
@@ -228,3 +228,7 @@
   .reward-row{flex:1 1 0;min-width:0;gap:8px!important;padding:6px 8px!important}
   .reward-text{white-space:nowrap}
 }
+/* 省電：裝飾性的重複動畫只播 3 次就停；提示孩子「點這裡」的動畫保留，改成只動 transform（不重畫陰影） */
+#s5-resident.s5-asking img#s5-res-img,#s5-foe img,#s6-foe img,#s7-foe img,.s5-bed img,.s5-ball-ico,.s8-bob,.cast img{animation-iteration-count:3!important}
+@keyframes s5k-pglow{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.s5-potion.s5-glow{box-shadow:0 0 22px 6px #ff5a6a}

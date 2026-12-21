@@ -126,7 +126,7 @@
   var ITEMS = {
     potion_s: { name: '小型生命藥水', heal: 20 },
     potion_m: { name: '中型生命藥水', heal: 50 },
-    potion_red: { name: '紅色藥水', heal: 100, img: 'stage4/img/potion_red.png', price: 100 },
+    potion_red: { name: '紅色藥水', heal: 100, img: 'stage4/img/potion_red.webp', price: 100 },
     revive_stone: { name: '復活石', revive: true },
     guard_charm: { name: '守護護符', nextHitCut: 0.5 },
     armor: { name: '防禦盔甲', armorCut: 3, equip: true }
@@ -431,7 +431,7 @@
           '</div>' +
           '<div class="s4-monster s4-hero s4-idle" id="s4-hero"><div class="s4-aura"></div><img id="s4-hero-img" alt=""></div>' +
           '<div class="s4-monster s4-enemy s4-idle" id="s4-foe"><img id="s4-foe-img" alt=""></div>' +
-          '<button class="s4-potion" id="s4-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.png" alt=""><b id="s4-potion-n">0</b></button>' +
+          '<button class="s4-potion" id="s4-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.webp" alt=""><b id="s4-potion-n">0</b></button>' +
           '<div id="s4-fx-layer"></div>' +
           '<div class="s4-skill" id="s4-skill"></div>' +
           '<div class="s4-banner" id="s4-banner"></div>' +
@@ -984,7 +984,7 @@
     if (S) S.worldPending = false; overlay('s4-result', false);
     var box = $('s4-world');
     box.innerHTML = '<div class="s4-world-card"><div class="s4-world-fw">🎆</div><div class="s4-world-title">第一世界 通關！</div>' +
-      '<div class="s4-world-sub">天空浮島王國 解鎖了！</div><div class="s4-isles"><img class="s4-sky-art" src="stage4/img/sky-kingdom.jpg" alt="天空浮島王國"></div>' +
+      '<div class="s4-world-sub">天空浮島王國 解鎖了！</div><div class="s4-isles"><img class="s4-sky-art" src="stage4/img/sky-kingdom.webp" alt="天空浮島王國"></div>' +
       '<button class="s4-btn-big" id="s4-world-go" type="button">前往世界地圖</button></div>';
     box.className = 's4-overlay s4-show'; sfx('win');
     $('s4-world-go').addEventListener('click', function () { showWorldMap(); });
@@ -993,7 +993,7 @@
     var box = $('s4-world'), sky = World.has('sky');
     box.innerHTML = '<div class="s4-worldmap"><div class="s4-world-title">🌍 世界地圖</div><div class="s4-wm-row">' +
       '<button class="s4-wm" id="s4-wm-1" type="button"><span class="s4-wm-ic">🌳</span>第一世界<small>勇者大陸（可隨時回來）</small></button>' +
-      '<button class="s4-wm s4-wm-sky' + (sky ? '' : ' s4-lock') + '" id="s4-wm-2" type="button"><img class="s4-wm-art" src="stage4/img/sky-kingdom.jpg" alt="">天空浮島王國<small>' + (sky ? '第五階段・準備中 ❤ ' + HP.get(5).hp + '/' + HP_BASE : '🔒 完成第四階段解鎖') + '</small></button>' +
+      '<button class="s4-wm s4-wm-sky' + (sky ? '' : ' s4-lock') + '" id="s4-wm-2" type="button"><img class="s4-wm-art" src="stage4/img/sky-kingdom.webp" alt="">天空浮島王國<small>' + (sky ? '第五階段・準備中 ❤ ' + HP.get(5).hp + '/' + HP_BASE : '🔒 完成第四階段解鎖') + '</small></button>' +
       '</div><button class="s4-btn-sub" id="s4-wm-back" type="button">關閉</button></div>';
     box.className = 's4-overlay s4-show';
     $('s4-wm-1').addEventListener('click', function () { box.className = 's4-overlay'; close(); });

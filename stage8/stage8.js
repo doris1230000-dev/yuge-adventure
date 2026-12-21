@@ -21,7 +21,7 @@
   var FOE_HIT = 10;        // 答錯，怪獸反擊 10（與前幾層相同）
   var BOSS_HIT = 15;       // 答錯，天空龍反擊 15
   var CRYSTALS = ['blue', 'purple', 'green', 'orange'];
-  var BOSS = { id: 'sky_dragon', name: '天空龍', img: DIR + 'sky_dragon.png' };
+  var BOSS = { id: 'sky_dragon', name: '天空龍', img: DIR + 'sky_dragon.webp' };
 
   var LEVELS = [
     { n: 1, hp: 150 },
@@ -72,7 +72,7 @@
     root.innerHTML =
       '<div id="s8-stage">' +
         '<div id="s8-map" class="s5-screen">' +
-          '<img class="s5-bg" src="' + DIR + 'sky4-map.jpg" alt="">' +
+          '<img class="s5-bg" src="' + DIR + 'sky4-map.webp" alt="">' +
           '<button class="s8-back1" id="s8-back1" type="button" aria-label="回第三層">⬅ 第三層</button>' +
           '<div class="s8-mapdragon" aria-hidden="true"><img src="' + BOSS.img + '" alt=""></div>' +
           '<button class="s8-next" id="s8-next" type="button" aria-label="宇宙世界"><span>未開放</span></button>' +
@@ -140,10 +140,10 @@
     window.BraveStage4.battle({
       stage: STAGE, foe: S.foe, src: 'stage8', zone: 'sky4',
       foeImg: S.boss ? BOSS.img : null, foeName: S.boss ? '👑 大魔王 ' + BOSS.name : null, foeType: S.boss ? '魔王' : null,
-      foeHp: l.hp, questions: Math.ceil(l.hp / DMG), bg: DIR + 'sky4-battle.jpg', // 預先刷淡＋壓暗的背景圖
+      foeHp: l.hp, questions: Math.ceil(l.hp / DMG), bg: DIR + 'sky4-battle.webp', // 預先刷淡＋壓暗的背景圖
       label: S.boss ? '第四層・魔王關' : '第四層 第 ' + l.n + ' 關',
       hit: S.boss ? BOSS_HIT : FOE_HIT, noCatch: !!S.boss,
-      crystals: S.boss ? CRYSTALS.map(function (c) { return 'stage8/img/crystal_' + c + '.png'; }) : null,
+      crystals: S.boss ? CRYSTALS.map(function (c) { return 'stage8/img/crystal_' + c + '.webp'; }) : null,
       againLabel: l.n < 7 ? (l.n === 6 ? '挑戰魔王 👑' : '下一關 ➜') : '再挑戰一次',
       onWin: function (st, show) {
         S.results = st.results;
@@ -236,7 +236,7 @@
     var rows = [];
     function icon(src) { return '<img src="' + src + '" width="72" height="72" alt="" style="object-fit:contain">'; }
     if (p.gold) rows.push([COIN_SVG, p.gold, '金幣']);
-    if (p.potions) rows.push([icon('stage4/img/potion_red.png'), p.potions, '紅色藥水']);
+    if (p.potions) rows.push([icon('stage4/img/potion_red.webp'), p.potions, '紅色藥水']);
     if (p.balls) rows.push([icon(img('/game/ball-shock.png')), p.balls, '衝擊球']);
     return rows;
   }

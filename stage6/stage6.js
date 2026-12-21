@@ -79,7 +79,7 @@
     root.innerHTML =
       '<div id="s6-stage">' +
         '<div id="s6-map" class="s5-screen">' +
-          '<img class="s5-bg" src="' + DIR + 'sky2-map.jpg" alt="">' +
+          '<img class="s5-bg" src="' + DIR + 'sky2-map.webp" alt="">' +
           '<div class="s6-title">天空之島 第二層<small>字母方塊大作戰</small></div>' +
           '<button class="s6-back1" id="s6-back1" type="button" aria-label="回第一層">⬅ 第一層</button>' +
           '<button class="s6-next" id="s6-next" type="button" aria-label="第三層"><span>未開放</span></button>' +
@@ -89,14 +89,14 @@
             return '<button class="s5-dock-btn" type="button" data-label="' + d[0] + '" aria-label="' + d[0] + '"><img src="' + img(d[1]) + '" alt=""></button>'; }).join('') + '</div>' +
         '</div>' +
         '<div id="s6-play" class="s5-screen">' +
-          '<img class="s5-bg s5-blur" src="' + DIR + 'sky2-map.jpg" alt="">' +
+          '<img class="s5-bg" src="' + DIR + 'sky2-battle.webp" alt="">' +
           '<div class="s6-hud">' +
             '<div class="s5-me"><img id="s6-me-img" alt=""><div><div class="s5-me-name" id="s6-me-name"></div>' +
               '<div class="s5-me-hp">❤ <span id="s6-hp"></span> / <span id="s6-hpmax"></span></div><div class="s5-bar"><div id="s6-hpfill"></div></div></div></div>' +
             '<div class="s6-prog"><b id="s6-lvl"></b><span id="s6-count"></span></div>' +
             '<div class="s6-foebox"><div class="s6-foe-name" id="s6-foe-name"></div><div class="s5-foebar"><span>💀</span><div><div id="s6-foefill"></div></div><b id="s6-foehp"></b></div></div>' +
           '</div>' +
-          '<button class="s5-potion" id="s6-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.png" alt=""><b id="s6-potion-n">0</b></button>' +
+          '<button class="s5-potion" id="s6-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.webp" alt=""><b id="s6-potion-n">0</b></button>' +
           '<div id="s6-sky"></div>' +
           '<div id="s6-hero"><img id="s6-hero-img" alt=""></div>' +
           '<div id="s6-foe"><img id="s6-foe-img" alt=""></div>' +

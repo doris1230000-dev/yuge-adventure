@@ -10,7 +10,7 @@
 #s4 img{display:block;-webkit-user-drag:none;pointer-events:none;max-width:none}
 :where(#s4) button{font:inherit;border:0;cursor:pointer;touch-action:manipulation;color:inherit;background:none;padding:0;margin:0}
 #s4-stage{position:relative;width:1600px;height:900px;flex:none;transform-origin:center center;overflow:hidden;border-radius:28px;box-shadow:0 20px 60px #0008}
-#s4-battlefield .s4-bg{filter:saturate(1.1) brightness(1.05)}
+#s4-battlefield .s4-bg{filter:none} /* 原本全畫面濾鏡 saturate+brightness，電視較吃效能，拿掉 */
 @keyframes s4k-dealIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 
 
@@ -347,3 +347,5 @@ html.brave-overlay #app .play>.stage{display:none!important}
 #s4-r-note{white-space:pre-line}
 #s4.s4-ext{z-index:70}
 #s4.s4-ext .s4-balloon:not(.s4-crystal) .s4-skin img{width:156px;height:156px;padding:8px}
+/* 省電：裝飾性的重複動畫只播 3 次就停（提示類動畫保留） */
+.s4-hero.s4-idle,.s4-enemy.s4-idle,.s4-mag,.s4-rest-bed img,.s4-zz,.s4-isle,.s4-sky-art{animation-iteration-count:3!important}

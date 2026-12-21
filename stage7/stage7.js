@@ -84,7 +84,7 @@
     root.innerHTML =
       '<div id="s7-stage">' +
         '<div id="s7-map" class="s5-screen">' +
-          '<img class="s5-bg" src="' + DIR + 'sky3-map.jpg" alt="">' +
+          '<img class="s5-bg" src="' + DIR + 'sky3-map.webp" alt="">' +
           '<div class="s7-title">天空之島 第三層<small>英文翻翻樂</small></div>' +
           '<button class="s7-back1" id="s7-back1" type="button" aria-label="回第二層">⬅ 第二層</button>' +
           '<button class="s7-next" id="s7-next" type="button" aria-label="第四層" style="left:1420px;top:300px"><span>未開放</span></button>' +
@@ -94,14 +94,14 @@
             return '<button class="s5-dock-btn" type="button" data-label="' + d[0] + '" aria-label="' + d[0] + '"><img src="' + img(d[1]) + '" alt=""></button>'; }).join('') + '</div>' +
         '</div>' +
         '<div id="s7-play" class="s5-screen">' +
-          '<img class="s5-bg s5-blur" src="' + DIR + 'sky3-map.jpg" alt="">' +
+          '<img class="s5-bg" src="' + DIR + 'sky3-battle.webp" alt="">' +
           '<div class="s7-hud">' +
             '<div class="s5-me"><img id="s7-me-img" alt=""><div><div class="s5-me-name" id="s7-me-name"></div>' +
               '<div class="s5-me-hp">❤ <span id="s7-hp"></span> / <span id="s7-hpmax"></span></div><div class="s5-bar"><div id="s7-hpfill"></div></div></div></div>' +
             '<div class="s7-prog"><b id="s7-lvl"></b><span id="s7-count"></span></div>' +
             '<div class="s7-foebox"><div class="s7-foe-name" id="s7-foe-name"></div><div class="s5-foebar"><span>💀</span><div><div id="s7-foefill"></div></div><b id="s7-foehp"></b></div></div>' +
           '</div>' +
-          '<button class="s5-potion" id="s7-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.png" alt=""><b id="s7-potion-n">0</b></button>' +
+          '<button class="s5-potion" id="s7-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.webp" alt=""><b id="s7-potion-n">0</b></button>' +
           '<div id="s7-hero"><img id="s7-hero-img" alt=""></div>' +
           '<div id="s7-foe"><img id="s7-foe-img" alt=""></div>' +
           '<div id="s7-cards" role="grid" aria-label="翻牌區"></div>' +

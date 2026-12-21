@@ -42,9 +42,9 @@
     return { n: i + 1, qs: keys.map(function (k, j) { var v = j === 0 ? VERB0[i] : ((i + j) % 2 ? 'get' : 'bring'); return makeQ(k, v); }) };
   });
   var RESIDENTS = [
-    { img: DIR + 'resident1.png', name: '粉髮女孩' },
-    { img: DIR + 'resident2.png', name: '魔法長者' },
-    { img: DIR + 'resident3.png', name: '綠衣少年' }
+    { img: DIR + 'resident1.webp', name: '粉髮女孩' },
+    { img: DIR + 'resident2.webp', name: '魔法長者' },
+    { img: DIR + 'resident3.webp', name: '綠衣少年' }
   ];
   function resident(l) { return RESIDENTS[(l.n - 1) % 3]; }
   var NODES = [[234, 650], [602, 602], [656, 394], [885, 531], [1057, 450], [1005, 311], [799, 251]];
@@ -68,7 +68,7 @@
   function $(id) { return document.getElementById(id); }
   function img(p) { return SH().img(p); }
   function wordImg(key) {
-    if (key === 'hat') return DIR + 'hat.png'; // 原題庫沒有 hat 圖，暫用使用者提供畫面裁切的帽子圖
+    if (key === 'hat') return DIR + 'hat.webp'; // 原題庫沒有 hat 圖，暫用使用者提供畫面裁切的帽子圖
     var nw = (window.BraveNewWords || []).filter(function (x) { return x.key === key; })[0];
     if (nw) return nw.img;
     var w = SH().words().filter(function (x) { return x.key === key; })[0];
@@ -86,7 +86,7 @@
     root.innerHTML =
       '<div id="s5-stage">' +
         '<div id="s5-map" class="s5-screen">' +
-          '<img class="s5-bg" src="' + DIR + 'sky-map.jpg" alt="">' +
+          '<img class="s5-bg" src="' + DIR + 'sky-map.webp" alt="">' +
           '<button class="s5-home" id="s5-home" type="button" aria-label="回第一世界"></button>' +
           '<button class="s5-next" id="s5-next" type="button" aria-label="天空之島第二層"><span id="s5-next-tag"></span></button>' +
           '<div id="s5-nodes"></div>' +
@@ -95,12 +95,12 @@
             return '<button class="s5-dock-btn" type="button" data-label="' + d[0] + '" aria-label="' + d[0] + '"><img src="' + img(d[1]) + '" alt=""></button>'; }).join('') + '</div>' +
         '</div>' +
         '<div id="s5-play" class="s5-screen">' +
-          '<img class="s5-bg s5-blur" src="' + DIR + 'sky-map.jpg" alt="">' +
+          '<img class="s5-bg" src="' + DIR + 'sky-battle.webp" alt="">' +
           '<div class="s5-hud">' +
             '<div class="s5-me"><img id="s5-me-img" alt=""><div><div class="s5-me-name" id="s5-me-name"></div>' +
               '<div class="s5-me-hp">❤ <span id="s5-hp"></span> / <span id="s5-hpmax"></span></div><div class="s5-bar"><div id="s5-hpfill"></div></div></div></div>' +
             '<div class="s5-gold">🪙 <span id="s5-gold"></span></div>' +
-            '<button class="s5-potion" id="s5-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.png" alt=""><b id="s5-potion-n">0</b></button>' +
+            '<button class="s5-potion" id="s5-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.webp" alt=""><b id="s5-potion-n">0</b></button>' +
             '<div class="s5-steps" id="s5-steps"></div>' +
             '<div class="s5-lvl">天空之島<b id="s5-lvl"></b></div>' +
           '</div>' +
