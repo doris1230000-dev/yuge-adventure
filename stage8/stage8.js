@@ -309,7 +309,7 @@
   }
   function close() { stop(); S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay'); if (root) root.classList.remove('s8-open'); }
 
-  window.BraveSky4 = { open: open, close: close, levels: LEVELS, prizes: PRIZES, allDone: function () { return Prog.allDone(); }, _state: function () { return S; }, _prog: Prog,
+  window.BraveSky4 = { open: open, close: close, levels: LEVELS, prizes: PRIZES, _prizePopup: function (p) { return prizePopup(p); }, allDone: function () { return Prog.allDone(); }, _state: function () { return S; }, _prog: Prog,
     _begin: function (n) { begin(LEVELS[n - 1]); },
     // 測試用：在戰鬥畫面點對／錯的氣球（水晶）
     _answer: function (right) { var st = window.BraveStage4._debug.state(); if (!st || st.busy) return false; var key = st.qs[st.q].key;

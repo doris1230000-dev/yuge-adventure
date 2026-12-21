@@ -209,3 +209,22 @@
 /* 原遊戲地圖下方的 設定／背包／夥伴／商店 按鈕放大（孩子比較好按） */
 .dock-btn{width:clamp(84px,22vw,124px)!important;height:clamp(84px,22vw,124px)!important}
 .dock{gap:6px!important}
+/* 獎勵彈窗（打開寶箱！）：手機橫放等矮螢幕時縮小，整個視窗留在畫面內 */
+@media (max-height:560px){
+  .reward-overlay{padding:8px!important}
+  .reward-card{max-height:calc(100vh - 16px);overflow:auto;padding:10px 16px!important;width:min(92vw,460px)!important}
+  .reward-title{font-size:24px!important;margin-bottom:2px!important}
+  .reward-row{margin:6px 0!important;padding:4px 10px!important}
+  .reward-row svg,.reward-row img{width:50px!important;height:50px!important}
+  .reward-row>span[style]{font-size:42px!important}
+  .reward-text{font-size:26px!important}
+  .reward-btn{min-height:48px!important;font-size:24px!important;margin-top:6px!important}
+}
+@media (max-height:560px){ .reward-text b{font-size:32px!important} }
+/* 手機橫放：獎品左右並排，整個視窗不超出畫面 */
+@media (max-height:560px) and (orientation:landscape){
+  .reward-card{display:flex!important;flex-wrap:wrap;justify-content:center;column-gap:10px;width:min(94vw,780px)!important}
+  .reward-title,.reward-btn{flex:0 0 100%}
+  .reward-row{flex:1 1 0;min-width:0;gap:8px!important;padding:6px 8px!important}
+  .reward-text{white-space:nowrap}
+}
