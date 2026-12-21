@@ -138,7 +138,7 @@
       b.setAttribute('aria-label', '第' + l.n + '關 ' + (lock ? '未開放' : done ? '已完成' : '可挑戰'));
       b.addEventListener('click', function () {
         if (lock) { SH().sfx('bad'); toast(worldOpen() ? '先完成第 ' + (l.n - 1) + ' 關，才能挑戰第 ' + l.n + ' 關喔！' : '先完成天空之島第二層，第三層才會開放喔！'); return; }
-        tap(); begin(l);
+        tap(); gated(l);
       });
       box.appendChild(b);
     });
@@ -151,6 +151,8 @@
   }
 
   /* ---------- 關卡 ---------- */
+  // 進入關卡前先看一張單字魔法卡（隨機輪替；看完按 Go 才開始）
+  function gated(l) { var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
   function begin(l) {
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
@@ -337,7 +339,7 @@
       (S.l.n < 7 ? '<button class="s5-btn s5-go" id="s7-r-next" type="button">下一關</button>' : '') + '</div></div>';
     box.className = 's5-overlay s5-show';
     $('s7-r-map').addEventListener('click', function () { tap(); showMap(); });
-    var nb = $('s7-r-next'); if (nb) nb.addEventListener('click', function () { tap(); begin(LEVELS[S.l.n]); });
+    var nb = $('s7-r-next'); if (nb) nb.addEventListener('click', function () { tap(); gated(LEVELS[S.l.n]); });
     var bb = $('s7-r-ball'); bb.addEventListener('click', throwBall);
     setTimeout(function () { try { (!bb.disabled ? bb : nb || $('s7-r-map')).focus(); } catch (e) {} }, 60);
   }

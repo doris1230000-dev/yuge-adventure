@@ -147,7 +147,7 @@
       b.setAttribute('aria-label', '第' + l.n + '關' + (l.boss ? ' 魔王關' : '') + ' ' + (lock ? '未開放' : done ? '已完成' : '可挑戰'));
       b.addEventListener('click', function () {
         if (lock) { SH().sfx('bad'); toast(worldOpen() ? '先完成第 ' + (l.n - 1) + ' 關，才能挑戰第 ' + l.n + ' 關喔！' : '先完成天空之島第三層，第四層才會開放喔！'); return; }
-        tap(); begin(l);
+        tap(); gated(l);
       });
       box.appendChild(b);
     });
@@ -160,31 +160,45 @@
   }
 
   /* ---------- 關卡 ---------- */
+  // 進入關卡前先看一張單字魔法卡（隨機輪替；看完按 Go 才開始）
+  function gated(l) { var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
+  // 關卡戰鬥：整個戰鬥型態與介面沿用森林第四階段（BraveStage4.battle），背景用第四層地圖並刷淡
   function begin(l) {
-    var a = A(), s = a.get(), H = SH().HP;
+    var a = A(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
     var foe = l.boss ? BOSS.id : (a.kt[l.foe] ? l.foe : 'fox');
-    S = { l: l, boss: !!l.boss, foe: foe, foeMax: l.hp, foeHp: l.hp, q: null, recent: [], hits: 0, wrongs: 0, results: {}, busy: true, caught: false, targets: [] };
-    screen('s8-play');
-    root.classList.toggle('s8-isboss', S.boss);
-    if (!S.boss) { var seen = {}; for (var k in s.seen) seen[k] = s.seen[k]; seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen })); }
-    $('s8-me-img').src = img('/game/' + s.lead + '.png'); $('s8-me-name').textContent = a.kt[s.lead].n + '  Lv.' + a.Kt(s.mons[s.lead] || 0);
-    $('s8-hero-img').src = img('/game/' + s.lead + '.png'); $('s8-hero').className = '';
-    $('s8-foe-img').src = S.boss ? BOSS.img : img('/game/' + foe + '.png');
-    $('s8-foe-name').textContent = S.boss ? '👑 大魔王 ' + BOSS.name : '野生 ' + a.kt[foe].n;
-    $('s8-foe').className = 's8-enter';
-    $('s8-lvl').textContent = S.boss ? '第 7 關（魔王關）' : '第 ' + l.n + ' 關';
-    $('s8-targets').innerHTML = ''; $('s8-word').textContent = '?';
-    updateHp(); updateFoe(); updateCount();
+    S = { l: l, boss: !!l.boss, foe: foe, busy: true, results: {}, targets: [] };
     var me = S;
-    if (S.boss) {
-      bossIntro().then(function () { if (me !== S) return; msg('射中正確的水晶，打倒天空龍！'); return wait(900).then(function () { if (me === S) ask(); }); });
-    } else {
-      msg('野生 ' + a.kt[foe].n + ' 出現了！聽英文，射中正確的氣球！');
-      SH().sfx('bad');
-      wait(1400).then(function () { if (me === S) ask(); });
-    }
+    if (S.boss) bossIntro().then(function () { if (me === S) fight(l); });
+    else fight(l);
   }
+  function fight(l) {
+    var me = S, a = A();
+    window.BraveStage4.battle({
+      stage: STAGE, foe: S.foe, src: 'stage8', zone: 'sky4',
+      foeImg: S.boss ? BOSS.img : null, foeName: S.boss ? '👑 大魔王 ' + BOSS.name : null, foeType: S.boss ? '魔王' : null,
+      foeHp: l.hp, questions: Math.ceil(l.hp / DMG), bg: 'stage8/img/sky4-map.jpg',
+      label: S.boss ? '第四層・魔王關' : '第四層 第 ' + l.n + ' 關',
+      hit: S.boss ? BOSS_HIT : FOE_HIT, noCatch: !!S.boss,
+      crystals: S.boss ? CRYSTALS.map(function (c) { return 'stage8/img/crystal_' + c + '.png'; }) : null,
+      againLabel: l.n < 7 ? (l.n === 6 ? '挑戰魔王 👑' : '下一關 ➜') : '再挑戰一次',
+      onWin: function (st, show) {
+        S.results = st.results;
+        var first = !Prog.isCleared(l.n);
+        Prog.clear(l.n);
+        var unlocked = first && l.n < 7 ? l.n + 1 : null;
+        var info = { msg: unlocked ? '🔓 第四層第 ' + unlocked + ' 關開通了！' : l.boss ? '🎉 天空之島第四層全部完成！' : '' };
+        if (!(l.boss && !Prog.drawn())) return info;
+        // 第一次打倒天空龍：三個寶箱抽一個
+        show(false); open2();
+        return chestDraw().then(function (p) { $('s8-result').className = 's5-overlay'; show(true); info.note = '🎁 寶箱禮物：' + p.text; return info; });
+      },
+      onAgain: function () { if (l.n < 7) gated(LEVELS[l.n]); else gated(l); },
+      onMap: function () { keyQuiet = Date.now() + 400; open2(); showMap(); }
+    });
+  }
+  // 戰鬥回來時確保第四層畫面是開著的
+  function open2() { build(); isOpen = true; document.documentElement.classList.add('brave-overlay'); root.classList.add('s8-open'); fit(); }
   // 魔王登場：天空龍很大隻出現，說「我是天空龍！來搶我的爆米花！」
   function bossIntro() {
     var me = S, ov = $('s8-intro');
@@ -221,12 +235,19 @@
   // 位置（1600×900）：英雄與怪獸中間
   var SLOTS = [[560, 440], [800, 400], [1040, 440], [800, 650]];
   var SLOTS4 = [[520, 470], [740, 400], [960, 470], [740, 660]];
+  // 出題時把英文單字的字母一個一個顯示出來，加強印象（與森林第四階段相同）
+  function showWord(w) {
+    var el = $('s8-word'); if (!el) return;
+    el.innerHTML = String(w.en || w.key).split('').map(function (ch, i) {
+      return ch === ' ' ? '<i class="s8-sp"> </i>' : '<i style="animation-delay:' + (0.3 + i * 0.12).toFixed(2) + 's">' + ch + '</i>';
+    }).join('');
+  }
   function ask() {
     if (!S) return;
     var t = pickTarget(S.recent);
     S.recent = S.recent.concat([t.key]).slice(-6);
     S.q = { t: t, first: true, list: pickChoices(t) };
-    $('s8-word').textContent = '?'; $('s8-q').classList.remove('s8-solved');
+    showWord(t); $('s8-q').classList.remove('s8-solved');
     var box = $('s8-targets'); box.innerHTML = '';
     var slots = S.boss ? SLOTS4 : SLOTS;
     var cols = SH().shuffle(S.boss ? CRYSTALS.slice() : BALLOON.slice());
@@ -297,7 +318,7 @@
     if (!S.results[w.key]) S.results[w.key] = S.q.first ? 'first' : 'retry';
     else if (!S.q.first) S.results[w.key] = 'retry';
     S.hits++; updateCount();
-    $('s8-word').textContent = w.en || w.key; $('s8-q').classList.add('s8-solved');
+    $('s8-q').classList.add('s8-solved');
     sh.sfx('ok'); msg(S.q.first ? 'Great! ' + (w.en || w.key) : '答對了！' + (w.en || w.key));
     S.targets.forEach(function (t) { if (!t.gone) t.el.classList.add('s8-fade'); });
     var s = a.get(), lead = a.kt[s.lead];
@@ -395,7 +416,7 @@
       (S.l.n < 7 ? '<button class="s5-btn s5-go" id="s8-r-next" type="button">' + (S.l.n === 6 ? '挑戰魔王 👑' : '下一關') + '</button>' : '') + '</div></div>';
     box.className = 's5-overlay s5-show';
     $('s8-r-map').addEventListener('click', function () { tap(); showMap(); });
-    var nb = $('s8-r-next'); if (nb) nb.addEventListener('click', function () { tap(); begin(LEVELS[S.l.n]); });
+    var nb = $('s8-r-next'); if (nb) nb.addEventListener('click', function () { tap(); gated(LEVELS[S.l.n]); });
     var bb = $('s8-r-ball'); if (bb) bb.addEventListener('click', throwBall);
     setTimeout(function () { try { (bb && !bb.disabled ? bb : nb || $('s8-r-map')).focus(); } catch (e) {} }, 60);
   }
@@ -403,7 +424,8 @@
   /* ---------- 打倒天空龍：三個寶箱抽一個（第一次打倒時） ---------- */
   function chestDraw() {
     dismissReward();
-    var me = S, box = $('s8-result'), prizes = SH().shuffle(PRIZES.slice());
+    var me = S, box = $('s8-result'), prizes = SH().shuffle(PRIZES.slice()), done;
+    var out = new Promise(function (r) { done = r; });
     S.drawPrizes = prizes;
     box.innerHTML = '<div class="s5-card-big s8-draw"><div class="s5-ribbon">🎁 來抽寶箱！</div>' +
       '<div class="s5-r-t">打倒天空龍了！選一個寶箱打開吧！</div>' +
@@ -429,7 +451,7 @@
         setTimeout(function () {
           [].forEach.call(box.querySelectorAll('.s8-chest'), function (o, j) { if (o !== b) { o.classList.add('s8-other'); o.querySelector('.s8-ch-p').textContent = prizes[j].text; } });
           $('s8-draw-row').innerHTML = '<button class="s5-btn s5-go" id="s8-draw-ok" type="button">太好了！</button>';
-          $('s8-draw-ok').addEventListener('click', function () { tap(); S.prizeText = p.text; result(null); });
+          $('s8-draw-ok').addEventListener('click', function () { tap(); S.prizeText = p.text; done(p); });
           try { $('s8-draw-ok').focus(); } catch (e) {}
         }, 1700);
       });
@@ -438,6 +460,7 @@
     // 語音（中英文）：來抽寶箱！ Pick a treasure chest!
     var V = SH().Voice;
     V.play(AUD + 'pick_chest_zh.mp3').then(function () { if (me === S && !picked) return V.play(AUD + 'pick_chest_en.mp3'); }).catch(function () {});
+    return out;
   }
   function givePrize(p) {
     var a = A(), v = a.get();
@@ -517,8 +540,10 @@
     }, 300);
   }
   // 電視遙控器 / 鍵盤：方向鍵在選項間移動，確認鍵射擊
+  var keyQuiet = 0;
   function onKey(e) {
-    if (!isOpen) return;
+    if (!isOpen || Date.now() < keyQuiet) return;
+    var s4 = document.getElementById('s4'); if (s4 && s4.classList.contains('s4-open')) return; // 戰鬥畫面（第四階段樣式）自己處理按鍵
     var k = e.key;
     if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) {
       e.preventDefault(); e.stopPropagation();
@@ -548,7 +573,10 @@
 
   window.BraveSky4 = { open: open, close: close, levels: LEVELS, prizes: PRIZES, allDone: function () { return Prog.allDone(); }, _state: function () { return S; }, _prog: Prog,
     _begin: function (n) { begin(LEVELS[n - 1]); },
-    _answer: function (right) { if (!S || !S.q) return false; var o = S.targets.filter(function (t) { return !t.gone && ((t.w.key === S.q.t.key) === !!right); })[0]; if (o) shoot(o); return !!o; } };
+    // 測試用：在戰鬥畫面點對／錯的氣球（水晶）
+    _answer: function (right) { var st = window.BraveStage4._debug.state(); if (!st || st.busy) return false; var key = st.qs[st.q].key;
+      var b = [].filter.call(document.querySelectorAll('#s4-choices .s4-balloon'), function (x) { return !x.classList.contains('s4-gone') && !x.classList.contains('s4-wrong') && ((x.getAttribute('data-key') === key) === !!right); })[0];
+      if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return !!b; } };
 
   function route() {
     if (!/^#sky4$/i.test(location.hash) && window.BRAVE_PREVIEW_ROUTE !== 'sky4') return;
