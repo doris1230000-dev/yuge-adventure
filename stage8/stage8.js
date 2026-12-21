@@ -24,12 +24,12 @@
   var BOSS = { id: 'sky_dragon', name: '天空龍', img: DIR + 'sky_dragon.png' };
 
   var LEVELS = [
-    { n: 1, hp: 150, foe: 'magnetic_mole' },
-    { n: 2, hp: 150, foe: 'frost_ram' },
-    { n: 3, hp: 200, foe: 'mist_bat' },
-    { n: 4, hp: 200, foe: 'molten_salamander' },
-    { n: 5, hp: 250, foe: 'vine_spider' },
-    { n: 6, hp: 250, foe: 'horndino' },
+    { n: 1, hp: 150 },
+    { n: 2, hp: 150 },
+    { n: 3, hp: 200 },
+    { n: 4, hp: 200 },
+    { n: 5, hp: 250 },
+    { n: 6, hp: 250 },
     { n: 7, hp: 800, boss: true }
   ];
   LEVELS.forEach(function (l) { l.hits = Math.ceil(l.hp / DMG); });
@@ -129,7 +129,7 @@
   function begin(l) {
     var a = A(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
-    var foe = l.boss ? BOSS.id : (a.kt[l.foe] ? l.foe : 'fox');
+    var foe = l.boss ? BOSS.id : window.BraveSky.foeFor(4, l.n); // 第 1／3／5 關本層新怪獸，第 2／4／6 關舊怪獸隨機
     S = { l: l, boss: !!l.boss, foe: foe };
     var me = S;
     if (S.boss) bossIntro().then(function () { if (me === S) fight(l); });

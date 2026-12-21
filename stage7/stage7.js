@@ -25,17 +25,17 @@
   var ACTIVE_DIFF = '初級'; // 本次只啟用初級
 
   // 有 Lauren 單字語音的已學單字（從原遊戲題庫 words() 中挑，不另建題庫）
-  // （已移除 apple、banana、cat、dog、bird；新增 lion、giraffe、egg、chicken leg、bicycle）
-  var VOICED = ['ball', 'bed', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'orange', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
+  // （已移除 apple、banana、cat、dog、bird、orange；新增 lion、giraffe、egg、chicken leg、bicycle）
+  var VOICED = ['ball', 'bed', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
 
   var LEVELS = [
-    { n: 1, hp: 150, foe: 'crescent_otter' },
-    { n: 2, hp: 150, foe: 'windbell_lizard' },
-    { n: 3, hp: 200, foe: 'crystal_snail' },
-    { n: 4, hp: 200, foe: 'lava_pangolin' },
-    { n: 5, hp: 250, foe: 'dune_fennec' },
-    { n: 6, hp: 250, foe: 'coral_deer' },
-    { n: 7, hp: 300, foe: 'thunder_drum' }
+    { n: 1, hp: 150 },
+    { n: 2, hp: 150 },
+    { n: 3, hp: 200 },
+    { n: 4, hp: 200 },
+    { n: 5, hp: 250 },
+    { n: 6, hp: 250 },
+    { n: 7, hp: 300 }
   ];
   LEVELS.forEach(function (l) { l.diff = ACTIVE_DIFF; l.pairs = DIFF[ACTIVE_DIFF]; l.hits = Math.ceil(l.hp / DMG); });
   // 地圖上七個星星的位置（1600×900，對應地圖圖片）
@@ -156,7 +156,7 @@
   function begin(l) {
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
-    var foe = a.kt[l.foe] ? l.foe : 'fox';
+    var foe = window.BraveSky.foeFor(3, l.n); // 每層 3 隻新怪獸（第 1／3／5／7 關），其他關舊怪獸隨機
     S = { l: l, foe: foe, foeMax: l.hp, foeHp: l.hp, round: 0, used: [], words: [], cards: [], open: [], matched: 0,
       hits: 0, wrongs: 0, results: {}, busy: true, caught: false };
     screen('s7-play');
@@ -438,7 +438,7 @@
   }
   function close() { stop(); S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay'); if (root) root.classList.remove('s7-open'); }
 
-  window.BraveSky3 = { open: open, close: close, levels: LEVELS, diff: DIFF, allDone: function () { return Prog.allDone(); }, _state: function () { return S; }, _prog: Prog,
+  window.BraveSky3 = { open: open, close: close, levels: LEVELS, _words: function () { return wordList(); }, diff: DIFF, allDone: function () { return Prog.allDone(); }, _state: function () { return S; }, _prog: Prog,
     _flip: function (i) { if (S && S.cards[i]) flip(S.cards[i]); } };
 
   function route() {

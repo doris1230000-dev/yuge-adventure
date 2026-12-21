@@ -167,12 +167,25 @@
   }
 
   /* ---------------- 關卡 ---------------- */
-  function pickFoe(l) {
-    // 新舊混搭：第 1／3／5 關各遇一隻本層新怪獸，第 7 關隨機新怪獸，偶數關遇舊怪獸
-    var a = A(), nw = NEW_FOES.filter(function (id) { return a.kt[id]; }), old = OLD_FOES.filter(function (id) { return a.kt[id]; });
-    if (nw.length && l.n % 2 === 1) return l.n < 7 ? nw[((l.n - 1) / 2) % nw.length] : nw[Math.floor(Math.random() * nw.length)];
-    return old[Math.floor(Math.random() * old.length)];
+  // 天空之島每一層開放 3 隻新怪獸（各層共用這個規則）：
+  //   第 1／3／5 關 → 本層 3 隻新怪獸依序出現；第 7 關 → 本層新怪獸隨機一隻（第四層第 7 關是魔王天空龍）
+  //   第 2／4／6 關 → 舊怪獸隨機（原遊戲怪獸＋前面各層已開放的新怪獸）
+  var SKY_NEW = {
+    1: NEW_FOES,
+    2: ['stardust_crab', 'lava_pangolin', 'moss_sloth'],
+    3: ['crystal_snail', 'dune_fennec', 'coral_deer'],
+    4: ['magnetic_mole', 'frost_ram', 'mist_bat']
+  };
+  function foeFor(layer, n) {
+    var a = A(), has = function (id) { return !!a.kt[id]; };
+    var nw = (SKY_NEW[layer] || []).filter(has);
+    if (nw.length && n % 2 === 1) return n < 7 ? nw[((n - 1) / 2) % nw.length] : nw[Math.floor(Math.random() * nw.length)];
+    var old = OLD_FOES.slice();
+    for (var k = 1; k < layer; k++) old = old.concat(SKY_NEW[k] || []);
+    old = old.filter(has);
+    return old[Math.floor(Math.random() * old.length)] || 'fox';
   }
+  function pickFoe(l) { return foeFor(1, l.n); }
   function begin(l) {
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
@@ -578,7 +591,7 @@
     ['bring', 'get'].forEach(function (v) { ['a'].forEach(function (ar) { out.push({ file: AUDIO + v + '_' + ar + '.mp3', text: 'Can you ' + v + ' me ' + ar }); }); });
     Object.keys(ITEM).forEach(function (k) { out.push({ file: WORD_AUDIO + k + '.mp3', text: k }); }); return out; }
 
-  window.BraveSky = { open: open, close: close, isLocked: isLocked, levels: LEVELS, audioList: audioList, addFoes: function (ids) { ids.forEach(function (id) { if (NEW_FOES.indexOf(id) < 0) NEW_FOES.push(id); }); },
+  window.BraveSky = { foeFor: foeFor, skyNew: SKY_NEW, oldFoes: OLD_FOES, open: open, close: close, isLocked: isLocked, levels: LEVELS, audioList: audioList, addFoes: function (ids) { ids.forEach(function (id) { if (NEW_FOES.indexOf(id) < 0) NEW_FOES.push(id); }); },
     _state: function () { return S; }, _prog: Prog, catchScene: catchScene, allDone: function () { return Prog.allDone(); },
     _submit: function (key) { var c = document.querySelector('#s5-cards .s5-card[data-key="' + key + '"]'); if (c) submit(c); return !!c; } };
 

@@ -17,17 +17,19 @@
   var WRONG_HP = 3;          // 射錯字母：夥伴只扣一點點體力（避免亂射）
 
   // 有 Lauren 單字語音的已學單字（從原遊戲題庫 words() 中挑，不另建題庫）
-  var VOICED = ['apple', 'ball', 'banana', 'bed', 'bird', 'book', 'car', 'cat', 'chair', 'cup', 'dog', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'orange', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
+  // （已移除 apple、banana、cat、dog、orange；新增 lion、giraffe、egg。雞腿 CHICKEN LEG 有空格、10 個字母，不適合拼字）
+  var VOICED = ['ball', 'bed', 'bird', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
+  var NEW_SPELL = ['lion', 'giraffe', 'egg'];
 
   // 七關：怪獸 HP、單字長度、畫面上最多幾個方塊、掉落速度（px/秒，只微幅增加，難度主要在拼字）
   var LEVELS = [
-    { n: 1, hp: 150, len: [3, 4], max: 4, speed: 46, foe: 'rabbit' },
-    { n: 2, hp: 200, len: [3, 4], max: 4, speed: 48, foe: 'stardust_crab' },
-    { n: 3, hp: 250, len: [3, 4], max: 5, speed: 50, foe: 'mouse' },
-    { n: 4, hp: 300, len: [4, 5], max: 5, speed: 52, foe: 'lava_pangolin' },
-    { n: 5, hp: 350, len: [4, 5], max: 6, speed: 54, foe: 'octopus' },
-    { n: 6, hp: 400, len: [5, 9], max: 6, speed: 56, foe: 'moss_sloth' },
-    { n: 7, hp: 450, len: [5, 9], max: 7, speed: 58, foe: 'rockgiant' }
+    { n: 1, hp: 150, len: [3, 4], max: 4, speed: 46 },
+    { n: 2, hp: 200, len: [3, 4], max: 4, speed: 48 },
+    { n: 3, hp: 250, len: [3, 4], max: 5, speed: 50 },
+    { n: 4, hp: 300, len: [4, 5], max: 5, speed: 52 },
+    { n: 5, hp: 350, len: [4, 5], max: 6, speed: 54 },
+    { n: 6, hp: 400, len: [5, 9], max: 6, speed: 56 },
+    { n: 7, hp: 450, len: [5, 9], max: 7, speed: 58 }
   ];
   LEVELS.forEach(function (l) { l.words = Math.ceil(l.hp / DMG); });
   // 地圖上七個星星底座的位置（1600×900）
@@ -54,7 +56,8 @@
 
   /* ---------- 單字：已學、有語音、有圖片；依關卡長度挑選 ---------- */
   function wordList() {
-    return SH().words().filter(function (w) { return VOICED.indexOf(w.key) >= 0 && w.img && /^[a-z]+$/.test(w.key); });
+    var old = SH().words().filter(function (w) { return VOICED.indexOf(w.key) >= 0 && w.img && /^[a-z]+$/.test(w.key); });
+    return old.concat((window.BraveNewWords || []).filter(function (w) { return NEW_SPELL.indexOf(w.key) >= 0; }).map(function (w) { return { key: w.key, en: w.label, zh: w.zh, img: w.img }; }));
   }
   function pickWords(l) {
     var all = wordList(), fit = all.filter(function (w) { return w.key.length >= l.len[0] && w.key.length <= l.len[1]; });
@@ -155,7 +158,7 @@
   function begin(l) {
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
-    var foe = a.kt[l.foe] ? l.foe : 'fox';
+    var foe = window.BraveSky.foeFor(2, l.n); // 每層 3 隻新怪獸（第 1／3／5／7 關），其他關舊怪獸隨機
     S = { l: l, foe: foe, foeMax: l.hp, foeHp: l.hp, list: pickWords(l), wi: 0, w: null, idx: 0, err: false, results: {}, blocks: [], busy: true, caught: false, spawnT: 0, last: 0, wrongs: 0, done: 0 };
     screen('s6-play');
     var seen = {}; for (var k in s.seen) seen[k] = s.seen[k]; seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen }));
@@ -477,7 +480,7 @@
   }
   function close() { stop(); S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay'); if (root) root.classList.remove('s6-open'); }
 
-  window.BraveSky2 = { open: open, close: close, levels: LEVELS, _state: function () { return S; }, _prog: Prog,
+  window.BraveSky2 = { open: open, close: close, levels: LEVELS, _words: function () { return wordList(); }, _state: function () { return S; }, _prog: Prog,
     _shoot: function (ch) { if (!S) return false; var b = S.blocks.filter(function (x) { return x.ch === ch && !x.dead; })[0]; if (!b) return false; shoot(b); return true; },
     _need: function () { return S && S.w && !S.busy ? need() : null; },
     _spawn: function (ch) { if (!S) return; spawn(); var b = S.blocks[S.blocks.length - 1]; if (ch && b.ch !== ch) { b.ch = ch; b.el.querySelector('span').textContent = ch; } } };
