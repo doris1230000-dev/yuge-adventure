@@ -9,7 +9,7 @@
 .s5-screen{position:absolute;inset:0;display:none}
 .s5-screen.s5-on{display:block}
 .s5-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.s5-blur{filter:blur(6px) brightness(1.05) saturate(1.1);transform:scale(1.06)}
+/* .s5-blur（即時模糊）已改用預先處理好的 sky*-battle.webp */
 /* 地圖 */
 .s5-home{position:absolute;left:1475px;top:18px;width:110px;height:110px;border-radius:50%}
 .s5-next{position:absolute;left:1370px;top:370px;width:230px;height:290px}
@@ -173,7 +173,7 @@
 
 /* 天空之島地圖：原本的四個功能按鈕 */
 .s5-dock{position:absolute;left:24px;bottom:18px;display:flex;gap:14px;z-index:5}
-.s5-dock-btn{width:128px;height:128px;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s}
+.s5-dock-btn{width:176px;height:176px;padding:0;border:0;background:none;cursor:pointer;transition:transform .15s}
 .s5-dock-btn img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
 .s5-dock-btn:hover,.s5-dock-btn:focus-visible{transform:scale(1.08);outline:none}
 /* 捕捉按鈕上的衝擊球圖示 */
@@ -205,3 +205,30 @@
 /* 只點一下：居民招手提醒拖過來 */
 #s5-resident.s5-wave img{animation:s5k-wave .5s ease-in-out 2}
 @keyframes s5k-wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg) translateY(-8px)}70%{transform:rotate(6deg) translateY(-8px)}}
+
+/* 原遊戲地圖下方的 設定／背包／夥伴／商店 按鈕放大（孩子比較好按） */
+.dock-btn{width:clamp(84px,22vw,124px)!important;height:clamp(84px,22vw,124px)!important}
+.dock{gap:6px!important}
+/* 獎勵彈窗（打開寶箱！）：手機橫放等矮螢幕時縮小，整個視窗留在畫面內 */
+@media (max-height:560px){
+  .reward-overlay{padding:8px!important}
+  .reward-card{max-height:calc(100vh - 16px);overflow:auto;padding:10px 16px!important;width:min(92vw,460px)!important}
+  .reward-title{font-size:24px!important;margin-bottom:2px!important}
+  .reward-row{margin:6px 0!important;padding:4px 10px!important}
+  .reward-row svg,.reward-row img{width:50px!important;height:50px!important}
+  .reward-row>span[style]{font-size:42px!important}
+  .reward-text{font-size:26px!important}
+  .reward-btn{min-height:48px!important;font-size:24px!important;margin-top:6px!important}
+}
+@media (max-height:560px){ .reward-text b{font-size:32px!important} }
+/* 手機橫放：獎品左右並排，整個視窗不超出畫面 */
+@media (max-height:560px) and (orientation:landscape){
+  .reward-card{display:flex!important;flex-wrap:wrap;justify-content:center;column-gap:10px;width:min(94vw,780px)!important}
+  .reward-title,.reward-btn{flex:0 0 100%}
+  .reward-row{flex:1 1 0;min-width:0;gap:8px!important;padding:6px 8px!important}
+  .reward-text{white-space:nowrap}
+}
+/* 省電：裝飾性的重複動畫只播 3 次就停；提示孩子「點這裡」的動畫保留，改成只動 transform（不重畫陰影） */
+#s5-resident.s5-asking img#s5-res-img,#s5-foe img,#s6-foe img,#s7-foe img,.s5-bed img,.s5-ball-ico,.s8-bob,.cast img{animation-iteration-count:3!important}
+@keyframes s5k-pglow{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.s5-potion.s5-glow{box-shadow:0 0 22px 6px #ff5a6a}

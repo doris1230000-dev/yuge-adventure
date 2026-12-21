@@ -14,12 +14,14 @@
   }
   function skyOpen() { return !!(SH() && SH().World.has('sky')) || preview(); }
   function sky3Open() { return !!(window.BraveSky2 && window.BraveSky2._prog && window.BraveSky2._prog.allDone()) || preview(); }
+  function sky4Open() { return !!(window.BraveSky3 && window.BraveSky3._prog && window.BraveSky3._prog.allDone()) || preview(); }
   function sky2Open() { return !!(window.BraveSky && window.BraveSky.allDone && window.BraveSky.allDone()) || preview(); }
 
   function closeOverlays() {
     if (window.BraveSky && window.BraveSky.close) window.BraveSky.close();
     if (window.BraveSky2 && window.BraveSky2.close) window.BraveSky2.close();
     if (window.BraveSky3 && window.BraveSky3.close) window.BraveSky3.close();
+    if (window.BraveSky4 && window.BraveSky4.close) window.BraveSky4.close();
     if (window.BraveStage4 && window.BraveStage4.close) window.BraveStage4.close();
     document.documentElement.classList.remove('brave-overlay');
   }
@@ -34,7 +36,7 @@
   }
   function goSky(n) {
     closeMenu(); closeOverlays();
-    var a = A(); var go = function () { (n === 1 ? window.BraveSky : n === 2 ? window.BraveSky2 : window.BraveSky3).open(); };
+    var a = A(); var go = function () { (n === 1 ? window.BraveSky : n === 2 ? window.BraveSky2 : n === 3 ? window.BraveSky3 : window.BraveSky4).open(); };
     if (a.screen() !== 'map') { a.toMap(); setTimeout(go, 350); } else go();
   }
 
@@ -56,6 +58,7 @@
     k.appendChild(item('天空之島 第一層', '居民委託', 'wm-sky', skyOpen(), '先打贏冰霜山谷的氣球「高級」關卡', function () { goSky(1); }));
     k.appendChild(item('天空之島 第二層', '字母方塊大作戰', 'wm-sky', sky2Open(), '先完成天空之島第一層的七個關卡', function () { goSky(2); }));
     if (window.BraveSky3) k.appendChild(item('天空之島 第三層', '英文翻翻樂', 'wm-sky', sky3Open(), '先完成天空之島第二層的七個關卡', function () { goSky(3); }));
+    if (window.BraveSky4) k.appendChild(item('天空之島 第四層', '星空雲海・魔王天空龍', 'wm-sky', sky4Open(), '先完成天空之島第三層的七個關卡', function () { goSky(4); }));
   }
   function build() {
     if (btn) return;
@@ -93,7 +96,7 @@
     var orig = a.screen() === 'map' && !document.documentElement.classList.contains('brave-overlay');
     btn.classList.toggle('wm-show', !!orig);
     // 天空之島地圖：按鈕放進地圖畫面裡（跟著畫面縮放，不會蓋到原本的右上角按鈕）
-    ['s5-map', 's6-map', 's7-map'].forEach(function (id) {
+    ['s5-map', 's6-map', 's7-map', 's8-map'].forEach(function (id) {
       var m = $(id); if (!m || m.querySelector('.wm-inmap')) return;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'wm-inmap'; b.setAttribute('aria-label', '大地圖'); b.innerHTML = '🗺️ 大地圖';
       b.addEventListener('click', openMenu); m.appendChild(b);

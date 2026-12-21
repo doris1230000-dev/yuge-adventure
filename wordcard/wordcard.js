@@ -12,7 +12,7 @@
   /* ---------- 單字資料庫（之後加字只要加一筆） ---------- */
   function W(id, en, zh, anim, enabled) {
     return { id: id, en: en, zh: zh, enAudio: DIR + id + '_en.mp3', zhAudio: DIR + id + '_zh.mp3',
-      img: ({ egg: 1, chickenleg: 1, bicycle: 1 })[id] ? 'words/img/' + id + '.png' : '/game/en2-' + id + '.png', anim: anim, enabled: enabled };
+      img: ({ egg: 1, chickenleg: 1, bicycle: 1 })[id] ? 'words/img/' + id + '.webp' : '/game/en2-' + id + '.png', anim: anim, enabled: enabled };
   }
   var BANK = [
     W('table', 'Table', '桌子', 'table', true),

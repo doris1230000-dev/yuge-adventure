@@ -10,7 +10,7 @@
 #s4 img{display:block;-webkit-user-drag:none;pointer-events:none;max-width:none}
 :where(#s4) button{font:inherit;border:0;cursor:pointer;touch-action:manipulation;color:inherit;background:none;padding:0;margin:0}
 #s4-stage{position:relative;width:1600px;height:900px;flex:none;transform-origin:center center;overflow:hidden;border-radius:28px;box-shadow:0 20px 60px #0008}
-#s4-battlefield .s4-bg{filter:saturate(1.1) brightness(1.05)}
+#s4-battlefield .s4-bg{filter:none} /* 原本全畫面濾鏡 saturate+brightness，電視較吃效能，拿掉 */
 @keyframes s4k-dealIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 
 
@@ -326,3 +326,26 @@ html.brave-overlay #app .play>.stage{display:none!important}
 .panel-shop .shop-cell .pack-name{font-size:15px;line-height:1.2;text-align:center;word-break:keep-all}
 .panel-shop .shop-price{font-size:15px}
 @media (max-aspect-ratio:1/1){.panel-shop .shop-grid{grid-template-columns:repeat(2,1fr)}.panel-shop .shop-cell .pack-name{font-size:16px}}
+
+/* ---------- 外部關卡模式（天空之島第四層）：背景用預先刷淡、壓暗好的圖片（不用即時模糊濾鏡，電視比較不會卡） ---------- */
+#s4.s4-ext #s4-battlefield .s4-bg{filter:none}
+#s4.s4-ext .s4-monster{z-index:3}
+/* 魔王：天空龍很大隻 */
+#s4.s4-ext-boss .s4-monster.s4-enemy{left:960px;width:560px;height:440px;bottom:40px}
+#s4.s4-ext-boss .s4-monster.s4-enemy img{transform:none}
+/* 水晶（取代氣球） */
+.s4-balloon.s4-crystal .s4-skin{border-radius:0;background:center/contain no-repeat;background-color:transparent;box-shadow:none;filter:drop-shadow(0 8px 14px #0006)}
+.s4-balloon.s4-crystal .s4-skin img{width:122px;height:122px;border-radius:50%;background:#ffffffe8;padding:6px}
+.s4-balloon.s4-crystal.s4-popped .s4-skin{background-image:none !important}
+.s4-balloon.s4-crystal.s4-wrong .s4-skin{animation:s4k-no .3s;filter:grayscale(.5)}
+.s4-balloon.s4-crystal.s4-wrong .s4-skin{background-image:none !important}
+.s4-balloon.s4-crystal.s4-wrong .s4-skin img{animation:s4k-deflate .7s .2s forwards}
+.s4-shard{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;z-index:12;pointer-events:none;
+  background:linear-gradient(135deg,#fff,#9be7ff 45%,#7a6cff);clip-path:polygon(50% 0,100% 40%,70% 100%,10% 80%,0 30%);animation:s4k-shard .85s ease-out forwards}
+.s4-shard.s4-shard-bad{background:linear-gradient(135deg,#fff,#c9c9d6 50%,#7c7c90)}
+@keyframes s4k-shard{from{transform:translate(0,0) rotate(0) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.4);opacity:0}}
+#s4-r-note{white-space:pre-line}
+#s4.s4-ext{z-index:70}
+#s4.s4-ext .s4-balloon:not(.s4-crystal) .s4-skin img{width:156px;height:156px;padding:8px}
+/* 省電：裝飾性的重複動畫只播 3 次就停（提示類動畫保留） */
+.s4-hero.s4-idle,.s4-enemy.s4-idle,.s4-mag,.s4-rest-bed img,.s4-zz,.s4-isle,.s4-sky-art{animation-iteration-count:3!important}

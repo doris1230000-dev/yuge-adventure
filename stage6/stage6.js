@@ -17,17 +17,19 @@
   var WRONG_HP = 3;          // 射錯字母：夥伴只扣一點點體力（避免亂射）
 
   // 有 Lauren 單字語音的已學單字（從原遊戲題庫 words() 中挑，不另建題庫）
-  var VOICED = ['apple', 'ball', 'banana', 'bed', 'bird', 'book', 'car', 'cat', 'chair', 'cup', 'dog', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'orange', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
+  // （已移除 apple、banana、cat、dog、orange；新增 lion、giraffe、egg。雞腿 CHICKEN LEG 有空格、10 個字母，不適合拼字）
+  var VOICED = ['ball', 'bed', 'bird', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
+  var NEW_SPELL = ['lion', 'giraffe', 'egg'];
 
   // 七關：怪獸 HP、單字長度、畫面上最多幾個方塊、掉落速度（px/秒，只微幅增加，難度主要在拼字）
   var LEVELS = [
-    { n: 1, hp: 150, len: [3, 4], max: 4, speed: 46, foe: 'rabbit' },
-    { n: 2, hp: 200, len: [3, 4], max: 4, speed: 48, foe: 'stardust_crab' },
-    { n: 3, hp: 250, len: [3, 4], max: 5, speed: 50, foe: 'mouse' },
-    { n: 4, hp: 300, len: [4, 5], max: 5, speed: 52, foe: 'lava_pangolin' },
-    { n: 5, hp: 350, len: [4, 5], max: 6, speed: 54, foe: 'octopus' },
-    { n: 6, hp: 400, len: [5, 9], max: 6, speed: 56, foe: 'moss_sloth' },
-    { n: 7, hp: 450, len: [5, 9], max: 7, speed: 58, foe: 'rockgiant' }
+    { n: 1, hp: 150, len: [3, 4], max: 4, speed: 46 },
+    { n: 2, hp: 200, len: [3, 4], max: 4, speed: 48 },
+    { n: 3, hp: 250, len: [3, 4], max: 5, speed: 50 },
+    { n: 4, hp: 300, len: [4, 5], max: 5, speed: 52 },
+    { n: 5, hp: 350, len: [4, 5], max: 6, speed: 54 },
+    { n: 6, hp: 400, len: [5, 9], max: 6, speed: 56 },
+    { n: 7, hp: 450, len: [5, 9], max: 7, speed: 58 }
   ];
   LEVELS.forEach(function (l) { l.words = Math.ceil(l.hp / DMG); });
   // 地圖上七個星星底座的位置（1600×900）
@@ -54,7 +56,8 @@
 
   /* ---------- 單字：已學、有語音、有圖片；依關卡長度挑選 ---------- */
   function wordList() {
-    return SH().words().filter(function (w) { return VOICED.indexOf(w.key) >= 0 && w.img && /^[a-z]+$/.test(w.key); });
+    var old = SH().words().filter(function (w) { return VOICED.indexOf(w.key) >= 0 && w.img && /^[a-z]+$/.test(w.key); });
+    return old.concat((window.BraveNewWords || []).filter(function (w) { return NEW_SPELL.indexOf(w.key) >= 0; }).map(function (w) { return { key: w.key, en: w.label, zh: w.zh, img: w.img }; }));
   }
   function pickWords(l) {
     var all = wordList(), fit = all.filter(function (w) { return w.key.length >= l.len[0] && w.key.length <= l.len[1]; });
@@ -76,7 +79,7 @@
     root.innerHTML =
       '<div id="s6-stage">' +
         '<div id="s6-map" class="s5-screen">' +
-          '<img class="s5-bg" src="' + DIR + 'sky2-map.jpg" alt="">' +
+          '<img class="s5-bg" src="' + DIR + 'sky2-map.webp" alt="">' +
           '<div class="s6-title">天空之島 第二層<small>字母方塊大作戰</small></div>' +
           '<button class="s6-back1" id="s6-back1" type="button" aria-label="回第一層">⬅ 第一層</button>' +
           '<button class="s6-next" id="s6-next" type="button" aria-label="第三層"><span>未開放</span></button>' +
@@ -86,14 +89,14 @@
             return '<button class="s5-dock-btn" type="button" data-label="' + d[0] + '" aria-label="' + d[0] + '"><img src="' + img(d[1]) + '" alt=""></button>'; }).join('') + '</div>' +
         '</div>' +
         '<div id="s6-play" class="s5-screen">' +
-          '<img class="s5-bg s5-blur" src="' + DIR + 'sky2-map.jpg" alt="">' +
+          '<img class="s5-bg" src="' + DIR + 'sky2-battle.webp" alt="">' +
           '<div class="s6-hud">' +
             '<div class="s5-me"><img id="s6-me-img" alt=""><div><div class="s5-me-name" id="s6-me-name"></div>' +
               '<div class="s5-me-hp">❤ <span id="s6-hp"></span> / <span id="s6-hpmax"></span></div><div class="s5-bar"><div id="s6-hpfill"></div></div></div></div>' +
             '<div class="s6-prog"><b id="s6-lvl"></b><span id="s6-count"></span></div>' +
             '<div class="s6-foebox"><div class="s6-foe-name" id="s6-foe-name"></div><div class="s5-foebar"><span>💀</span><div><div id="s6-foefill"></div></div><b id="s6-foehp"></b></div></div>' +
           '</div>' +
-          '<button class="s5-potion" id="s6-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.png" alt=""><b id="s6-potion-n">0</b></button>' +
+          '<button class="s5-potion" id="s6-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.webp" alt=""><b id="s6-potion-n">0</b></button>' +
           '<div id="s6-sky"></div>' +
           '<div id="s6-hero"><img id="s6-hero-img" alt=""></div>' +
           '<div id="s6-foe"><img id="s6-foe-img" alt=""></div>' +
@@ -155,7 +158,7 @@
   function begin(l) {
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
-    var foe = a.kt[l.foe] ? l.foe : 'fox';
+    var foe = window.BraveSky.foeFor(2, l.n); // 每層 3 隻新怪獸（第 1／3／5／7 關），其他關舊怪獸隨機
     S = { l: l, foe: foe, foeMax: l.hp, foeHp: l.hp, list: pickWords(l), wi: 0, w: null, idx: 0, err: false, results: {}, blocks: [], busy: true, caught: false, spawnT: 0, last: 0, wrongs: 0, done: 0 };
     screen('s6-play');
     var seen = {}; for (var k in s.seen) seen[k] = s.seen[k]; seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen }));
@@ -477,7 +480,7 @@
   }
   function close() { stop(); S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay'); if (root) root.classList.remove('s6-open'); }
 
-  window.BraveSky2 = { open: open, close: close, levels: LEVELS, _state: function () { return S; }, _prog: Prog,
+  window.BraveSky2 = { open: open, close: close, levels: LEVELS, _words: function () { return wordList(); }, _state: function () { return S; }, _prog: Prog,
     _shoot: function (ch) { if (!S) return false; var b = S.blocks.filter(function (x) { return x.ch === ch && !x.dead; })[0]; if (!b) return false; shoot(b); return true; },
     _need: function () { return S && S.w && !S.busy ? need() : null; },
     _spawn: function (ch) { if (!S) return; spawn(); var b = S.blocks[S.blocks.length - 1]; if (ch && b.ch !== ch) { b.ch = ch; b.el.querySelector('span').textContent = ch; } } };

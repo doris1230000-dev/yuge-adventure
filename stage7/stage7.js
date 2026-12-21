@@ -25,17 +25,17 @@
   var ACTIVE_DIFF = '初級'; // 本次只啟用初級
 
   // 有 Lauren 單字語音的已學單字（從原遊戲題庫 words() 中挑，不另建題庫）
-  // （已移除 apple、banana、cat、dog、bird；新增 lion、giraffe、egg、chicken leg、bicycle）
-  var VOICED = ['ball', 'bed', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'orange', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
+  // （已移除 apple、banana、cat、dog、bird、orange；新增 lion、giraffe、egg、chicken leg、bicycle）
+  var VOICED = ['ball', 'bed', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
 
   var LEVELS = [
-    { n: 1, hp: 150, foe: 'crescent_otter' },
-    { n: 2, hp: 150, foe: 'windbell_lizard' },
-    { n: 3, hp: 200, foe: 'crystal_snail' },
-    { n: 4, hp: 200, foe: 'lava_pangolin' },
-    { n: 5, hp: 250, foe: 'dune_fennec' },
-    { n: 6, hp: 250, foe: 'coral_deer' },
-    { n: 7, hp: 300, foe: 'thunder_drum' }
+    { n: 1, hp: 150 },
+    { n: 2, hp: 150 },
+    { n: 3, hp: 200 },
+    { n: 4, hp: 200 },
+    { n: 5, hp: 250 },
+    { n: 6, hp: 250 },
+    { n: 7, hp: 300 }
   ];
   LEVELS.forEach(function (l) { l.diff = ACTIVE_DIFF; l.pairs = DIFF[ACTIVE_DIFF]; l.hits = Math.ceil(l.hp / DMG); });
   // 地圖上七個星星的位置（1600×900，對應地圖圖片）
@@ -84,7 +84,7 @@
     root.innerHTML =
       '<div id="s7-stage">' +
         '<div id="s7-map" class="s5-screen">' +
-          '<img class="s5-bg" src="' + DIR + 'sky3-map.jpg" alt="">' +
+          '<img class="s5-bg" src="' + DIR + 'sky3-map.webp" alt="">' +
           '<div class="s7-title">天空之島 第三層<small>英文翻翻樂</small></div>' +
           '<button class="s7-back1" id="s7-back1" type="button" aria-label="回第二層">⬅ 第二層</button>' +
           '<button class="s7-next" id="s7-next" type="button" aria-label="第四層" style="left:1420px;top:300px"><span>未開放</span></button>' +
@@ -94,14 +94,14 @@
             return '<button class="s5-dock-btn" type="button" data-label="' + d[0] + '" aria-label="' + d[0] + '"><img src="' + img(d[1]) + '" alt=""></button>'; }).join('') + '</div>' +
         '</div>' +
         '<div id="s7-play" class="s5-screen">' +
-          '<img class="s5-bg s5-blur" src="' + DIR + 'sky3-map.jpg" alt="">' +
+          '<img class="s5-bg" src="' + DIR + 'sky3-battle.webp" alt="">' +
           '<div class="s7-hud">' +
             '<div class="s5-me"><img id="s7-me-img" alt=""><div><div class="s5-me-name" id="s7-me-name"></div>' +
               '<div class="s5-me-hp">❤ <span id="s7-hp"></span> / <span id="s7-hpmax"></span></div><div class="s5-bar"><div id="s7-hpfill"></div></div></div></div>' +
             '<div class="s7-prog"><b id="s7-lvl"></b><span id="s7-count"></span></div>' +
             '<div class="s7-foebox"><div class="s7-foe-name" id="s7-foe-name"></div><div class="s5-foebar"><span>💀</span><div><div id="s7-foefill"></div></div><b id="s7-foehp"></b></div></div>' +
           '</div>' +
-          '<button class="s5-potion" id="s7-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.png" alt=""><b id="s7-potion-n">0</b></button>' +
+          '<button class="s5-potion" id="s7-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.webp" alt=""><b id="s7-potion-n">0</b></button>' +
           '<div id="s7-hero"><img id="s7-hero-img" alt=""></div>' +
           '<div id="s7-foe"><img id="s7-foe-img" alt=""></div>' +
           '<div id="s7-cards" role="grid" aria-label="翻牌區"></div>' +
@@ -115,7 +115,7 @@
     document.body.appendChild(root);
     stage = $('s7-stage');
     $('s7-back1').addEventListener('click', function () { tap(); close(); if (window.BraveSky2) window.BraveSky2.open(); });
-    $('s7-next').addEventListener('click', function () { tap(); toast(Prog.allDone() ? '天空之島第四層還在準備中，敬請期待！' : '先完成第三層的七個關卡喔！'); });
+    $('s7-next').addEventListener('click', function () { tap(); if (Prog.allDone() && window.BraveSky4) { close(); window.BraveSky4.open(); return; } toast(Prog.allDone() ? '天空之島第四層還在準備中，敬請期待！' : '先完成第三層的七個關卡喔！'); });
     $('s7-back').addEventListener('click', function () { tap(); showMap(); });
     $('s7-potion').addEventListener('click', drinkPotion);
     [].forEach.call(root.querySelectorAll('.s5-dock-btn'), function (b) { b.addEventListener('click', function () { dock(b.getAttribute('data-label')); }); });
@@ -138,23 +138,25 @@
       b.setAttribute('aria-label', '第' + l.n + '關 ' + (lock ? '未開放' : done ? '已完成' : '可挑戰'));
       b.addEventListener('click', function () {
         if (lock) { SH().sfx('bad'); toast(worldOpen() ? '先完成第 ' + (l.n - 1) + ' 關，才能挑戰第 ' + l.n + ' 關喔！' : '先完成天空之島第二層，第三層才會開放喔！'); return; }
-        tap(); begin(l);
+        tap(); gated(l);
       });
       box.appendChild(b);
     });
     if (window.BraveSkyChest) window.BraveSkyChest.render(box, 3); // 地圖寶箱 ×2
     var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
     $('s7-tip').textContent = '第三層進度 ' + n + ' / 7　翻出兩張一樣的卡片打倒怪獸！';
-    $('s7-next').classList.toggle('s7-show', n === 7);
+    $('s7-next').classList.toggle('s7-show', n === 7); $('s7-next').querySelector('span').textContent = n === 7 && window.BraveSky4 ? '第四層 ➜' : '未開放';
     var cur = box.querySelector('.s7-open') || box.querySelector('.s7-node');
     setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
   }
 
   /* ---------- 關卡 ---------- */
+  // 進入關卡前先看一張單字魔法卡（隨機輪替；看完按 Go 才開始）
+  function gated(l) { var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
   function begin(l) {
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
-    var foe = a.kt[l.foe] ? l.foe : 'fox';
+    var foe = window.BraveSky.foeFor(3, l.n); // 每層 3 隻新怪獸（第 1／3／5／7 關），其他關舊怪獸隨機
     S = { l: l, foe: foe, foeMax: l.hp, foeHp: l.hp, round: 0, used: [], words: [], cards: [], open: [], matched: 0,
       hits: 0, wrongs: 0, results: {}, busy: true, caught: false };
     screen('s7-play');
@@ -207,8 +209,31 @@
       return c;
     });
     if (S.round > 1) { var r = $('s7-round'); r.textContent = '第 ' + S.round + ' 輪！'; r.className = 's7-round'; void r.offsetWidth; r.className = 's7-round s7-show'; setTimeout(function () { r.className = 's7-round'; }, 1200); }
-    S.busy = false;
-    setTimeout(function () { try { S.cards[0].el.focus(); } catch (e) {} }, 60);
+    S.busy = true;
+    preview();
+  }
+  // 開局：先讓孩子看一下卡片正面（約 1.5 秒）再翻回去；第一關第一輪先用中文語音說明玩法
+  var PEEK = 1500;
+  function preview() {
+    var me = S, intro = S.l.n === 1 && S.round === 1;
+    var talk = intro ? SH().Voice.play('audio/sky3/flip_intro_zh.mp3') : null;
+    if (intro) msg('翻出兩張一樣的單字卡，就能攻擊怪獸！先記住卡片的位置喔！');
+    var said = talk && talk.then ? Promise.race([talk.catch(function () {}), wait(9000)]) : wait(300);
+    said.then(function () {
+      if (me !== S) return;
+      S.cards.forEach(function (c) { c.el.classList.add('s7-up', 's7-peek'); });
+      SH().sfx('tap');
+      return wait(intro ? 2500 : PEEK); // 第一關說明時配合語音「先看清楚卡片在哪裡，記住喔」
+    }).then(function () {
+      if (me !== S) return;
+      S.cards.forEach(function (c) { c.el.classList.remove('s7-up', 's7-peek'); });
+      return wait(600);
+    }).then(function () {
+      if (me !== S) return;
+      S.busy = false; S.peekDone = S.round;
+      if (intro) msg('開始翻牌吧！');
+      try { S.cards[0].el.focus(); } catch (e) {}
+    });
   }
 
   function flip(c) {
@@ -337,7 +362,7 @@
       (S.l.n < 7 ? '<button class="s5-btn s5-go" id="s7-r-next" type="button">下一關</button>' : '') + '</div></div>';
     box.className = 's5-overlay s5-show';
     $('s7-r-map').addEventListener('click', function () { tap(); showMap(); });
-    var nb = $('s7-r-next'); if (nb) nb.addEventListener('click', function () { tap(); begin(LEVELS[S.l.n]); });
+    var nb = $('s7-r-next'); if (nb) nb.addEventListener('click', function () { tap(); gated(LEVELS[S.l.n]); });
     var bb = $('s7-r-ball'); bb.addEventListener('click', throwBall);
     setTimeout(function () { try { (!bb.disabled ? bb : nb || $('s7-r-map')).focus(); } catch (e) {} }, 60);
   }
@@ -436,7 +461,7 @@
   }
   function close() { stop(); S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay'); if (root) root.classList.remove('s7-open'); }
 
-  window.BraveSky3 = { open: open, close: close, levels: LEVELS, diff: DIFF, allDone: function () { return Prog.allDone(); }, _state: function () { return S; }, _prog: Prog,
+  window.BraveSky3 = { open: open, close: close, levels: LEVELS, _words: function () { return wordList(); }, diff: DIFF, allDone: function () { return Prog.allDone(); }, _state: function () { return S; }, _prog: Prog,
     _flip: function (i) { if (S && S.cards[i]) flip(S.cards[i]); } };
 
   function route() {
