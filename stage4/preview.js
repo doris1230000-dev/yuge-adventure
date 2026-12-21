@@ -25,5 +25,14 @@
     if (w.unlocked.indexOf('sky') < 0) w.unlocked.push('sky');
     try { localStorage.setItem('bpmf-world-v1', JSON.stringify(w)); } catch (e) {}
   }
+  // 測試用「第二次進化」：關卡全開放測試網址第一次開啟時，送 3 種第一次進化怪獸各 2 隻（只送一次，只寫入測試網站自己的存檔）
+  if (window.BRAVE_UNLOCK_ALL && !localStorage.getItem('bpmf-preview-evo2-gift')) {
+    var G = ['fox_evo', 'turtle_evo', 'horndino_evo'], c = null;
+    try { c = JSON.parse(localStorage.getItem('bpmf-catches-v1') || 'null'); } catch (e) {}
+    if (!c || typeof c.counts !== 'object') c = { v: 1, counts: {}, seeded: false };
+    s.mons = s.mons || {}; s.seen = s.seen || {};
+    G.forEach(function (id) { c.counts[id] = Math.max(c.counts[id] || 0, 2); if (s.mons[id] == null) s.mons[id] = 0; s.seen[id] = 1; s.seen[id.slice(0, -4)] = 1; });
+    try { localStorage.setItem('bpmf-catches-v1', JSON.stringify(c)); localStorage.setItem(K, JSON.stringify(s)); localStorage.setItem('bpmf-preview-evo2-gift', '1'); } catch (e) {}
+  }
   window.BRAVE_PREVIEW_ROUTE = h;
 })();
