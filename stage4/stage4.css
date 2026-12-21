@@ -307,3 +307,22 @@ html.brave-overlay #app .play>.stage{display:none!important}
 .pick-grid .pick>small{font-size:26px;font-weight:900;color:#5a3a10}
 .pick-grid .pick .s4-evo-prog{font-size:26px;font-weight:900;color:#b05a00}
 .pick-grid .pick .btn-small{font-size:24px;padding:8px 20px}
+
+/* 紅色藥水（戰鬥中可按） */
+.s4-potion{position:absolute;left:40px;top:190px;width:110px;height:110px;padding:0;border:5px solid #fff;border-radius:50%;background:#fff3f3;cursor:pointer;z-index:6;box-shadow:0 6px 0 #d98a8a}
+.s4-potion img{width:92px;height:92px;margin-top:4px;pointer-events:none}
+.s4-potion b{position:absolute;right:-8px;bottom:-8px;min-width:40px;height:40px;border-radius:20px;background:#e2243a;color:#fff;font-size:26px;line-height:40px;border:3px solid #fff;text-align:center}
+.s4-potion:active{transform:translateY(4px);box-shadow:0 2px 0 #d98a8a}
+.s4-potion.s4-empty{filter:grayscale(1);opacity:.55}
+.s4-potion.s4-glow{animation:s4k-pglow 1s ease-in-out 6}
+@keyframes s4k-pglow{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.s4-heal{position:absolute;left:300px;top:330px;font-size:64px;font-weight:900;color:#2fb34a;-webkit-text-stroke:3px #fff;animation:s4k-heal 1.4s ease-out forwards;z-index:9;pointer-events:none}
+@keyframes s4k-heal{0%{opacity:0;transform:translateY(20px)}20%{opacity:1}100%{opacity:0;transform:translateY(-90px)}}
+.s4-healing{filter:brightness(1.35) drop-shadow(0 0 18px #ff6b7a)}
+/* 商店：四個商品排成一列，不用捲動就看得到紅色藥水 */
+.panel-shop .shop-grid{grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4%}
+.panel-shop .shop-cell{padding:6px 4px;gap:2px;min-width:0}
+.panel-shop .shop-cell .pack-ico{width:56px;height:56px;object-fit:contain}
+.panel-shop .shop-cell .pack-name{font-size:15px;line-height:1.2;text-align:center;word-break:keep-all}
+.panel-shop .shop-price{font-size:15px}
+@media (max-aspect-ratio:1/1){.panel-shop .shop-grid{grid-template-columns:repeat(2,1fr)}.panel-shop .shop-cell .pack-name{font-size:16px}}

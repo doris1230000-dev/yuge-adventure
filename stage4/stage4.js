@@ -414,6 +414,7 @@
           '</div>' +
           '<div class="s4-monster s4-hero s4-idle" id="s4-hero"><div class="s4-aura"></div><img id="s4-hero-img" alt=""></div>' +
           '<div class="s4-monster s4-enemy s4-idle" id="s4-foe"><img id="s4-foe-img" alt=""></div>' +
+          '<button class="s4-potion" id="s4-potion" type="button" aria-label="喝紅色藥水"><img src="stage4/img/potion_red.png" alt=""><b id="s4-potion-n">0</b></button>' +
           '<div id="s4-fx-layer"></div>' +
           '<div class="s4-skill" id="s4-skill"></div>' +
           '<div class="s4-banner" id="s4-banner"></div>' +
@@ -462,6 +463,7 @@
     $('s4-btn-replay').addEventListener('click', onReplay);
     $('s4-btn-hint').addEventListener('click', onHint);
     $('s4-btn-back').addEventListener('click', close);
+    $('s4-potion').addEventListener('click', drinkPotion);
     $('s4-st-back').addEventListener('click', close);
     // 第四階段完成：先看第一世界通關動畫，不能直接跳過
     function worldFirst(fn) { return function () { if (S && S.worldPending) { worldClear(); return; } fn(); }; }
@@ -610,7 +612,18 @@
     $('s4-foe-hp').textContent = S.foeHp;
     $('s4-foe-fill').style.width = (100 * S.foeHp / S.foeMax) + '%'; $('s4-foe-ghost').style.width = (100 * S.foeHp / S.foeMax) + '%';
     $('s4-combo').textContent = S.combo;
+    var pn = window.BravePotion.count(), pb = $('s4-potion');
+    $('s4-potion-n').textContent = pn; pb.classList.toggle('s4-empty', !pn); pb.classList.toggle('s4-glow', pn > 0 && ratio <= 0.4);
     $('s4-combo-pill').classList.toggle('s4-on', S.combo > 0);
+  }
+  // 戰鬥中喝紅色藥水（回復 100 HP，不超過上限；藥水存在 bpmf-hp-v1.items）
+  function drinkPotion() {
+    if (!S || S.dead) return;
+    if (!window.BravePotion.count()) { sfx('bad'); try { api().toast('沒有紅色藥水了，可以到商店購買（100 金幣）'); } catch (e) {} return; }
+    var h = HP.get(4); if (h.hp >= h.max) { try { api().toast('夥伴的體力是滿的喔！'); } catch (e) {} return; }
+    HP.useItem(4, 'potion_red'); var nh = HP.get(4).hp, gain = nh - S.myHp; S.myHp = nh; sfx('coin'); updateHud();
+    var f = document.createElement('div'); f.className = 's4-heal'; f.textContent = '+' + gain + ' HP'; $('s4-fx-layer').appendChild(f); setTimeout(function () { f.remove(); }, 1400);
+    var hero = $('s4-hero'); hero.classList.add('s4-healing'); setTimeout(function () { hero.classList.remove('s4-healing'); }, 900);
   }
   function cur() { return S.qs[S.q]; }
 
