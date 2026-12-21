@@ -69,14 +69,16 @@
     next: function (id) { var A = api(); if (!A) return null; if (EVO_BASES.indexOf(id) >= 0 && A.kt[id + '_evo']) return id + '_evo'; if (/_evo$/.test(id) && EVO_BASES.indexOf(id.slice(0, -4)) >= 0 && A.kt[id + '2']) return id + '2'; return null; },
     needOf: function (id) { return /_evo$/.test(id) ? EVOLVE2_NEED : EVOLVE_NEED; },
     ready: function (id) { return !!window.BraveEvolve.next(id); },
-    can: function (id) { return window.BraveEvolve.ready(id) && Catch.count(id) >= window.BraveEvolve.needOf(id); },
+    // 第一次進化的怪獸：已經擁有就至少算 1 隻（舊存檔可能沒有數量紀錄）
+    have: function (id) { var n = Catch.count(id), A = api(); if (/_evo$/.test(id) && n < 1 && A && A.get().mons && A.get().mons[id] != null) n = 1; return n; },
+    can: function (id) { return window.BraveEvolve.ready(id) && window.BraveEvolve.have(id) >= window.BraveEvolve.needOf(id); },
     // 夥伴畫面：滿 5 隻顯示「進化」按鈕，未滿顯示進度（由修補後的原夥伴畫面呼叫）
     btn: function (id, jsx) {
       try {
         if (!window.BraveEvolve.ready(id)) return null;
-        var n = Catch.count(id), two = /_evo$/.test(id), need = two ? EVOLVE2_NEED : EVOLVE_NEED;
+        var n = window.BraveEvolve.have(id), two = /_evo$/.test(id), need = two ? EVOLVE2_NEED : EVOLVE_NEED;
         if (n >= need) return jsx('button', { className: 'btn btn-gold btn-small s4-evo-btn', type: 'button', onClick: function () { window.BraveEvolve.go(id); }, children: two ? '第二次進化 🌟' : '進化 ✨' });
-        return jsx('small', { className: 's4-evo-prog', children: two ? '擁有 ' + n + '/' + need + ' 隻可再進化' : '收服 ' + n + '/' + need + ' 可進化' });
+        return jsx('small', { className: 's4-evo-prog', children: two ? '第二次進化 ' + n + '/' + need : '收服 ' + n + '/' + need + ' 可進化' });
       } catch (e) { return null; }
     },
     go: function (id) {
