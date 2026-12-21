@@ -74,6 +74,14 @@
 
   /* ---------- 畫面 ---------- */
   var root = null, card = null, scene = null, busy = false, cur = null, token = 0, audio = null, hadOverlay = false;
+  // 「Go ⚔️」要等英文→中文→英文語音唸完才出現；玩家按下才進入戰鬥（不會自動進入）
+  var goReady = false, goTimer = 0;
+  function showGo() {
+    if (!cur || goReady) return;
+    goReady = true; clearTimeout(goTimer);
+    root.classList.add('wc-go-ready');
+    try { $('wc-go').focus(); } catch (e) {}
+  }
   function build() {
     if (root) return;
     root = document.createElement('div'); root.id = 'wc-root';
@@ -88,15 +96,15 @@
     document.body.appendChild(root);
     card = $('wc-card'); scene = $('wc-scene');
     $('wc-replay').addEventListener('click', function () { if (cur) play(); });
-    $('wc-go').addEventListener('click', function () { finish(true); });
+    $('wc-go').addEventListener('click', function () { if (goReady) finish(false); });
     $('wc-tapbtn').addEventListener('click', function () { $('wc-tap').classList.remove('wc-on'); if (cur) play(); });
     // 遙控器：左右切換按鈕、Enter 確認；其他按鍵不外漏給底下的遊戲
     root.addEventListener('keydown', function (e) {
       if (!root.classList.contains('wc-open')) return;
       var k = e.key;
       if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') {
-        var cur2 = document.activeElement === $('wc-go') ? $('wc-replay') : $('wc-go'); cur2.focus(); e.preventDefault();
-      } else if (k === 'Escape' || k === 'Backspace' || k === 'GoBack') { finish(true); e.preventDefault(); }
+        var cur2 = (document.activeElement === $('wc-go') || !goReady) ? $('wc-replay') : $('wc-go'); cur2.focus(); e.preventDefault();
+      } else if (k === 'Escape' || k === 'Backspace' || k === 'GoBack') { if (goReady) finish(false); e.preventDefault(); }
       e.stopPropagation();
     }, true);
     window.addEventListener('resize', fit);
@@ -171,12 +179,10 @@
       root.classList.remove('wc-playing');
       API._lastLog = log;
       if (blocked) { $('wc-tap').classList.add('wc-on'); try { $('wc-tapbtn').focus(); } catch (e) {} return; }
-      // 動畫至少看完約 3.6 秒，再自動出發（音檔全失敗也不會卡住遊戲）
+      // 語音唸完（動畫至少約 3.6 秒）→ 出現「Go ⚔️」；音檔失敗或靜音也會出現，不會卡住遊戲
       var left = 3600 - (Date.now() - t0); if (left > 0) await wait(left);
       if (my !== token) return;
-      await wait(500);
-      if (my === token && cur && !cur.preview) finish(false);
-      else if (my === token && cur && cur.preview) { root.classList.remove('wc-playing'); }
+      showGo();
     })();
   }
 
@@ -184,8 +190,8 @@
   function finish(skipped) {
     if (!cur) return;
     token++; try { if (audio) audio.pause(); } catch (e) {}
-    var c = cur; cur = null; busy = false;
-    root.classList.remove('wc-open', 'wc-playing'); scene.innerHTML = '';
+    var c = cur; cur = null; busy = false; goReady = false; clearTimeout(goTimer);
+    root.classList.remove('wc-open', 'wc-playing', 'wc-go-ready'); scene.innerHTML = '';
     if (!hadOverlay) document.documentElement.classList.remove('brave-overlay');
     var r = resolver; resolver = null;
     if (r) r({ id: c.id, skipped: !!skipped });
@@ -202,8 +208,10 @@
     hadOverlay = document.documentElement.classList.contains('brave-overlay');
     document.documentElement.classList.add('brave-overlay');
     $('wc-en').textContent = w.en; $('wc-zh').textContent = w.zh;
+    goReady = false; root.classList.remove('wc-go-ready');
     fit(); root.classList.add('wc-open');
-    try { $('wc-go').focus(); } catch (e) {}
+    try { $('wc-replay').focus(); } catch (e) {}
+    clearTimeout(goTimer); goTimer = setTimeout(showGo, 25000); // 最後保險：25 秒後一定出現 Go（只顯示按鈕，不自動進入）
     var p = new Promise(function (res) { resolver = res; });
     play();
     return p;
@@ -220,7 +228,6 @@
     try {
       show().then(go, go);
     } catch (e) { go(); }
-    setTimeout(go, 30000); // 最後保險：任何狀況都不擋遊戲
   }
 
   /* ---------- 預覽選單（網址 #cards） ---------- */

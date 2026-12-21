@@ -126,3 +126,7 @@
 .wc-a-bicycle .h{left:60px;bottom:95px;width:140px;animation:wcPop .5s ease-out 1.5s}
 .wc-a-bicycle .s1{left:240px;bottom:220px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.1s 3}
 .wc-a-bicycle .s2{left:620px;bottom:200px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.5s 3}
+/* Go ⚔️：語音唸完才出現 */
+#wc-root:not(.wc-go-ready) #wc-go{display:none}
+#wc-root.wc-go-ready #wc-go{animation:wcGoIn .45s ease-out 1}
+@keyframes wcGoIn{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
