@@ -1,0 +1,131 @@
+/* 天空之島第三層：英文翻翻樂（沿用 stage5 的 s5-* 元件樣式） */
+#s7{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:#8fd0f5;
+  font-family:"Arial Rounded MT Bold",ui-rounded,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#3a2a10;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden}
+#s7.s7-open{display:flex}
+#s7 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#s7 img{display:block;-webkit-user-drag:none;pointer-events:none;max-width:none}
+:where(#s7) button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0;margin:0}
+#s7-stage{position:relative;width:1600px;height:900px;flex:none;transform-origin:center;overflow:hidden;border-radius:28px;box-shadow:0 20px 60px #0006}
+#s7 button:focus-visible{outline:6px solid #ffe04a;outline-offset:4px}
+
+/* 地圖 */
+.s7-title{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:linear-gradient(#ffffff,#e6f4ff);border:5px solid #fff;border-radius:999px;padding:6px 40px;font-size:40px;font-weight:900;color:#2a5aa0;text-align:center;box-shadow:0 6px 18px #0003;z-index:4}
+.s7-title small{display:block;font-size:22px;color:#7a5aa8}
+.s7-back1{position:absolute;left:24px;top:24px;z-index:5;background:linear-gradient(#5ab8ff,#2a7ad8);color:#fff;border:4px solid #fff;border-radius:999px;padding:10px 24px;font-size:26px;font-weight:900}
+.s7-next{position:absolute;left:1414px;top:130px;width:130px;height:170px;z-index:4}
+.s7-next span{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:#7a5aa8;color:#fff;border:3px solid #fff;border-radius:999px;padding:2px 14px;font-size:20px;font-weight:900;white-space:nowrap}
+.s7-next.s7-show span{background:#e8861a}
+.s7-node{position:absolute;width:140px;height:120px;transform:translate(-50%,-50%);border-radius:50%;z-index:4}
+.s7-node .s7-tag{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;border:3px solid #fff;border-radius:999px;padding:2px 14px;font-size:20px;font-weight:900;color:#fff;background:#3fa03a;box-shadow:0 3px 8px #0004}
+.s7-node.s7-open{animation:s7k-pulse 1.4s ease-in-out infinite}
+.s7-node.s7-open .s7-tag{background:#e8861a}
+.s7-node.s7-done .s7-tag{background:#3fa03a}
+.s7-node.s7-locked{background:#0003}
+.s7-node.s7-locked .s7-tag{background:#777}
+@keyframes s7k-pulse{50%{box-shadow:0 0 0 14px #fff6,0 0 40px #ffe04a}}
+.s7-tip{position:absolute;left:600px;bottom:40px;background:#fffc;border:4px solid #fff;border-radius:999px;padding:8px 26px;font-size:26px;font-weight:900;color:#2a5aa0;z-index:4}
+
+/* 戰鬥畫面 */
+.s7-hud{position:absolute;left:24px;right:24px;top:20px;display:flex;justify-content:space-between;align-items:flex-start;z-index:6}
+.s7-prog{background:#fffd;border:4px solid #fff;border-radius:22px;padding:6px 22px;text-align:center;font-size:24px;font-weight:900;color:#2a5aa0;box-shadow:0 4px 12px #0003}
+.s7-prog b{display:block;font-size:30px;color:#7a5aa8}
+.s7-prog i{font-style:normal;color:#ccc;font-size:28px;margin:0 1px}
+.s7-prog i.s7-ok{color:#ffb800}.s7-prog i.s7-now{color:#ff7a8a;animation:s7k-pulse2 1s infinite}
+@keyframes s7k-pulse2{50%{opacity:.4}}
+.s7-foebox{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.s7-foe-name{background:#fff;border-radius:999px;padding:2px 18px;font-size:24px;font-weight:900}
+#s7-foefill{height:100%;background:linear-gradient(#ff6a5a,#d83a2a);transition:width .6s}
+.s7-foebox b{font-size:22px;color:#fff;-webkit-text-stroke:1px #a03020;min-width:110px}
+#s7 .s5-potion{top:150px}
+#s7-sky{position:absolute;inset:0;z-index:4}
+#s7-hero{position:absolute;left:120px;top:470px;z-index:3}
+#s7-hero img{width:240px;height:240px;object-fit:contain;filter:drop-shadow(0 10px 10px #0004)}
+#s7-hero.s7-shoot img{animation:s7k-recoil .25s}
+#s7-hero.s7-attack{animation:s7k-dash .6s}
+@keyframes s7k-recoil{50%{transform:translateX(-12px) scale(1.05)}}
+@keyframes s7k-dash{50%{transform:translateX(600px) translateY(-140px) scale(1.1)}}
+#s7-foe{position:absolute;left:1220px;top:330px;z-index:3;transition:opacity .6s,transform .6s}
+#s7-foe img{width:300px;height:300px;object-fit:contain;filter:drop-shadow(0 10px 10px #0004);animation:s5k-sway 2s ease-in-out infinite}
+#s7-foe.s7-enter{animation:s7k-enter .8s}
+#s7-foe.s7-hit img{animation:s5k-shake .5s;filter:brightness(2)}
+#s7-foe.s7-down{opacity:.15;transform:translateY(40px) rotate(12deg)}
+@keyframes s7k-enter{from{transform:translateX(400px);opacity:0}}
+#s7-beams{position:absolute;inset:0;pointer-events:none;z-index:5}
+.s7-beam{position:absolute;height:12px;margin-top:-6px;transform-origin:0 50%;border-radius:6px;background:linear-gradient(90deg,#fff0,#ffe04a,#fff);box-shadow:0 0 18px #ffe04a;animation:s7k-beam .38s forwards}
+@keyframes s7k-beam{from{opacity:1}to{opacity:0}}
+#s7-fx{position:absolute;inset:0;pointer-events:none;z-index:9}
+
+/* 字母方塊 */
+.s7-block{position:absolute;left:0;top:0;width:96px;height:96px;border-radius:22px !important;
+  background:linear-gradient(145deg,var(--c1),var(--c2)) !important;border:5px solid #fff !important;
+  box-shadow:inset 0 -10px 0 #0002,inset 0 8px 0 #fff6,0 8px 0 #0003;will-change:transform;contain:layout}
+.s7-block span{display:block;font-size:66px;line-height:84px;font-weight:900;color:#fff;font-family:"Arial Rounded MT Bold",Arial,sans-serif;
+  -webkit-text-stroke:3px #2a1a40;paint-order:stroke fill;pointer-events:none}
+@keyframes s7k-bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+.s7-block.s7-glow{box-shadow:0 0 0 8px #ffe04a,0 0 40px #ffe04a !important}
+.s7-block.s7-no span{animation:s7k-no .45s}
+@keyframes s7k-no{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.s7-block.s7-pop{animation:s7k-pop .45s forwards}
+@keyframes s7k-pop{to{opacity:0;filter:brightness(2);scale:1.7}}
+.s7-block.s7-fade{transition:opacity .4s;opacity:0}
+
+/* 下方題目列 */
+.s7-bottom{position:absolute;left:330px;right:200px;bottom:18px;height:140px;display:flex;align-items:center;gap:16px;background:#fffe;border:5px solid #fff;border-radius:30px;padding:10px 20px;box-shadow:0 8px 24px #0004;z-index:6}
+.s7-say{width:96px;height:96px;flex:none;border-radius:50% !important;background:linear-gradient(#ffb84a,#e8861a) !important;border:4px solid #fff !important;font-size:46px;box-shadow:0 5px 0 #b05a10}
+.s7-say.s5-mute{filter:grayscale(1)}
+.s7-pic{width:110px;height:110px;object-fit:contain;flex:none}
+.s7-target{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.s7-word{display:flex;gap:6px}
+.s7-word b{font-size:42px;color:#bbb;font-weight:900;min-width:34px;text-align:center}
+.s7-word b.s7-got{color:#3fa03a}.s7-word b.s7-cur{color:#e2405a;text-decoration:underline}
+.s7-word b.s7-flash{animation:s7k-flash .6s 2}
+@keyframes s7k-flash{50%{transform:scale(1.5)}}
+.s7-slots{display:flex;gap:8px}
+.s7-slots i{width:58px;height:58px;border-radius:12px;border:4px dashed #9ab;font-style:normal;font-size:40px;font-weight:900;text-align:center;line-height:50px;color:#fff;background:#eef}
+.s7-slots i.s7-cur{border-color:#e2405a;border-style:solid;background:#fff0f2}
+.s7-slots i.s7-fill{border:4px solid #fff;background:linear-gradient(#7ad36a,#3fa03a);animation:s7k-flash .3s}
+.s7-hint{width:96px;height:110px;flex:none;border-radius:24px !important;background:linear-gradient(#fff6b0,#ffd84a) !important;border:4px solid #fff !important;font-size:44px;box-shadow:0 5px 0 #c8a000;line-height:1}
+.s7-hint small{display:block;font-size:20px;font-weight:900}
+#s7 .s5-back{bottom:40px;left:24px;font-size:22px;padding:10px 18px}
+#s7-msg{position:absolute;left:50%;top:150px;transform:translateX(-50%);z-index:7;opacity:0;background:#fff;border:4px solid #3fa03a;border-radius:999px;padding:8px 30px;font-size:32px;font-weight:900;color:#2a7a2a;white-space:nowrap;pointer-events:none}
+#s7-msg.s7-show{animation:s7k-msg 2.2s forwards}
+#s7-msg.s7-bad{border-color:#e2405a;color:#c02040}
+@keyframes s7k-msg{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
+#s7-big{position:absolute;left:50%;top:230px;transform:translateX(-50%);z-index:8;display:none;flex-direction:column;align-items:center;background:#fff;border:6px solid #ffd84a;border-radius:36px;padding:18px 50px;box-shadow:0 10px 40px #0005}
+#s7-big.s7-show{display:flex;animation:s5k-letter .4s}
+#s7-big img{width:220px;height:220px;object-fit:contain}
+#s7-big b{font-size:72px;color:#2a5aa0;letter-spacing:6px}
+
+/* ===== 英文翻翻樂：相同卡片配對 ===== */
+#s7-msg{top:128px}
+#s7-cards{position:absolute;left:360px;top:205px;width:860px;height:540px;z-index:5;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:22px}
+.s7-card{position:relative;width:var(--cw,200px);height:var(--ch,250px);-webkit-perspective:1000px;perspective:1000px;border-radius:24px}
+.s7-in{position:absolute;inset:0;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;-webkit-transition:-webkit-transform .45s ease;transition:transform .45s ease}
+.s7-card.s7-up .s7-in{-webkit-transform:rotateY(180deg);transform:rotateY(180deg)}
+.s7-face{position:absolute;inset:0;border-radius:24px;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden}
+/* 背面：魔法圖騰 */
+.s7-back{background:linear-gradient(145deg,#6a4ad8,#3a2a9a);border:6px solid #ffd84a;display:flex;align-items:center;justify-content:center}
+.s7-back:before{content:"";position:absolute;width:74%;padding-top:74%;border-radius:50%;border:5px dashed #ffe98a;opacity:.85}
+.s7-back:after{content:"";position:absolute;width:46%;padding-top:46%;border-radius:50%;border:4px solid #ffe98a;-webkit-transform:rotate(45deg);transform:rotate(45deg);border-radius:18%}
+.s7-rune{position:relative;font-size:64px;line-height:1;color:#fff6c0;font-weight:900;z-index:1}
+.s7-back i{position:absolute;font-style:normal;color:#ffe98a;font-size:26px}
+.s7-back i:nth-of-type(1){left:14px;top:10px}.s7-back i:nth-of-type(2){right:14px;top:10px}
+.s7-back i:nth-of-type(3){left:14px;bottom:10px}.s7-back i:nth-of-type(4){right:14px;bottom:10px}
+/* 正面：大圖＋英文 */
+.s7-front{-webkit-transform:rotateY(180deg);transform:rotateY(180deg);background:#fffdf4;border:6px solid #5ab8ff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px 8px}
+.s7-front img{width:100%;flex:1;min-height:0;object-fit:contain}
+.s7-front b{display:block;font-size:var(--fs,36px);line-height:1.15;font-weight:900;color:#1f5fb8;letter-spacing:2px;font-family:"Arial Rounded MT Bold",Arial,sans-serif}
+.s7-card:focus-visible{outline:6px solid #ffe04a;outline-offset:6px}
+.s7-card.s7-bad .s7-front{border-color:#e2405a}
+.s7-card.s7-done .s7-front{border-color:#ffc400;background:#fff6c8}
+.s7-card.s7-done{-webkit-animation:s7k-match .6s;animation:s7k-match .6s}
+@keyframes s7k-match{40%{-webkit-transform:scale(1.12);transform:scale(1.12)}}
+.s7-star{position:absolute;left:50%;top:40%;font-size:44px;font-style:normal;pointer-events:none;z-index:3;opacity:0;-webkit-animation:s7k-star .9s ease-out forwards;animation:s7k-star .9s ease-out forwards}
+@keyframes s7k-star{0%{opacity:1;-webkit-transform:translate(-50%,-50%) scale(.4);transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;-webkit-transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2);transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2)}}
+.s7-ray{position:absolute;inset:-10px;border-radius:30px;border:8px solid #ffd84a;pointer-events:none;z-index:2;-webkit-animation:s7k-ray .7s forwards;animation:s7k-ray .7s forwards}
+@keyframes s7k-ray{from{opacity:1}to{opacity:0;-webkit-transform:scale(1.15);transform:scale(1.15)}}
+#s7-foe.s7-strike{-webkit-animation:s7k-strike .6s;animation:s7k-strike .6s}
+@keyframes s7k-strike{50%{-webkit-transform:translateX(-640px) translateY(80px) scale(1.1);transform:translateX(-640px) translateY(80px) scale(1.1)}}
+#s7-hero.s7-hurt img{-webkit-animation:s5k-shake .5s;animation:s5k-shake .5s}
+.s7-round{position:absolute;left:50%;top:420px;transform:translateX(-50%);z-index:8;background:#fff;border:6px solid #ffd84a;border-radius:999px;padding:14px 50px;font-size:48px;font-weight:900;color:#e8861a;display:none}
+.s7-round.s7-show{display:block;animation:s5k-letter .4s}

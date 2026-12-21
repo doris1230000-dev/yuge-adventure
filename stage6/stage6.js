@@ -114,7 +114,7 @@
     document.body.appendChild(root);
     stage = $('s6-stage');
     $('s6-back1').addEventListener('click', function () { tap(); close(); if (window.BraveSky) window.BraveSky.open(); });
-    $('s6-next').addEventListener('click', function () { tap(); toast(Prog.allDone() ? '天空之島第三層還在準備中，敬請期待！' : '先完成第二層的七個關卡喔！'); });
+    $('s6-next').addEventListener('click', function () { tap(); if (Prog.allDone() && window.BraveSky3) { close(); window.BraveSky3.open(); } else toast(Prog.allDone() ? '天空之島第三層還在準備中，敬請期待！' : '先完成第二層的七個關卡喔！'); });
     $('s6-back').addEventListener('click', function () { tap(); showMap(); });
     $('s6-say').addEventListener('click', function () { if (S && S.w) { SH().Stats.replay(S.w.key); say(); } });
     $('s6-hint').addEventListener('click', hint);
@@ -145,7 +145,7 @@
     });
     var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
     $('s6-tip').textContent = '第二層進度 ' + n + ' / 7　拼出單字打倒怪獸！';
-    $('s6-next').classList.toggle('s6-show', n === 7);
+    $('s6-next').classList.toggle('s6-show', n === 7); $('s6-next').querySelector('span').textContent = n === 7 && window.BraveSky3 ? '第三層 ➜' : '未開放';
     var cur = box.querySelector('.s6-open') || box.querySelector('.s6-node');
     setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
   }

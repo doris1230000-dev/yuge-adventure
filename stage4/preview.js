@@ -3,7 +3,7 @@
  * 只寫入「預覽網站自己網域」的 localStorage，不會碰到正式網址的玩家存檔。 */
 (function () {
   var h = location.hash.replace('#', '');
-  var OK = { 'stage4-map': 1, 'stage4-play': 1, 'sky': 1, 'sky2': 1, 'cards': 1 };
+  var OK = { 'stage4-map': 1, 'stage4-play': 1, 'sky': 1, 'sky2': 1, 'cards': 1, 'sky3': 1 };
   if (!OK[h]) h = window.BRAVE_PREVIEW_DEFAULT || '';
   if (!OK[h]) return;
   var K = 'bpmf-hero-v2', s = null;
