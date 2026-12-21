@@ -327,9 +327,8 @@ html.brave-overlay #app .play>.stage{display:none!important}
 .panel-shop .shop-price{font-size:15px}
 @media (max-aspect-ratio:1/1){.panel-shop .shop-grid{grid-template-columns:repeat(2,1fr)}.panel-shop .shop-cell .pack-name{font-size:16px}}
 
-/* ---------- 外部關卡模式（天空之島第四層）：背景刷淡、壓暗，讓氣球和怪獸更清楚 ---------- */
-#s4.s4-ext #s4-battlefield .s4-bg{filter:blur(4px) brightness(.62) saturate(.7);transform:scale(1.04)}
-#s4.s4-ext #s4-battlefield::before{content:"";position:absolute;inset:0;background:linear-gradient(#0c1a3a55,#0c1a3a22 40%,#0c1a3a55);z-index:1;pointer-events:none}
+/* ---------- 外部關卡模式（天空之島第四層）：背景用預先刷淡、壓暗好的圖片（不用即時模糊濾鏡，電視比較不會卡） ---------- */
+#s4.s4-ext #s4-battlefield .s4-bg{filter:none}
 #s4.s4-ext .s4-monster{z-index:3}
 /* 魔王：天空龍很大隻 */
 #s4.s4-ext-boss .s4-monster.s4-enemy{left:960px;width:560px;height:440px;bottom:40px}

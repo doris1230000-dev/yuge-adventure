@@ -542,7 +542,7 @@
    *        againLabel, onWin(S) → Promise<{ msg, note }>, onAgain(), onMap() } */
   function battle(cfg) {
     var A = api(); if (!A || !A.get()) return;
-    build(); words();
+    build(); words(); dismissReward(); // 地圖寶箱等原遊戲獎勵視窗若還開著，先關掉，避免蓋住戰鬥畫面
     stopBalloons(); Voice.stop(); if (S) S.dead = true; S = null;
     EXT = cfg; isOpen = true; document.documentElement.classList.add('brave-overlay');
     root.classList.add('s4-open', 's4-ext'); root.classList.toggle('s4-ext-boss', !!cfg.crystals);
