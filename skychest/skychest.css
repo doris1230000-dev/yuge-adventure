@@ -1,0 +1,11 @@
+/* 天空之島地圖寶箱（無陰影、動畫只播有限次，電視較省效能） */
+.sc-chest{position:absolute;width:120px;height:96px;padding:0;border:0;background:none;transform:translate(-50%,-50%);cursor:pointer;z-index:4}
+.sc-chest img{width:120px;height:90px;object-fit:contain;pointer-events:none}
+.sc-chest .sc-tag{position:absolute;left:50%;top:92%;transform:translateX(-50%);white-space:nowrap;border:3px solid #fff;border-radius:999px;padding:1px 14px;font-size:20px;font-weight:900;color:#fff;background:#e08a12}
+.sc-chest:not(.sc-open) img{animation:scBob 1.6s ease-in-out 4}
+.sc-chest:focus{outline:6px solid #fff;outline-offset:4px;border-radius:20px}
+.sc-chest.sc-open img{filter:grayscale(.85) brightness(.9);opacity:.75}
+.sc-chest.sc-open .sc-tag{background:#8c8c8c}
+.sc-chest.sc-opening img{animation:scShake .65s ease-in-out 1}
+@keyframes scBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes scShake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-10deg) scale(1.08)}40%{transform:rotate(10deg) scale(1.12)}60%{transform:rotate(-8deg) scale(1.16)}80%{transform:rotate(6deg) scale(1.2)}}

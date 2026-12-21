@@ -142,6 +142,7 @@
       });
       box.appendChild(b);
     });
+    if (window.BraveSkyChest) window.BraveSkyChest.render(box, 3); // 地圖寶箱 ×2
     var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
     $('s7-tip').textContent = '第三層進度 ' + n + ' / 7　翻出兩張一樣的卡片打倒怪獸！';
     $('s7-next').classList.toggle('s7-show', n === 7);

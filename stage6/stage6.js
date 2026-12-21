@@ -143,6 +143,7 @@
       });
       box.appendChild(b);
     });
+    if (window.BraveSkyChest) window.BraveSkyChest.render(box, 2); // 地圖寶箱 ×2
     var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
     $('s6-tip').textContent = '第二層進度 ' + n + ' / 7　拼出單字打倒怪獸！';
     $('s6-next').classList.toggle('s6-show', n === 7); $('s6-next').querySelector('span').textContent = n === 7 && window.BraveSky3 ? '第三層 ➜' : '未開放';
