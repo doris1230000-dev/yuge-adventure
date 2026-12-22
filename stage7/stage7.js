@@ -315,7 +315,7 @@
       return wait(500).then(function () {
         if (me !== S) return;
         $('s7-foe').className = ''; $('s7-hero').className = '';
-        if (hit.hp <= 0) { wait(500).then(rest); return; }
+        if (hit.hp <= 0) { wait(500).then(function () { if (me === S) rest(); }); return; }
         S.busy = false;
       });
     });
@@ -409,7 +409,7 @@
   /* ---------- 其他 ---------- */
   function drinkPotion() {
     var sh = SH(), h = sh.HP.get(STAGE);
-    if (!S) return;
+    if (!S || h.hp <= 0) return; // 已經累倒要去治療中心了：不要浪費藥水
     if (!window.BravePotion || !window.BravePotion.count()) { sh.sfx('bad'); toast('沒有紅色藥水了，可以到商店購買（100 金幣）'); return; }
     if (h.hp >= h.max) { toast('夥伴的體力是滿的喔！'); return; }
     sh.HP.useItem(STAGE, 'potion_red'); sh.sfx('coin'); floatText('+' + Math.min(100, h.max - h.hp), $('s7-hero')); updateHp();
@@ -436,15 +436,15 @@
   }
   // 電視遙控器 / 鍵盤：方向鍵在卡片間移動（上下換排），確認鍵翻牌
   function onKey(e) {
-    if (!isOpen) return;
+    if (!isOpen || window.BraveSky.popupKey(e)) return;
     var k = e.key;
     if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) { e.preventDefault(); e.stopPropagation(); if ($('s7-play').classList.contains('s5-on')) showMap(); else close(); return; }
     if (!/Arrow/.test(k)) return;
     e.preventDefault(); e.stopPropagation();
     var t = document.activeElement, list, cols = 0;
-    if ($('s7-result').classList.contains('s5-show')) list = [].slice.call($('s7-result').querySelectorAll('button'));
+    if ($('s7-result').classList.contains('s5-show')) list = [].slice.call($('s7-result').querySelectorAll('button:not(:disabled)'));
     else if ($('s7-play').classList.contains('s5-on')) { list = S ? S.cards.map(function (c) { return c.el; }) : []; cols = S ? S.l.pairs : 0; }
-    else list = [].slice.call($('s7-nodes').querySelectorAll('button'));
+    else list = window.BraveSky.mapButtons($('s7-map'), $('s7-nodes'));
     if (!list.length) return;
     var i = list.indexOf(t), n;
     if (cols && i >= 0 && (k === 'ArrowUp' || k === 'ArrowDown')) n = list[(i + (k === 'ArrowDown' ? cols : -cols) + list.length) % list.length];

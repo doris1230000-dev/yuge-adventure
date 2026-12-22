@@ -128,7 +128,7 @@
     $('s5-next').addEventListener('click', function () { tap(); if (Prog.allDone() && window.BraveSky2) { close(); window.BraveSky2.open(); return; } toast(Prog.allDone() ? '天空之島第二層還在準備中，敬請期待！' : '先完成第一層的七個關卡，第二層才會開放喔！'); });
     $('s5-back').addEventListener('click', function () { tap(); showMap(); });
     $('s5-say').addEventListener('click', function () { if (S && !S.busy && S.q) { SH().Stats.replay(S.q.key); S.replays++; say(); } });
-    root.addEventListener('keydown', onKey, true);
+    document.addEventListener('keydown', onKey, true); // 換題後焦點會回到 body，所以要掛在 document（和第二～四層相同）
   }
   function fit() { if (!stage) return; stage.style.transform = 'scale(' + scale() + ')'; }
   function scale() { return Math.min(window.innerWidth / 1600, window.innerHeight / 900); }
@@ -151,7 +151,7 @@
         '<span class="s5-prog">' + (lock ? '未開放' : done ? '完成' : qd ? '進行中 ' + qd + '/' + DELIVERIES : '可挑戰') + '</span>';
       b.setAttribute('aria-label', '第' + l.n + '關 ' + (lock ? '未開放' : done ? '已完成' : '可挑戰'));
       b.addEventListener('click', function () {
-        if (lock) { SH().sfx('bad'); toast(worldOpen() ? '先完成第 ' + (l.n - 1) + ' 關，才能挑戰第 ' + l.n + ' 關喔！' : '先完成第四階段（冰霜山谷）才能來天空之島喔！'); return; }
+        if (lock) { SH().sfx('bad'); toast(worldOpen() ? '先完成第 ' + (l.n - 1) + ' 關，才能挑戰第 ' + l.n + ' 關喔！' : '先打敗第四階段的森林龍，才能前往天空之島喔！'); return; }
         tap(); begin(l);
       });
       box.appendChild(b);
@@ -161,7 +161,7 @@
     $('s5-next').classList.toggle('s5-show', all);
     $('s5-next-tag').textContent = all ? (window.BraveSky2 ? '前往' : '準備中') : '';
     var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
-    $('s5-tip').textContent = all ? '🎉 第一層全部完成！第二層準備中' : '第一層進度 ' + n + ' / 7　點數字開始居民委託';
+    $('s5-tip').textContent = all ? '🎉 第一層全部完成！' + (window.BraveSky2 ? '前往第二層吧！' : '第二層準備中') : '第一層進度 ' + n + ' / 7　點數字開始居民委託';
     var cur = box.querySelector('.s5-open') || box.querySelector('button:not(.s5-locked)');
     setTimeout(function () { try { cur && cur.focus(); } catch (e) {} }, 60);
   }
@@ -297,15 +297,36 @@
     d.c.classList.remove('s5-lifted');                          // 點一下或拖到別處：回到原位，不算作答
     if (!d.moved) dragTip();
   }
+  // 遙控器共用（第一～四層）：獎勵視窗開著時，按鍵只作用在視窗的按鈕上；處理掉就回傳 true
+  function popupKey(e) {
+    var wc = document.querySelector('#wc-root.wc-open'); // 單字魔法卡開著：交給字卡自己處理，不能動到後面的地圖
+    if (wc) {
+      if (!wc.contains(document.activeElement)) { e.preventDefault(); e.stopPropagation(); var wb = wc.querySelector(wc.classList.contains('wc-go-ready') ? '#wc-go' : '#wc-replay'); try { wb && wb.focus(); } catch (er) {} }
+      return true;
+    }
+    var ov = document.querySelector('.reward-overlay'); if (!ov) return false;
+    var k = e.key, b = ov.querySelector('button'); if (!b) return false;
+    var back = k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461, enter = k === 'Enter' || k === ' ';
+    if (!back && !enter && !/Arrow/.test(k)) return true;
+    if (enter && document.activeElement === b) return true; // 按鈕自己會處理
+    e.preventDefault(); e.stopPropagation();
+    if (back || enter) b.click(); else try { b.focus(); } catch (er) {}
+    return true;
+  }
+  // 遙控器共用：地圖上可以選到的按鈕（關卡、寶箱在前，接著是上一層／下一層、功能列）
+  function mapButtons(map, nodes) {
+    var a = [].slice.call(nodes.querySelectorAll('button'));
+    return a.concat([].slice.call(map.querySelectorAll('button')).filter(function (b) { return a.indexOf(b) < 0; })).filter(function (b) { return !b.disabled && b.offsetParent; });
+  }
   function onKey(e) {
-    if (!isOpen) return;
+    if (!isOpen || popupKey(e)) return;
     var k = e.key;
     if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) { e.preventDefault(); e.stopPropagation(); if ($('s5-play').classList.contains('s5-on')) showMap(); else close(); return; }
     var t = document.activeElement;
     if ((k === 'Enter' || k === ' ') && t && t.classList && t.classList.contains('s5-card')) { e.preventDefault(); e.stopPropagation(); if (S && !S.busy) submit(t); return; }
     if (/Arrow/.test(k)) {
-      var scope = $('s5-result').classList.contains('s5-show') ? $('s5-result') : $('s5-play').classList.contains('s5-on') ? $('s5-cards') : $('s5-nodes');
-      var list = Array.prototype.slice.call(scope.querySelectorAll('button'));
+      var scope = $('s5-result').classList.contains('s5-show') ? $('s5-result') : $('s5-play').classList.contains('s5-on') ? $('s5-cards') : null;
+      var list = scope ? [].slice.call(scope.querySelectorAll('button')).filter(function (b) { return !b.disabled; }) : mapButtons($('s5-map'), $('s5-nodes')); // 停用的圖片不能取得焦點，要跳過
       var i = list.indexOf(t); e.preventDefault(); e.stopPropagation();
       var n = (k === 'ArrowRight' || k === 'ArrowDown') ? (list[i + 1] || list[0]) : (list[i - 1] || list[list.length - 1]);
       if (n) n.focus();
@@ -351,7 +372,7 @@
     S.busy = false;   // 其他圖片馬上可以繼續拖
     say();
     wait(1200).then(function () {
-      if (me !== S || S.q !== q) return;
+      if (me !== S || S.q !== q || S.busy) return; // 已經馬上答對了：不要把居民和夥伴的動作蓋掉
       $('s5-hero').className = '';
       $('s5-resident').className = 's5-asking'; $('s5-bubble').textContent = '?';
     });
@@ -461,9 +482,10 @@
   }
 
   /* ---------- 語音：Lauren 句子音檔（尚未製作時安靜，不用瀏覽器語音；載入失敗不會卡住） ---------- */
-  var voiceMissing = {};
+  var voiceMissing = {}, sayTok = 0;
   function say() {
     if (!S || !S.q) return Promise.resolve();
+    var tok = ++sayTok; // 重播時，前一次的「句首 → 單字」要作廢，不然幾秒後單字會多唸一次
     var q = S.q, btn = $('s5-say'), V = SH().Voice;
     var miss = function (src) { return voiceMissing[src] || V.failed[src] === 'missing'; };
     if (miss(q.audio) && miss(q.word_audio)) { btn.classList.add('s5-mute'); return Promise.resolve(false); }
@@ -471,7 +493,7 @@
     // 句首 + 單字，兩段接著播；中途換題就不再播第二段
     return V.play(q.audio).then(function () {
       if (miss(q.audio)) voiceMissing[q.audio] = 1;
-      if (!S || S.q !== q) return false;
+      if (!S || S.q !== q || tok !== sayTok) return false;
       return V.play(q.word_audio).then(function (ok) { if (miss(q.word_audio)) voiceMissing[q.word_audio] = 1; return ok; });
     });
   }
@@ -592,7 +614,7 @@
     Object.keys(ITEM).forEach(function (k) { out.push({ file: WORD_AUDIO + k + '.mp3', text: k }); }); return out; }
 
   window.BraveSky = { foeFor: foeFor, skyNew: SKY_NEW, oldFoes: OLD_FOES, open: open, close: close, isLocked: isLocked, levels: LEVELS, audioList: audioList, addFoes: function (ids) { ids.forEach(function (id) { if (NEW_FOES.indexOf(id) < 0) NEW_FOES.push(id); }); },
-    _state: function () { return S; }, _prog: Prog, catchScene: catchScene, allDone: function () { return Prog.allDone(); },
+    _state: function () { return S; }, _prog: Prog, catchScene: catchScene, popupKey: popupKey, mapButtons: mapButtons, allDone: function () { return Prog.allDone(); },
     _submit: function (key) { var c = document.querySelector('#s5-cards .s5-card[data-key="' + key + '"]'); if (c) submit(c); return !!c; } };
 
   function route() {

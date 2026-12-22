@@ -180,7 +180,7 @@
 .s5-ball-ico{width:58px;height:58px;vertical-align:middle;margin:-12px 10px -10px -6px;animation:s5k-ballbob 1.2s ease-in-out infinite}
 @keyframes s5k-ballbob{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg) translateY(-4px)}}
 .s5-tip{left:600px!important;transform:none!important}
-#s5-r-ball{display:inline-flex;align-items:center;white-space:nowrap}
+#s5-r-ball,#s6-r-ball,#s7-r-ball{display:inline-flex;align-items:center;white-space:nowrap}
 .s5-ball-ico{margin:-14px 10px -14px -6px}
 
 /* 紅色藥水按鈕 */

@@ -257,6 +257,7 @@
   /* ---------- 射擊 ---------- */
   function shoot(b) {
     if (!S || S.busy || b.dead) return;
+    var me = S;
     SH().sfxUnlock();
     beam(b); laser(b.ch === need());
     $('s6-hero').className = ''; void $('s6-hero').offsetWidth; $('s6-hero').className = 's6-shoot';
@@ -272,12 +273,13 @@
       floatText('-' + hit.dealt, $('s6-hero'), true);
       msg('不是 ' + b.ch + ' 喔！要找「' + need() + '」', true);
       var w = $('s6-word').children[S.idx]; if (w) { w.classList.remove('s6-flash'); void w.offsetWidth; w.classList.add('s6-flash'); }
-      if (hit.hp <= 0) { S.busy = true; cancelAnimationFrame(raf); wait(800).then(rest); }
+      if (hit.hp <= 0) { S.busy = true; cancelAnimationFrame(raf); wait(800).then(function () { if (me === S) rest(); }); }
     }
   }
   // 雷射音效：用 WebAudio 即時合成（不需要額外音檔），音高由高往低快速滑落
   var actx = null;
   function laser(hit) {
+    var ap = A(); if (ap && ap.muted && ap.muted()) return; // 遊戲靜音時雷射也要靜音
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       actx = actx || new AC(); if (actx.state === 'suspended') actx.resume();
@@ -420,12 +422,13 @@
       b.addEventListener('click', function () { var v = a.get(); a.set(Object.assign({}, v, { lead: b.getAttribute('data-id') })); tap(); begin(l); });
     });
     $('s6-rest-map').addEventListener('click', function () { tap(); showMap(); });
+    setTimeout(function () { try { box.querySelector('button').focus(); } catch (e) {} }, 60);
   }
 
   /* ---------- 其他 ---------- */
   function drinkPotion() {
     var sh = SH(), h = sh.HP.get(STAGE);
-    if (!S) return;
+    if (!S || h.hp <= 0) return; // 已經累倒要去治療中心了：不要浪費藥水
     if (!window.BravePotion || !window.BravePotion.count()) { sh.sfx('bad'); toast('沒有紅色藥水了，可以到商店購買（100 金幣）'); return; }
     if (h.hp >= h.max) { toast('夥伴的體力是滿的喔！'); return; }
     sh.HP.useItem(STAGE, 'potion_red'); sh.sfx('coin'); floatText('+' + Math.min(100, h.max - h.hp), $('s6-hero')); updateHp();
@@ -458,15 +461,15 @@
   }
   // 電視遙控器 / 鍵盤：左右鍵在掉落的方塊之間移動，確認鍵射擊
   function onKey(e) {
-    if (!isOpen) return;
+    if (!isOpen || window.BraveSky.popupKey(e)) return;
     var k = e.key;
     if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) { e.preventDefault(); e.stopPropagation(); if ($('s6-play').classList.contains('s5-on')) showMap(); else close(); return; }
     if (!/Arrow/.test(k)) return;
     e.preventDefault(); e.stopPropagation();
     var t = document.activeElement, list;
-    if ($('s6-result').classList.contains('s5-show')) list = [].slice.call($('s6-result').querySelectorAll('button'));
+    if ($('s6-result').classList.contains('s5-show')) list = [].slice.call($('s6-result').querySelectorAll('button:not(:disabled)'));
     else if ($('s6-play').classList.contains('s5-on')) list = S ? S.blocks.slice().sort(function (a, b) { return a.x - b.x; }).map(function (b) { return b.el; }) : [];
-    else list = [].slice.call($('s6-nodes').querySelectorAll('button'));
+    else list = window.BraveSky.mapButtons($('s6-map'), $('s6-nodes'));
     if (!list.length) return;
     var i = list.indexOf(t), n = (k === 'ArrowRight' || k === 'ArrowDown') ? (list[i + 1] || list[0]) : (list[i - 1] || list[list.length - 1]);
     try { n.focus(); } catch (er) {}

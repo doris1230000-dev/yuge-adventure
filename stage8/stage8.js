@@ -293,7 +293,7 @@
   function onKey(e) {
     if (!isOpen || Date.now() < keyQuiet) return;
     var s4 = document.getElementById('s4'); if (s4 && s4.classList.contains('s4-open')) return; // 戰鬥畫面（第四階段樣式）自己處理按鍵
-    if (document.querySelector('.s8-prize')) return; // 寶箱獎勵視窗開著：讓「太棒了！」按鈕自己處理
+    if (window.BraveSky.popupKey(e)) return; // 寶箱獎勵視窗開著：按鍵只作用在「太棒了！」按鈕
     var k = e.key;
     if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) {
       e.preventDefault(); e.stopPropagation();
@@ -305,7 +305,7 @@
     e.preventDefault(); e.stopPropagation();
     var t = document.activeElement, list;
     if ($('s8-result').classList.contains('s5-show')) list = [].slice.call($('s8-result').querySelectorAll('button'));
-    else list = [].slice.call($('s8-nodes').querySelectorAll('button'));
+    else list = window.BraveSky.mapButtons($('s8-map'), $('s8-nodes'));
     if (!list.length) return;
     var i = list.indexOf(t);
     var n = (k === 'ArrowRight' || k === 'ArrowDown') ? (list[i + 1] || list[0]) : (list[i - 1] || list[list.length - 1]);
