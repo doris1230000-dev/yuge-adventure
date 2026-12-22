@@ -3,14 +3,14 @@
 #wc-root.wc-open{display:flex}
 .wc-card{position:absolute;left:50%;top:50%;width:1000px;height:660px;margin:-330px 0 0 -500px;transform-origin:center center;border-radius:36px;background:linear-gradient(180deg,#fff7d6 0,#ffe9a8 100%);border:8px solid #ff9b2f;overflow:hidden}
 .wc-head{position:absolute;left:0;right:0;top:10px;text-align:center}
-.wc-title{font-size:44px;font-weight:900;color:#7a3f00;letter-spacing:4px;}
-.wc-sub{font-size:24px;font-weight:700;color:#b25b00;margin-top:2px}
+.wc-title{font-size:44px;font-weight:900;color:#7a3f00;letter-spacing:4px;line-height:50px}
+.wc-sub{font-size:24px;font-weight:700;color:#b25b00;margin-top:2px;line-height:30px;white-space:nowrap}
 .wc-scene{position:absolute;left:60px;top:104px;width:880px;height:290px;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#9fe0ff 0,#d8f4ff 70%,#9bdc72 70%,#7cc255 100%);border:5px solid #fff;}
 .wc-scene .wc-i{position:absolute;opacity:0;transform-origin:50% 100%;pointer-events:none}
 .wc-scene .wc-i img{display:block;width:100%;height:auto}
-.wc-en{position:absolute;left:0;right:0;top:398px;text-align:center;font-size:104px;line-height:112px;font-weight:900;color:#1f6fd1;letter-spacing:6px}
-.wc-zh{position:absolute;left:0;right:0;top:514px;text-align:center;font-size:56px;line-height:64px;font-weight:700;color:#e8600a;}
-.wc-btns{position:absolute;left:0;right:0;top:590px;display:flex;justify-content:center;gap:40px}
+.wc-en{position:absolute;left:0;right:0;top:394px;text-align:center;font-size:100px;line-height:108px;font-weight:900;color:#1f6fd1;letter-spacing:6px}
+.wc-zh{position:absolute;left:0;right:0;top:500px;text-align:center;font-size:54px;line-height:62px;font-weight:700;color:#e8600a;}
+.wc-btns{position:absolute;left:0;right:0;top:572px;display:flex;justify-content:center;gap:40px}
 .wc-btn{border-bottom:6px solid #1e6fb8;font:inherit;font-size:28px;font-weight:900;color:#fff;border:0;border-radius:30px;padding:8px 36px;min-width:220px;height:56px;cursor:pointer;background:#3aa7ff;outline:none}
 .wc-btn.wc-go{border-bottom-color:#c4600a;background:#ff8a1f;}
 .wc-btn:active{transform:translateY(4px);}
