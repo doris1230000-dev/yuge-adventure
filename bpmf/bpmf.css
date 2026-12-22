@@ -63,6 +63,12 @@
 @keyframes bpk-pin{0%{transform:scale(.3)}70%{transform:scale(1.15)}}
 /* 獎品彈跳視窗（外框沿用原遊戲 reward-*） */
 .bp-popup .reward-card{animation:bpk-pin .4s}.bp-popup svg,.bp-popup .reward-row img{width:72px;height:72px;object-fit:contain;flex:none}.bp-popup em{font-style:normal;font-size:61px;line-height:1}
+.bp-popup small{font-size:.72em;color:#2f7d32}
+.bp-pin{flex-wrap:wrap}.bp-pin>:nth-child(1):nth-last-child(4),.bp-pin>:nth-child(1):nth-last-child(4)~*{width:104px;height:104px;font-size:88px;text-align:center}
+.bp-gift .reward-card{width:min(680px,94vw);max-width:none}.bp-gift .bp-rows{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.bp-gift .bp-rows svg,.bp-gift .bp-rows img{width:54px;height:54px}.bp-gift em{font-size:46px}
+.bp-rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}.bp-rain i{position:absolute;top:-80px;will-change:transform;animation:bpk-rain 1.5s ease-in both}.bp-rain svg{width:56px;height:56px}
+@keyframes bpk-rain{to{transform:translateY(calc(100vh + 100px)) rotate(200deg)}}
+.bp-popup .bp-stop{display:inline-block;animation:bpk-pin .4s}
 .bp-popup .bp-popmon{display:block;width:min(200px,38vh);height:min(200px,38vh);object-fit:contain;margin:0 auto}
 #bp-ok{visibility:hidden}#bp-ok.bp-on{visibility:visible}
 /* 地圖上的特殊寶箱：光芒是畫好的圖片，只動 transform／opacity（顯示卡處理），電視不會卡 */
