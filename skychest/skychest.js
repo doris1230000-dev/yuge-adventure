@@ -1,4 +1,4 @@
-/* 天空之島 第 1～4 層地圖寶箱：每層 2 個，每個只能打開一次
+/* 天空之島 第 1～4 層地圖寶箱：每層 1 個，只能打開一次（另有 2 個注音寶箱）
  * 獎勵與原遊戲寶箱相同（50 金幣 + 1 份怪獸食物），開過的紀錄另存 bpmf-skychest-v1，不改原存檔欄位
  * 對外：window.BraveSkyChest = { render(box, layer), opened(id), key }
  */
@@ -7,10 +7,10 @@
   var IMG = '/assets/ui/treasure/11_treasure_chest.png';
   // 位置（1600×900 地圖座標，避開關卡按鈕與道路）
   var SPOTS = {
-    1: [['1a', 425, 660], ['1b', 1215, 520]],
-    2: [['2a', 150, 390], ['2b', 1290, 600]],
-    3: [['3a', 240, 600], ['3b', 955, 600]],
-    4: [['4a', 560, 385], ['4b', 1005, 625]]
+    1: [['1a', 425, 660]],
+    2: [['2a', 150, 390]],
+    3: [['3a', 240, 600]],
+    4: [['4a', 560, 385]]
   };
   function load() { var d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} if (!d || typeof d.opened !== 'object' || !d.opened) d = { v: 1, opened: {} }; return d; }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }

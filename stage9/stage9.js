@@ -18,10 +18,10 @@
   function level(n) { var b = BASE[n - 1], k = LAYER - 1; if (LAYER === 4 && n === 7) return { n: 7, boss: true, hp: BOSS_HP, a: 3, b: 4, stay: 2800 }; return { n: n, hp: b.hp + 50 * k, a: b.a, b: b.b, stay: Math.round(b.stay * (1 - .05 * k)) }; }
   // 各層地圖：關卡星星列位置、傳送門範圍、寶箱、大地圖按鈕位置（1600×900）
   var MAPS = {
-    1: { img: 'map.webp', nodes: [[100, 371], [298, 424], [485, 369], [687, 321], [871, 409], [1057, 376], [1245, 427]], gate: [1360, 100, 235, 310], chests: [[470, 590], [1050, 560]], wm: 1190 },
-    2: { img: 'map2.webp', nodes: [[104, 338], [337, 437], [495, 328], [735, 314], [956, 457], [1113, 333], [1294, 466]], gate: [1375, 105, 220, 230], chests: [[165, 585], [1110, 625]], wm: 1190 },
-    3: { img: 'map3.webp', nodes: [[115, 430], [306, 504], [521, 597], [726, 552], [916, 513], [1095, 508], [1302, 535]], gate: [1375, 145, 215, 300], chests: [[170, 590], [1060, 655]], wm: 1190 },
-    4: { img: 'map4.webp', nodes: [[133, 404], [322, 529], [553, 432], [743, 541], [900, 407], [1034, 551], [1307, 495]], gate: [1335, 160, 245, 260], chests: [[476, 610], [1190, 650]], wm: 1050 }
+    1: { img: 'map.webp', nodes: [[100, 371], [298, 424], [485, 369], [687, 321], [871, 409], [1057, 376], [1245, 427]], gate: [1360, 100, 235, 310], chests: [[470, 590]], wm: 1190 },
+    2: { img: 'map2.webp', nodes: [[104, 338], [337, 437], [495, 328], [735, 314], [956, 457], [1113, 333], [1294, 466]], gate: [1375, 105, 220, 230], chests: [[165, 585]], wm: 1190 },
+    3: { img: 'map3.webp', nodes: [[115, 430], [306, 504], [521, 597], [726, 552], [916, 513], [1095, 508], [1302, 535]], gate: [1375, 145, 215, 300], chests: [[170, 590]], wm: 1190 },
+    4: { img: 'map4.webp', nodes: [[133, 404], [322, 529], [553, 432], [743, 541], [900, 407], [1034, 551], [1307, 495]], gate: [1335, 160, 245, 260], chests: [[476, 610]], wm: 1050 }
   };
   for (var ml0 in MAPS) window.BraveSkyChest.spots['space' + ml0] = MAPS[ml0].chests.map(function (c, i) { return ['space' + ml0 + 'ab'.charAt(i), c[0], c[1]]; });
   var DOCK = [['設定', '/assets/ui/buttons/07_settings.png'], ['背包', '/assets/ui/buttons/08_backpack.png'], ['夥伴', '/assets/ui/buttons/09_companion.png'], ['商店', '/assets/ui/buttons/10_shop.png']];
@@ -118,7 +118,7 @@
       b.addEventListener('click', function () { if (lock) { SH().sfx('bad'); A().toast('先完成 ' + LAYER + '-' + (l.n - 1) + '，才能挑戰 ' + LAYER + '-' + l.n + ' 喔！'); return; } SH().sfxUnlock(); SH().sfx('tap'); gated(l); });
       box.appendChild(b);
     });
-    window.BraveSkyChest.render(box, 'space' + LAYER); // 地圖寶箱 ×2
+    window.BraveSkyChest.render(box, 'space' + LAYER); // 地圖寶箱 ×1
     $('s9-tip').textContent = CN[LAYER] + '進度 ' + n + ' / 7　' + TIP[LAYER];
     var cur = box.querySelector('.s9-open') || box.firstChild; setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
   }
