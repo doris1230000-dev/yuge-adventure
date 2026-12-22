@@ -20,10 +20,14 @@
     '初級': { name: '初級', n: 4, zone: 'dawn', speed: 42 },
     '中級': { name: '中級', n: 6, zone: 'creek', speed: 48 },
     '進階': { name: '進階', n: 8, zone: 'castle', speed: 52 },
-    '高級': { name: '高級', n: 0, zone: 'frost', speed: 56 } // n：9～12 隨機
+    '高級': { name: '高級', n: 0, zone: 'frost', speed: 56 }, // n：9～12 隨機
+    '森林': { name: '森林龍', n: 0, zone: 'dawn', speed: 56 } // 魔王關：森林龍（題型同高級，血量較多、題數較多）
   };
+  // 森林龍（去天空之島之前的魔王關）：打敗後三個寶箱抽一個（同天空龍寶箱），再解鎖天空之島
+  var DRAGON = { id: 'forest_dragon', n: '森林龍', t: '魔王', img: 'stage4/img/forest_dragon.webp', hp: 600, questions: 8 };
+  function isDragon(id) { return id === DRAGON.id; }
   // 關卡（依序解鎖）：初級 3 關、中級 3 關、進階、高級
-  var TIER_ORDER = ['初級1', '初級2', '初級3', '中級1', '中級2', '中級3', '進階', '高級'];
+  var TIER_ORDER = ['初級1', '初級2', '初級3', '中級1', '中級2', '中級3', '進階', '高級', '森林龍'];
   function tierOf(l) { return String(l).slice(0, 2); }
   var EVOLVE_NEED = 5;
   var EVOLVE2_NEED = 2; // 第二次進化：擁有 2 隻第一次進化的怪獸
@@ -32,6 +36,8 @@
   var PROG_KEY = 'bpmf-stage4-v1';
   var Prog = {
     load: function () { var d = null; try { d = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); } catch (e) {} if (!d || typeof d.cleared !== 'object') d = { v: 1, cleared: {} }; return d; },
+    drawn: function () { return Prog.load().dragonDraw || null; },
+    setDraw: function (id) { var d = Prog.load(); d.dragonDraw = { prize: id, at: Date.now() }; try { localStorage.setItem(PROG_KEY, JSON.stringify(d)); } catch (e) {} },
     clear: function (t) { var d = Prog.load(); d.cleared[t] = true; try { localStorage.setItem(PROG_KEY, JSON.stringify(d)); } catch (e) {} },
     isCleared: function (t) { return !!Prog.load().cleared[t]; },
     // 戰敗：只重置「尚未完成」的本階段關卡進度（第四階段已全部完成就不重置）
@@ -180,7 +186,7 @@
       return true;
     }
   };
-  function tierDamage(level) { var t = tierOf(level); return t === '高級' ? HP_DMG.boss : t === '進階' ? HP_DMG.advanced : HP_DMG.normal; }
+  function tierDamage(level) { var t = tierOf(level); return t === '高級' || t === '森林' ? HP_DMG.boss : t === '進階' ? HP_DMG.advanced : HP_DMG.normal; }
 
   /* ---------- 世界：第四階段完成 → 解鎖天空浮島王國 ---------- */
   var WORLD_KEY = 'bpmf-world-v1';
@@ -470,6 +476,7 @@
         // 結果畫面
         '<div class="s4-overlay" id="s4-rest"></div>' +
         '<div class="s4-overlay" id="s4-world"></div>' +
+        '<div class="s5-overlay" id="s4-chest"></div>' +
         '<div class="s4-overlay" id="s4-result"><div class="s4-result-card">' +
           '<div class="s4-result-ribbon">VICTORY!</div>' +
           '<div class="s4-result-title" id="s4-r-title">打贏了！</div>' +
@@ -530,7 +537,8 @@
   // 外部關卡模式（天空之島第四層等）：沿用第四階段的戰鬥畫面與玩法，關卡進度／獎勵後續由呼叫端處理
   var EXT = null;
   function hpStage() { return EXT ? EXT.stage : 4; }
-  function foeName(id) { var A = api(); return EXT && EXT.foeName ? EXT.foeName : (A.kt[id] ? A.kt[id].n : id); }
+  function foeName(id) { var A = api(); return EXT && EXT.foeName ? EXT.foeName : isDragon(id) ? DRAGON.n : (A.kt[id] ? A.kt[id].n : id); }
+  function foeImgOf(id) { return isDragon(id) ? DRAGON.img : img('/game/' + id + '.png'); }
   function open(label) {
     var A = api();
     if (!A || !A.get()) return;
@@ -580,6 +588,7 @@
   function zoneIdx(zid) { var A = api(), k = 0; A.Pa.forEach(function (z, i) { if (z.id === zid) k = i; }); return k; }
   function chooseFoe(tier) {
     var A = api(), s = A.get();
+    if (tierOf(tier) === '森林') return DRAGON.id;
     // 第四階段專屬：只出現前三階段（晨光森林／溪谷／城堡）沒有的怪獸
     var pool = (A.hg.frost || []).filter(function (id) { return id !== 'magicdragon' && A.kt[id]; });
     if (!pool.length) pool = Object.keys(A.kt).filter(function (id) { return id !== 'magicdragon'; });
@@ -595,15 +604,16 @@
     pickedTier = tier;
     pendingFoe = chooseFoe(tier);
     $('s4-st-hero').src = img('/game/' + s.lead + '.png');
-    $('s4-st-foe').src = img('/game/' + pendingFoe + '.png');
-    $('s4-st-tag').textContent = A.kt[s.lead].n + ' ❤ ' + HP.get(4).hp + '/' + HP_BASE + '  VS  ' + A.kt[pendingFoe].n;
+    $('s4-st-foe').src = foeImgOf(pendingFoe);
+    $('s4-st-tag').textContent = A.kt[s.lead].n + ' ❤ ' + HP.get(4).hp + '/' + HP_BASE + '  VS  ' + (isDragon(pendingFoe) ? '👑 魔王 ' : '') + foeName(pendingFoe);
     var d = $('s4-diff'); d.innerHTML = '';
     TIER_ORDER.forEach(function (t) {
       var b = document.createElement('button');
       b.type = 'button';
       var lock = isLocked(t);
       b.className = (t === tier ? 's4-on' : '') + (lock ? ' s4-lock' : '');
-      b.innerHTML = (lock ? '🔒 ' : (Prog.isCleared(t) ? '⭐ ' : '')) + t + '<small>' + (lock ? '先打贏' + prevTier(t) : (TIERS[tierOf(t)].n ? TIERS[tierOf(t)].n : '9～12') + ' 顆氣球') + '</small>';
+      b.innerHTML = (lock ? '🔒 ' : (Prog.isCleared(t) ? '⭐ ' : '')) + (tierOf(t) === '森林' ? '🐉 ' : '') + t + '<small>' + (lock ? '先打贏' + prevTier(t) : tierOf(t) === '森林' ? '魔王關' : (TIERS[tierOf(t)].n ? TIERS[tierOf(t)].n : '9～12') + ' 顆氣球') + '</small>';
+      if (tierOf(t) === '森林') b.classList.add('s4-dragon-tier');
       b.addEventListener('click', function () { if (lock) { sfx('bad'); api().toast('先打贏「' + prevTier(t) + '」才能挑戰「' + t + '」'); return; } sfx('tap'); showStart(t); });
       d.appendChild(b);
     });
@@ -614,19 +624,20 @@
 
   /* ---------- 戰場（原怪獸資料 + 原公式） ---------- */
   function prepField() {
-    var A = api(), s = A.get(), lead = A.kt[s.lead], foe = A.kt[pendingFoe] || { n: foeName(pendingFoe), t: '' };
+    var A = api(), s = A.get(), lead = A.kt[s.lead], foe = isDragon(pendingFoe) ? DRAGON : A.kt[pendingFoe] || { n: foeName(pendingFoe), t: '' };
     var xp = s.mons[s.lead] || 0, zi = EXT ? 0 : zoneIdx(TIERS[tierOf(pickedTier)].zone);
     $('s4-bg').src = EXT ? EXT.bg : img('/game/zone-' + (TIERS[tierOf(pickedTier)].zone === 'frost' ? 'title' : TIERS[tierOf(pickedTier)].zone) + '.jpg');
     $('s4-hero-img').src = img('/game/' + s.lead + '.png');
-    $('s4-foe-img').src = EXT && EXT.foeImg ? EXT.foeImg : img('/game/' + pendingFoe + '.png');
+    $('s4-foe-img').src = EXT && EXT.foeImg ? EXT.foeImg : foeImgOf(pendingFoe);
+    root.classList.toggle('s4-forest-boss', !EXT && isDragon(pendingFoe));
     $('s4-my-name').textContent = lead.n; $('s4-my-lv').textContent = 'Lv.' + A.Kt(xp); $('s4-my-type').textContent = lead.t;
     $('s4-foe-name').textContent = EXT ? foeName(pendingFoe) : foe.n; $('s4-foe-type').textContent = EXT && EXT.foeType != null ? EXT.foeType : foe.t;
-    var my = A.k2(lead, xp), fh = EXT ? EXT.foeHp : A.Vc(foe, zi);
+    var my = A.k2(lead, xp), fh = EXT ? EXT.foeHp : isDragon(pendingFoe) ? DRAGON.hp : A.Vc(foe, zi);
     var hpn = HP.get(hpStage()); $('s4-my-hp').textContent = hpn.hp; $('s4-my-max').textContent = hpn.max; $('s4-my-fill').style.width = (100 * hpn.hp / hpn.max) + '%';
     $('s4-foe-hp').textContent = fh; $('s4-foe-max').textContent = fh; $('s4-foe-fill').style.width = '100%'; $('s4-foe-ghost').style.width = '100%';
     $('s4-hero').className = 's4-monster s4-hero s4-idle'; $('s4-foe').className = 's4-monster s4-enemy s4-idle';
     $('s4-tier-label').textContent = pickedTier;
-    $('s4-q-now').textContent = '1'; $('s4-q-total').textContent = EXT ? EXT.questions : ROUND_LEN; $('s4-combo').textContent = '0';
+    $('s4-q-now').textContent = '1'; $('s4-q-total').textContent = EXT ? EXT.questions : isDragon(pendingFoe) ? DRAGON.questions : ROUND_LEN; $('s4-combo').textContent = '0';
     $('s4-combo-pill').classList.remove('s4-on');
   }
 
@@ -636,14 +647,14 @@
     A.unlock(); sfxUnlock(); Voice.unlock();
     overlay('s4-start', false);
     var tier = EXT ? { name: EXT.label, n: 4, speed: 50 } : TIERS[tierOf(pickedTier)], foeId = pendingFoe, zi = EXT ? 0 : zoneIdx(tier.zone);
-    var qs = pickRound(EXT ? EXT.questions : 0);
+    var qs = pickRound(EXT ? EXT.questions : isDragon(foeId) ? DRAGON.questions : 0);
     var lead = A.kt[s.lead], xp = s.mons[s.lead] || 0;
     // 與原 ad()：遇到的怪獸記入圖鑑「看過」
     var seen = {}; for (var k in s.seen) seen[k] = s.seen[k]; if (A.kt[foeId]) seen[foeId] = 1;
     A.set(Object.assign({}, s, { seen: seen }));
     S = {
       tier: tier, level: pickedTier, baseN: qs.length, review: {}, reviewCount: 0, foe: foeId, zi: zi, qs: qs, q: 0, combo: 0, maxCombo: 0, mistakes: 0, hints: 0,
-      foeMax: EXT ? EXT.foeHp : A.Vc(A.kt[foeId], zi), myMax: A.k2(lead, xp), busy: true, frozen: false, results: {}, wrongNow: 0, dead: false
+      foeMax: EXT ? EXT.foeHp : isDragon(foeId) ? DRAGON.hp : A.Vc(A.kt[foeId], zi), myMax: A.k2(lead, xp), busy: true, frozen: false, results: {}, wrongNow: 0, dead: false
     };
     var noneCleared = !TIER_ORDER.some(function (t) { return Prog.isCleared(t); });
     if (!EXT && noneCleared && pickedTier === TIER_ORDER[0]) HP.restart(4); // 新階段開始：補滿
@@ -986,8 +997,25 @@
           return Promise.resolve(p).then(function (info) { if (me !== S) return; root.classList.add('s4-open'); S.extInfo = info || {}; showResult(); });
         });
       }
-      return wait(2000).then(function () { if (me !== S) return; showResult(); if (firstClear && S.level === '高級') { World.unlock('sky'); HP.restart(5); S.worldPending = true; } });
+      // 森林龍（魔王關）：第一次打敗 → 三個寶箱抽一個（同天空龍寶箱）→ 解鎖天空之島
+      if (S.passed && isDragon(S.foe) && !Prog.drawn() && window.BraveSky4 && window.BraveSky4.chestIn) {
+        return wait(2000).then(function () {
+          if (me !== S) return;
+          dismissReward();
+          return window.BraveSky4.chestIn($('s4-chest'), DRAGON.n, function (p) { Prog.setDraw(p.id); }).then(function (p) {
+            if (me !== S) return;
+            $('s4-chest').className = 's5-overlay'; $('s4-chest').innerHTML = '';
+            S.prizeText = p.text; showResult(); unlockSky(firstClear);
+          });
+        });
+      }
+      return wait(2000).then(function () { if (me !== S) return; showResult(); if (S.passed && isDragon(S.foe)) unlockSky(firstClear); });
     });
+  }
+  // 打敗森林龍 → 天空之島解鎖（已經解鎖的舊存檔不再重複）
+  function unlockSky(firstClear) {
+    if (World.has('sky')) return;
+    World.unlock('sky'); HP.restart(5); S.worldPending = true;
   }
   function worldClear() {
     if (S) S.worldPending = false; overlay('s4-result', false);
@@ -1047,6 +1075,7 @@
       box.appendChild(el);
     });
     $('s4-r-note').textContent = '金幣 +30　怪獸食物 +1　經驗值 +15' + (S.reward && S.reward.length === 4 ? '　衝擊球 +1' : '') + '　（最高 COMBO ' + S.maxCombo + '）';
+    if (S.prizeText) $('s4-r-note').textContent += '\n🎁 寶箱禮物：' + S.prizeText;
     $('s4-r-catch').textContent = (S.unlocked ? '🔓 「' + S.unlocked + '」關卡開通了！' : '') +
       (!S.passed ? '第一次就聽對 ' + S.firstTry + '／' + S.baseN + ' 題，要 ' + S.passNeed + ' 題以上才能開通下一關，再挑戰一次吧！' : '');
     var xi = S.extInfo || {};
@@ -1092,8 +1121,10 @@
     if (!isOpen) return;
     e.stopPropagation(); // 不讓地圖收到按鍵
     var k = e.key;
-    if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) { e.preventDefault(); close(); return; }
-    var scope = $('s4-start').classList.contains('s4-show') ? $('s4-start') : $('s4-result').classList.contains('s4-show') ? $('s4-result') : null;
+    if (document.querySelector('.s8-prize')) return; // 寶箱獎勵視窗：讓「太棒了！」按鈕自己處理
+    var chest = $('s4-chest') && $('s4-chest').classList.contains('s5-show');
+    if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) { e.preventDefault(); if (!chest) close(); return; } // 抽寶箱時不能跳過
+    var scope = chest ? $('s4-chest') : $('s4-start').classList.contains('s4-show') ? $('s4-start') : $('s4-result').classList.contains('s4-show') ? $('s4-result') : null;
     var list = scope ? Array.prototype.slice.call(scope.querySelectorAll('button')).filter(function (b) { return b.offsetParent && !b.disabled; })
       : Array.prototype.slice.call($('s4-choices').children).filter(function (b) { return !b.classList.contains('s4-gone'); }).concat([$('s4-btn-hint'), $('s4-btn-replay')]);
     if (!list.length) return;

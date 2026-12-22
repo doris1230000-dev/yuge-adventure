@@ -563,7 +563,7 @@
 
   function open() {
     var a = A(); if (!a || !a.get() || !SH()) return;
-    if (!worldOpen()) { SH().sfx('bad'); toast('先完成第四階段（冰霜山谷）的高級關卡，才能前往天空之島喔！'); return; }
+    if (!worldOpen()) { SH().sfx('bad'); toast('先打敗第四階段的森林龍，才能前往天空之島喔！'); return; }
     build(); isOpen = true; document.documentElement.classList.add('brave-overlay'); root.classList.add('s5-open'); fit(); showMap();
   }
   // 原本地圖的四個按鈕（設定／背包／夥伴／商店）：開啟原本的畫面，關掉後回到天空之島

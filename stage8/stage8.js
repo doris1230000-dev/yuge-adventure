@@ -183,50 +183,62 @@
   // 原遊戲的獎勵彈窗（太棒了）若還開著會蓋住畫面，自動關閉
   function dismissReward() {
     var bs = document.querySelectorAll('button');
-    for (var i = 0; i < bs.length; i++) if (!root.contains(bs[i]) && /太棒了/.test(bs[i].textContent)) { try { bs[i].click(); } catch (e) {} }
+    for (var i = 0; i < bs.length; i++) if (!(root && root.contains(bs[i])) && /太棒了/.test(bs[i].textContent)) { try { bs[i].click(); } catch (e) {} }
   }
 
   /* ---------- 打倒天空龍：三個寶箱抽一個（第一次打倒時） ---------- */
+  var chestTok = null;
   function chestDraw() {
+    var me = S;
+    return chestIn($('s8-result'), BOSS.name, function (p) { Prog.setDraw(p.id); }, function () { return me === S; }, function (prizes) { S.drawPrizes = prizes; })
+      .then(function (p) { if (me === S) S.prizeText = p.text; return p; });
+  }
+  // 三個寶箱抽一個（天空龍、森林龍共用）：box 放寶箱畫面，onGive 記錄已抽過
+  function chestIn(box, name, onGive, alive, onPrizes) {
     dismissReward();
-    var me = S, box = $('s8-result'), prizes = SH().shuffle(PRIZES.slice()), done;
+    var tok = {}; chestTok = tok;
+    alive = alive || function () { return true; };
+    var live = function () { return chestTok === tok && alive(); };
+    var me = S, prizes = SH().shuffle(PRIZES.slice()), done;
     var out = new Promise(function (r) { done = r; });
-    S.drawPrizes = prizes;
+    if (onPrizes) onPrizes(prizes);
     box.innerHTML = '<div class="s5-card-big s8-draw"><div class="s5-ribbon">🎁 來抽寶箱！</div>' +
-      '<div class="s5-r-t">打倒天空龍了！選一個寶箱打開吧！</div>' +
+      '<div class="s5-r-t">打倒' + name + '了！選一個寶箱打開吧！</div>' +
       '<div class="s8-chests">' + prizes.map(function (p, i) {
         return '<button class="s8-chest" type="button" data-i="' + i + '" aria-label="寶箱 ' + (i + 1) + '"><img src="' + img('/assets/ui/treasure/11_treasure_chest.png') + '" alt=""><span class="s8-ch-n">' + (i + 1) + '</span><span class="s8-ch-p"></span></button>';
       }).join('') + '</div>' +
-      '<div class="s5-r-msg" id="s8-draw-msg"></div>' +
-      '<div class="s5-row" id="s8-draw-row"></div></div>';
+      '<div class="s5-r-msg"></div>' +
+      '<div class="s5-row"></div></div>';
     box.className = 's5-overlay s5-show';
     var picked = false;
     [].forEach.call(box.querySelectorAll('.s8-chest'), function (b) {
       b.addEventListener('click', function () {
-        if (picked || me !== S) return; picked = true; SH().sfxUnlock();
+        if (picked || !live()) return; picked = true; SH().sfxUnlock();
         var i = +b.getAttribute('data-i'), p = prizes[i];
-        givePrize(p);
+        givePrize(p); if (onGive) onGive(p);
         b.classList.add('s8-opening'); SH().sfx('coin');
         setTimeout(function () {
           b.classList.remove('s8-opening'); b.classList.add('s8-picked');
           b.querySelector('.s8-ch-p').textContent = p.text;
-          $('s8-draw-msg').textContent = '🎉 抽到了：' + p.text + '！';
+          box.querySelector('.s5-r-msg').textContent = '🎉 抽到了：' + p.text + '！';
           SH().sfx('win');
         }, 700);
         // 跟地圖寶箱一樣，彈出「打開寶箱！」視窗，用圖示清楚列出拿到什麼；按「太棒了！」後再看其他寶箱
-        wait(1300).then(function () { return me === S ? prizePopup(p) : null; }).then(function () {
-          if (me !== S) return;
+        wait(1300).then(function () { return live() ? prizePopup(p) : null; }).then(function () {
+          if (!live()) return;
           [].forEach.call(box.querySelectorAll('.s8-chest'), function (o, j) { if (o !== b) { o.classList.add('s8-other'); o.querySelector('.s8-ch-p').textContent = prizes[j].text; } });
-          $('s8-draw-row').innerHTML = '<button class="s5-btn s5-go" id="s8-draw-ok" type="button">太好了！</button>';
-          $('s8-draw-ok').addEventListener('click', function () { tap(); S.prizeText = p.text; done(p); });
-          try { $('s8-draw-ok').focus(); } catch (e) {}
+          var row = box.querySelector('.s5-row');
+          row.innerHTML = '<button class="s5-btn s5-go s8-draw-ok" id="s8-draw-ok" type="button">太好了！</button>';
+          var ok = row.querySelector('.s8-draw-ok');
+          ok.addEventListener('click', function () { tap(); done(p); });
+          try { ok.focus(); } catch (e) {}
         });
       });
     });
     setTimeout(function () { try { box.querySelector('.s8-chest').focus(); } catch (e) {} }, 60);
     // 語音（中英文）：來抽寶箱！ Pick a treasure chest!
     var V = SH().Voice;
-    V.play(AUD + 'pick_chest_zh.mp3').then(function () { if (me === S && !picked) return V.play(AUD + 'pick_chest_en.mp3'); }).catch(function () {});
+    V.play(AUD + 'pick_chest_zh.mp3').then(function () { if (live() && !picked) return V.play(AUD + 'pick_chest_en.mp3'); }).catch(function () {});
     return out;
   }
   var COIN_SVG = '<svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="s8rc" cx=".35" cy=".3" r=".8"><stop stop-color="#fff3a8"/><stop offset=".6" stop-color="#ffc928"/><stop offset="1" stop-color="#d98a00"/></radialGradient></defs>' +
@@ -260,7 +272,6 @@
     a.set(Object.assign({}, v, { gold: v.gold + p.gold, balls: v.balls + p.balls }));
     if (p.potions && SH().HP && SH().HP.addItem) SH().HP.addItem('potion_red', p.potions);
     else if (p.potions && window.BraveHP) window.BraveHP.addItem('potion_red', p.potions);
-    Prog.setDraw(p.id);
   }
 
   function stop() { var s = SH(); if (s) s.Voice.stop(); }
@@ -309,7 +320,7 @@
   }
   function close() { stop(); S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay'); if (root) root.classList.remove('s8-open'); }
 
-  window.BraveSky4 = { open: open, close: close, levels: LEVELS, prizes: PRIZES, _prizePopup: function (p) { return prizePopup(p); }, allDone: function () { return Prog.allDone(); }, _state: function () { return S; }, _prog: Prog,
+  window.BraveSky4 = { open: open, close: close, levels: LEVELS, prizes: PRIZES, _prizePopup: function (p) { return prizePopup(p); }, chestIn: function (box, name, onGive) { return chestIn(box, name, onGive); }, allDone: function () { return Prog.allDone(); }, _state: function () { return S; }, _prog: Prog,
     _begin: function (n) { begin(LEVELS[n - 1]); },
     // 測試用：在戰鬥畫面點對／錯的氣球（水晶）
     _answer: function (right) { var st = window.BraveStage4._debug.state(); if (!st || st.busy) return false; var key = st.qs[st.q].key;
