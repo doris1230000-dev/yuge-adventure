@@ -117,7 +117,7 @@
     if (window.BraveSkyChest) window.BraveSkyChest.render(box, 4); // 地圖寶箱 ×2
     var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
     $('s8-tip').textContent = '第四層進度 ' + n + ' / 7　聽英文，射中正確的圖片！';
-    $('s8-next').classList.toggle('s8-show', n === 7);
+    $('s8-next').classList.toggle('s8-show', n === 7); $('s8-next').firstChild.textContent = n === 7 && window.BraveMole ? '出發！' : '未開放';
     var cur = box.querySelector('.s8-open') || box.querySelector('.s8-node');
     setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
   }
