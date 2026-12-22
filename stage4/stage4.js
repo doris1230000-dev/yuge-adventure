@@ -310,7 +310,7 @@
     var bd = s.bossDefeated || {};
     var reach = { 1: true, 2: !!bd.dawn || zi >= 1, 3: !!bd.creek || zi >= 2 };
     var st = Stats.all();
-    return list.filter(function (w) { return (reach[w.stage] || !!st[w.key]) && DROP.indexOf(w.key) < 0; }).concat(extraWords());
+    return list.filter(function (w) { return (reach[w.stage] || !!st[w.key]) && DROP.indexOf(w.key) < 0; }).concat(extraWords()).concat(EXT ? skyWords() : []);
   }
   // 第四階段（森林）與天空之島的英文題：移除香蕉、橘子、蘋果、貓、狗；加入新單字獅子、長頸鹿、雞蛋、雞腿
   // （只影響第四階段起的出題，森林第一～三階段的原題目不變）
@@ -325,6 +325,19 @@
       BY_KEY[k] = w; return w;
     }).filter(Boolean);
     return EXTRA_W;
+  }
+
+  // 天空之島才出的新單字（太陽、月亮、星星）：只在天空之島第四層（外部關卡）出題
+  var SKY_EXTRA = ['sun', 'moon', 'star'], SKY_W = null;
+  function skyWords() {
+    if (SKY_W) return SKY_W;
+    var nw = window.BraveNewWords || [];
+    SKY_W = SKY_EXTRA.map(function (k) {
+      var d = nw.filter(function (x) { return x.key === k; })[0]; if (!d) return null;
+      var w = { key: k, id: 'en-' + k, en: d.label.charAt(0) + d.label.slice(1).toLowerCase(), zh: d.zh, img: d.img, stage: 5, refs: [], audio: AUDIO_DIR + 'find_' + k + '.mp3' };
+      BY_KEY[k] = w; return w;
+    }).filter(Boolean);
+    return SKY_W;
   }
 
   /* ---------- 出題優先順序 ---------- */
