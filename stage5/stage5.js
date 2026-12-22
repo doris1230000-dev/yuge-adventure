@@ -23,15 +23,15 @@
   };
   // 新單字（獅子、長頸鹿、雞蛋、雞腿、腳踏車）；香蕉已移除
   (window.BraveNewWords || []).forEach(function (w) { ITEM[w.key] = [w.article, w.label, w.zh]; });
-  // 七關，每關 5 個不同物品（物品逐關增加）；戰鬥約 6 回合
+  // 七關，每關 5 個不同物品（物品逐關增加）；戰鬥約 6 回合；第 2～7 關的第 6 回合是新單字太陽／月亮／星星
   var PLAN = [
     ['cup', 'ball', 'book', 'car', 'egg'],
-    ['chair', 'cup', 'table', 'ball', 'lion'],
-    ['spoon', 'fork', 'plate', 'book', 'chickenleg'],
-    ['hat', 'chair', 'table', 'spoon', 'giraffe'],
-    ['book', 'bed', 'hat', 'plate', 'bicycle'],
-    ['ball', 'egg', 'fork', 'car', 'lion'],
-    ['table', 'giraffe', 'chickenleg', 'bicycle', 'bed']
+    ['chair', 'cup', 'table', 'ball', 'lion', 'sun'],
+    ['spoon', 'fork', 'plate', 'book', 'chickenleg', 'moon'],
+    ['hat', 'chair', 'table', 'spoon', 'giraffe', 'star'],
+    ['book', 'bed', 'hat', 'plate', 'bicycle', 'sun'],
+    ['ball', 'egg', 'fork', 'car', 'lion', 'moon'],
+    ['table', 'giraffe', 'chickenleg', 'bicycle', 'bed', 'star']
   ];
   var VERB0 = ['bring', 'get', 'bring', 'get', 'bring', 'get', 'bring']; // 每關第 1 題的句型（與原題目相同）
   function makeQ(key, verb) {

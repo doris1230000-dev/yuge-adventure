@@ -12,7 +12,7 @@
   /* ---------- 單字資料庫（之後加字只要加一筆） ---------- */
   function W(id, en, zh, anim, enabled) {
     return { id: id, en: en, zh: zh, enAudio: DIR + id + '_en.mp3', zhAudio: DIR + id + '_zh.mp3',
-      img: ({ egg: 1, chickenleg: 1, bicycle: 1 })[id] ? 'words/img/' + id + '.webp' : '/game/en2-' + id + '.png', anim: anim, enabled: enabled };
+      img: ({ egg: 1, chickenleg: 1, bicycle: 1, sun: 1, moon: 1, star: 1 })[id] ? 'words/img/' + id + '.webp' : '/game/en2-' + id + '.png', anim: anim, enabled: enabled };
   }
   var BANK = [
     W('table', 'Table', '桌子', 'table', true),
@@ -25,16 +25,22 @@
     W('egg', 'Egg', '雞蛋', 'egg', true),
     W('chickenleg', 'Chicken Leg', '雞腿', 'chickenleg', true),
     W('bicycle', 'Bicycle', '腳踏車', 'bicycle', true),
+    W('spoon', 'Spoon', '湯匙', 'spoon', true),
+    // 太陽、月亮、星星：天空之島解鎖後才出現（sky: true）
+    sky(W('sun', 'Sun', '太陽', 'sun', true)),
+    sky(W('moon', 'Moon', '月亮', 'moon', true)),
+    sky(W('star', 'Star', '星星', 'star', true)),
     // 之後預計加入（目前「不啟用」，也尚未備音檔）
     { id: 'bed', en: 'Bed', zh: '床', enAudio: null, zhAudio: null, img: '/game/en2-bed.png', anim: 'generic', enabled: false },
     { id: 'bowl', en: 'Bowl', zh: '碗', enAudio: null, zhAudio: null, img: '/game/en2-bowl.png', anim: 'generic', enabled: false },
-    { id: 'spoon', en: 'Spoon', zh: '湯匙', enAudio: null, zhAudio: null, img: '/game/en2-spoon.png', anim: 'generic', enabled: false },
     { id: 'hat', en: 'Hat', zh: '帽子', enAudio: null, zhAudio: null, img: '/game/en2-hat.png', anim: 'generic', enabled: false },
     { id: 'nose', en: 'Nose', zh: '鼻子', enAudio: null, zhAudio: null, img: '/game/en2-nose.png', anim: 'generic', enabled: false },
     { id: 'eyes', en: 'Eyes', zh: '眼睛', enAudio: null, zhAudio: null, img: '/game/en2-eyes.png', anim: 'generic', enabled: false },
     { id: 'ears', en: 'Ears', zh: '耳朵', enAudio: null, zhAudio: null, img: '/game/en2-ears.png', anim: 'generic', enabled: false }
   ];
-  function enabledIds() { return BANK.filter(function (w) { return w.enabled; }).map(function (w) { return w.id; }); }
+  function sky(w) { w.sky = true; return w; }
+  function skyOpen() { var h = window.BraveShared; try { return !!(h && h.World && h.World.has('sky')); } catch (e) { return false; } }
+  function enabledIds() { var so = skyOpen(); return BANK.filter(function (w) { return w.enabled && (!w.sky || so); }).map(function (w) { return w.id; }); }
   function byId(id) { for (var i = 0; i < BANK.length; i++) if (BANK[i].id === id) return BANK[i]; return null; }
 
   /* ---------- 輪替（隨機輪，每輪 7 張各一次，換輪時頭尾不重複） ---------- */
@@ -130,6 +136,10 @@
       case 'egg': return im('m', me) + im('h', hero) + em('s1', '⭐') + em('s2', '✨') + em('s3', '⭐');
       case 'chickenleg': return im('pl', wordImg('plate')) + im('m', me) + im('h', hero) + em('s1', '⭐') + em('s2', '✨');
       case 'bicycle': return '<div class="wc-i g">' + im('h', hero) + im('m', me) + '</div>' + em('s1', '⭐') + em('s2', '✨');
+      case 'sun': return im('m', me) + im('h', hero) + em('s1', '✨') + em('s2', '⭐') + em('s3', '✨');
+      case 'moon': return im('m', me) + im('h', hero) + em('s1', '⭐') + em('s2', '✨') + em('s3', '⭐');
+      case 'star': return im('m', me) + im('m2', me) + im('h', hero) + em('s1', '✨') + em('s2', '✨');
+      case 'spoon': return im('pl', wordImg('plate')) + im('m', me) + em('p1', '🍚') + em('s1', '⭐') + em('s2', '✨');
       case 'shoes': return im('h', hero) + im('m', me) + im('m2', me) + em('s1', '⭐') + em('s2', '✨');
       default: return im('m', me) + em('s1', '⭐') + em('s2', '✨');
     }
