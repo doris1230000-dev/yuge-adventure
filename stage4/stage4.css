@@ -349,3 +349,10 @@ html.brave-overlay #app .play>.stage{display:none!important}
 #s4.s4-ext .s4-balloon:not(.s4-crystal) .s4-skin img{width:156px;height:156px;padding:8px}
 /* 省電：裝飾性的重複動畫只播 3 次就停（提示類動畫保留） */
 .s4-hero.s4-idle,.s4-enemy.s4-idle,.s4-mag,.s4-rest-bed img,.s4-zz,.s4-isle,.s4-sky-art{animation-iteration-count:3!important}
+/* 森林龍魔王關 */
+.s4-diff button.s4-dragon-tier{width:160px;background:linear-gradient(#eaffd8,#b8f08a);border-color:#7cc84a !important;box-shadow:0 7px 0 #4a9a2a}
+.s4-diff button.s4-dragon-tier small{color:#2a7a1a}
+.s4-diff button.s4-dragon-tier.s4-on{background:linear-gradient(#fff3b0,#9ae05a);box-shadow:0 7px 0 #4a9a2a,0 0 0 6px #ffb84a}
+#s4.s4-forest-boss .s4-monster.s4-enemy{left:1000px;width:480px;height:440px;bottom:40px}
+#s4.s4-forest-boss .s4-monster.s4-enemy img{transform:none}
+#s4 #s4-chest{z-index:40}
