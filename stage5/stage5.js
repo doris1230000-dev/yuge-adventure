@@ -156,7 +156,7 @@
       });
       box.appendChild(b);
     });
-    if (window.BraveSkyChest) window.BraveSkyChest.render(box, 1); // 地圖寶箱 ×2
+    if (window.BraveSkyChest) window.BraveSkyChest.render(box, 1); // 地圖寶箱 ×1
     var all = Prog.allDone();
     $('s5-next').classList.toggle('s5-show', all);
     $('s5-next-tag').textContent = all ? (window.BraveSky2 ? '前往' : '準備中') : '';
