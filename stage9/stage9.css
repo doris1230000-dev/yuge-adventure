@@ -90,12 +90,11 @@
 #s9-beam.s9-fire{animation:s9k-beam .6s}
 @keyframes s9k-beam{0%{transform:rotate(-14deg) scaleX(0);opacity:1}45%,75%{transform:rotate(-14deg) scaleX(1);opacity:1}100%{transform:rotate(-14deg) scaleX(1);opacity:0}}
 .s9-ask b small{display:inline-block;background:#2a5aa0;color:#fff;border-radius:50%;width:44px;height:44px;line-height:44px;text-align:center;font-size:28px;margin-right:8px;vertical-align:6px}
-/* 星球跳跳：星球用漸層畫（不用圖檔），只有 transform／opacity 會動 */
+/* 星球跳跳：星球圖 img/planet.webp，只有 transform／opacity 會動 */
 #s9-hop{position:absolute;left:325px;top:196px;width:950px;height:640px;z-index:5}
-.s9-planet{position:absolute;width:204px;height:204px;margin:-102px 0 0 -102px!important;border-radius:50%!important;transition:opacity .3s,transform .3s;transform:scale(.62);opacity:.75}
-.s9-planet span{position:absolute;left:28px;top:28px;width:148px;height:148px;border-radius:50%;background:#fffdf4;border:5px solid #fff;display:flex;align-items:center;justify-content:center;opacity:0}
-.s9-planet img{width:112px;height:112px;object-fit:contain}
-.s9-p0{background:radial-gradient(circle at 32% 28%,#ffd9a0,#f08a3a 60%,#b8541a)!important}.s9-p1{background:radial-gradient(circle at 32% 28%,#b8f0ff,#3a9ae8 60%,#1a5ab0)!important}.s9-p2{background:radial-gradient(circle at 32% 28%,#f0c8ff,#a85ae0 60%,#6a2aa8)!important}.s9-p3{background:radial-gradient(circle at 32% 28%,#d0ffb8,#4ab85a 60%,#1f7a3a)!important}.s9-p4{background:radial-gradient(circle at 32% 28%,#ffc8d8,#e8587a 60%,#a82a4a)!important}
+.s9-planet{position:absolute;width:212px;height:212px;margin:-106px 0 0 -106px!important;background:url(img/planet.webp) center/100% 100% no-repeat!important;border-radius:50%!important;transition:opacity .3s,transform .3s;transform:scale(.62);opacity:.9}
+.s9-planet span{position:absolute;left:38px;top:38px;width:136px;height:136px;border-radius:50%;background:#fffdf4;border:5px solid #fff;display:flex;align-items:center;justify-content:center;opacity:0}
+.s9-planet img{width:108px;height:108px;object-fit:contain}
 .s9-planet.s9-now{transform:none;opacity:1;box-shadow:0 0 0 6px #fff}.s9-planet.s9-now span{opacity:1}
 .s9-planet.s9-off{opacity:0;transform:scale(.3)}.s9-planet.s9-on{transform:scale(.8);opacity:1}
 #s9-jumper{position:absolute;left:0;top:0;width:140px;height:170px;z-index:7;pointer-events:none;transition:transform .55s ease-in-out}#s9-jumper.s9-still{transition:none}
