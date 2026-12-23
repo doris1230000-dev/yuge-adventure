@@ -1,0 +1,7 @@
+rig/mq_?head_*.png
+# 真人錄音不入庫
+voice/mama_*
+voice/*.wav
+voice/s*.json
+tl.js*
+*.mp4
