@@ -139,15 +139,20 @@
     wait(320).then(function () {
       if (me !== S) throw 0; SH().sfx('hit'); $('dn-foe').className = 's9-hit'; S.foeHp = Math.max(0, S.foeHp - d); hud(); floatText('-' + d, $('dn-foe'));
       var v = a.get(), m = Object.assign({}, v.mons); m[v.lead] = (m[v.lead] || 0) + Math.round(5 * n); a.set(Object.assign({}, v, { correct: v.correct + (S.words || 1), mons: m })); return wait(750);
-    }).then(function () { if (me !== S) return; $('dn-hero').className = $('dn-foe').className = ''; if (S.foeHp <= 0) win(); else ask(); }).catch(function (e) { if (e) throw e; });
+    }).then(function () { if (me !== S) return; $('dn-hero').className = $('dn-foe').className = ''; if (S.foeHp <= 0) return win(); if (!S.weak) return ask(); S.weak = false; msg('力量太小，被反擊了！', true); return wait(500).then(function () { return counter(me); }).then(function (alive) { if (alive) ask(); }); }).catch(function (e) { if (e) throw e; });
   }
   // 答錯：怪獸反擊、再唸一次；連錯兩次給提示
   function wrong(t) {
     var sh = SH(), me = S; S.busy = true; grade(false); S.wrongs++; S.wrongNow++; S.combo = 0; sh.sfx('bad'); msg(t || '不是這個喔！再聽一次', true);
-    wait(900).then(function () { if (me !== S) throw 0; $('dn-foe').className = 's9-strike'; return wait(300); }).then(function () {
-      if (me !== S) throw 0; var r = sh.HP.damage(STAGE(), EXT ? EXT.hit : FOE_HIT); $('dn-hero').className = 's9-hurt'; sh.sfx('hit'); hud(); floatText('-' + r.dealt, $('dn-hero'));
-      return wait(500).then(function () { if (me !== S) throw 0; $('dn-foe').className = $('dn-hero').className = ''; if (r.hp <= 0) return rest(); return ready().then(function () { if (me === S && S.wrongNow >= 2) hint(); }); });
-    }).catch(function (e) { if (e) throw e; });
+    wait(900).then(function () { return counter(me); }).then(function (alive) { if (alive) return ready().then(function () { if (me === S && S.wrongNow >= 2) hint(); }); }).catch(function (e) { if (e) throw e; });
+  }
+  // 怪獸反擊一下；體力歸零就休息（回傳 false）
+  function counter(me) {
+    if (me !== S) throw 0; $('dn-foe').className = 's9-strike';
+    return wait(300).then(function () {
+      if (me !== S) throw 0; var r = SH().HP.damage(STAGE(), EXT ? EXT.hit : FOE_HIT); $('dn-hero').className = 's9-hurt'; SH().sfx('hit'); hud(); floatText('-' + r.dealt, $('dn-hero'));
+      return wait(500).then(function () { if (me !== S) throw 0; $('dn-foe').className = $('dn-hero').className = ''; if (r.hp <= 0) { rest(); return false; } return true; });
+    });
   }
 
   /* ---------- 恐龍快跑：圖片一張張跑過來，聽到的單字就跳起來吃掉；沒跳到不扣血 ---------- */
@@ -234,10 +239,10 @@
   }
   function load() {
     var b, me = S; if (S.full === 1) return fire(); if (S.full || S.hold) return; S.hold = true; b = $('dn-balls').children[S.at]; b.className += ' dn-in'; put(b, 700 - 42 - parseFloat(b.style.left), 232, ' scale(.5)'); SH().sfx('pop'); say(); S.at++; spell(); $('dn-vol').className = ''; void $('dn-vol').offsetWidth; $('dn-vol').className = 'dn-gulp';
-    after(S.at < S.w.label.length ? 650 : 1000, function () { me.hold = false; if (S.at < S.w.label.length) return; S.full = 1; S.t = 0; $('dn-vol').className = 'dn-shake'; $('dn-power').className = 'dn-on'; $('dn-act').textContent = '🔥 發射！'; msg('越高越強，按下發射！'); });
+    after(S.at < S.w.label.length ? 650 : 1000, function () { me.hold = false; if (S.at < S.w.label.length) return; S.full = 1; S.t = 0; $('dn-vol').className = 'dn-shake'; $('dn-power').className = 'dn-on'; $('dn-act').textContent = '🔥 發射！'; msg('越高越強！綠色會被反擊'); });
   }
   function fire() {
-    var n = S.p > .72 ? 3 : S.p > .38 ? 2 : 1, s = document.createElement('div'); S.full = 2; S.busy = true; cheer(n === 3 ? '超級大爆發！' : n === 2 ? '好厲害！' : '發射！'); say(); $('dn-vol').className = 'dn-gulp';
+    var n = S.p > .72 ? 3 : S.p > .38 ? 2 : 1, s = document.createElement('div'); S.full = 2; S.busy = true; S.weak = n === 1; if (S.weak) S.combo = 0; cheer(n === 3 ? '超級大爆發！' : n === 2 ? '好厲害！' : '發射！'); say(); $('dn-vol').className = 'dn-gulp';
     s.id = 'dn-shot'; s.textContent = S.w.label; $('dn-game').appendChild(s); void s.offsetWidth; s.className = 'dn-go'; after(800, function () { s.remove(); strike(EXT ? (n + 1) / 2 : n); }); // 天空之島維持原血量：50／75／100
   }
 
@@ -289,7 +294,7 @@
   var GAMES = {
     run: { ask: askRun, name: '恐龍快跑', how: '聽到的單字跑過來，就跳起來吃掉！', d: [['🔊', '聽英文'], ['🦖', '圖片會跑過來'], ['⬆️', '對的就跳起來吃！']] },
     bridge: { ask: askBridge, name: '修吊橋', how: '照著正確的單字，補上字母修橋！', d: [['🔤', '和正確的單字比一比'], ['👆', '選少掉的字母'], ['🌉', '修好就過橋攻擊！']] },
-    cannon: { ask: askCannon, name: '火山大砲', how: '把字母裝進火山，轟出去！', d: [['🔤', '按一下裝一個字母'], ['🌋', '裝滿會搖晃'], ['🔥', '越高時發射越強！']] },
+    cannon: { ask: askCannon, name: '火山大砲', how: '把字母裝進火山，轟出去！', d: [['🔤', '按一下裝一個字母'], ['🌋', '裝滿會搖晃'], ['🔥', '越高越強，綠色會被反擊']] },
     raft: { ask: askRaft, name: '恐龍漂流', how: '照著上面的單字，換水道吃字母！', d: [['🔤', '看上面亮的字母'], ['↕️', '上下換水道去吃'], ['🪨', '小心石頭！']] },
     neck: { ask: askNeck, name: '長頸龍吃果子', how: '照著單字點字母，幫牠長高！', d: [['🔤', '看上面亮的字母'], ['👆', '點一樣的字母'], ['🍎', '長高吃到果子！']] }
   };
