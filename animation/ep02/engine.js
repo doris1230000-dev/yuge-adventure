@@ -104,29 +104,16 @@ function mita(s){const e=s.e,b=breathe(s),lv=Math.round(cl(s.turn||0)*NLV),T=lv/
  x.restore();x.restore()}
 let creamP;
 // Mama: arms are given as hand points hL/hR [x,y,bend] in body space; s.sit folds the skirt over a seat
-function mamaArm(side,h,q0=1){const sh=side<0?[96,248]:[206,250],l1=52*q0,l2=60*q0;let dx=h[0]-sh[0],dy=h[1]-sh[1],d=Math.max(12,Math.hypot(dx,dy)),q=Math.min(d,l1+l2-1),hx=sh[0]+dx/d*q,hy=sh[1]+dy/d*q;
- const a=Math.acos(cl((q*q+l1*l1-l2*l2)/(2*q*l1),-1,1)),b=Math.atan2(dy,dx),s2=side*(h[2]||1),el=[sh[0]+Math.cos(b+a*s2*-1)*l1,sh[1]+Math.sin(b+a*s2*-1)*l1],wa=Math.atan2(hy-el[1],hx-el[0]);
- const st=(p,w,o,f,lw=4.4)=>{x.lineJoin='round';x.lineCap='round';const go=()=>{x.beginPath();x.moveTo(...p[0]);for(const z of p.slice(1))x.lineTo(...z);x.stroke()};x.strokeStyle=o;x.lineWidth=w+lw;go();x.strokeStyle=f;x.lineWidth=w;go()};
- st([el,[hx,hy]],25,'#6b4a32','#fffaf2',4);
- x.save();x.translate(hx+Math.cos(wa)*8,hy+Math.sin(wa)*8);x.rotate(wa-TAU/4);const pb=RIG.mm.paw;x.scale(.68,.68);x.drawImage(IM.mm_paw,-pb[2]/2,-pb[3]/2,pb[2],pb[3]);x.restore();
- // paint out the paw outline where it meets the arm
- st([[mix(el[0],hx,.5),mix(el[1],hy,.5)],[hx-Math.cos(wa)*4,hy-Math.sin(wa)*4]],21,'rgba(0,0,0,0)','#fffaf2',0);
- const c=[mix(el[0],hx,.20),mix(el[1],hy,.20)],so=[sh[0]+side*3,sh[1]+4];st([so,el,c],42,'#865830',creamP);
- x.save();x.translate(c[0],c[1]);x.rotate(wa);x.beginPath();x.roundRect(8,-24,15,48,6);x.fillStyle=creamP;x.fill();x.strokeStyle='#865830';x.lineWidth=2.4;x.stroke();x.restore()}
-function mama(s){const R=RIG.mm,dr=n=>{const g=R[n];x.drawImage(IM['mm_'+n],g[0],g[1],g[2],g[3])},e=s.e,b=breathe(s),lift=b*1.2;begin({...s,shw:s.sit?1:150},150,600);
- const w=s.walkAmt||0,p=s.walk||0,sit=s.sit?1:0;
- rot(52,470,Math.sin(s.t*1.4)*.07+(s.tail||0),()=>dr('tail'));
- for(const[n,ph]of[['footB',0],['footA',Math.PI]]){x.save();x.translate(Math.cos(p+ph)*w*9,-Math.max(0,Math.sin(p+ph))*w*13);dr(n);x.restore()}
- x.save();x.translate(0,sit*60);
- const sway=Math.sin(p)*w*.025;x.save();x.translate(0,-lift*.3);dr('torso');x.restore();
- x.save();x.translate(150,340);x.rotate(sway);x.scale(1+sit*.06,1-sit*.262);x.translate(-150,-340);dr('skirt');x.restore();
- const hl=s.hL||[92,338],hr=s.hR||[206,338];x.save();x.translate(0,-lift*.4);if(!s.armBack){mamaArm(-1,hl)}mamaArm(1,hr,s.arm||1);x.restore();
- {x.fillStyle='#ecc49c';x.beginPath();x.moveTo(112,206);x.lineTo(186,206);x.lineTo(176,228);x.lineTo(160,246);x.lineTo(126,228);x.closePath();x.fill()}x.translate(144+(s.hdx||0),225+(s.hdy||0)-lift);x.rotate((s.head||0)*D+.12);x.translate(-144,-218);
- const er=s.ear||0,tk=s.tw||0;rot(62,104,(er<0?er*.24:er*.04)-tk*.13,()=>dr('earL'));rot(196,70,-(er<0?er*.24:er*.04)+tk*.08,()=>dr('earR'));dr('head');
- blush(98,184,24,s.blush||0);blush(232,160,22,s.blush||0);
- R.meta.forEach((g,i)=>{const sd=i?1:-1,G=R[i?'eyeR':'eyeL'],an=-9*D;x.save();x.translate(g[0],g[1]);x.rotate(an);x.scale(1,i?1.06:1.24);x.rotate(-an);x.translate(-g[0],-g[1]);eye(g[0],g[1],g[2],g[3],an,sd,e,()=>{x.rotate(-an);x.translate(-g[0],-g[1]);x.drawImage(IM[i?'mm_eyeR':'mm_eyeL'],...G)},'#140d0a',1);x.restore();
-  if((s.brow||0)<0)brow(g[0]+sd*2,g[1]-g[3]-17,an,12,sd,s.brow,'#6b4a32',3.4)});
- mouth(R.mouth[0],R.mouth[1],-9*D,23,s.m,'#6d1f1f');x.restore();x.restore()}
+// 咪搭媽媽：客戶的站姿／坐姿圖。手維持圖上的樣子，只動頭、眼、嘴、尾巴與走路的腳
+function mama(s){const R=RIG.mm,dr=n=>{const g=R[n];x.drawImage(IM['mm_'+n],g[0],g[1],g[2],g[3])},e=s.e,b=breathe(s),sit=s.sit;begin({...s,shw:sit?210:150},150,600);
+ const w=s.walkAmt||0,p=s.walk||0,br=1+b*.0035,N=R.neck;
+ if(!sit){rot(R.tailp[0],R.tailp[1],Math.sin(s.t*1.4)*.06+(s.tail||0),()=>dr('tail'));
+  for(const[n,ph]of[['footB',0],['footA',Math.PI]]){x.save();x.translate(Math.cos(p+ph)*w*9,-Math.max(0,Math.sin(p+ph))*w*12);dr(n);x.restore()}}
+ x.save();x.translate(150,560);x.rotate(Math.sin(p)*w*.018);x.scale(1,br);x.translate(-150,-560);dr(sit?'sit':'stand');
+ x.translate(N[0]+(s.hdx||0),N[1]+Math.max(-.6,s.hdy||0));x.rotate(cl(s.head||0,-5,5)*D);x.translate(-N[0],-N[1]);dr('head');
+ blush(104,186,22,s.blush||0);blush(222,164,20,s.blush||0);
+ R.meta.forEach((g,i)=>{const G=R[i?'eyeR':'eyeL'],an=-10*D;eye(g[0],g[1],g[2],g[3],an,i?1:-1,e,()=>{x.rotate(-an);x.translate(-g[0],-g[1]);x.drawImage(IM[i?'mm_eyeR':'mm_eyeL'],...G)},'#140d0a',1)});
+ mouth(R.mouth[0],R.mouth[1],-10*D,20.5,s.m,'#6d1414');x.restore();x.restore()}
 let purp;
 function limb(pts,wd,out,fill){x.lineJoin='round';x.lineCap='round';const go=()=>{x.beginPath();x.moveTo(...pts[0]);x.quadraticCurveTo(pts[1][0],pts[1][1],pts[2][0],pts[2][1]);x.stroke()};x.strokeStyle=out;x.lineWidth=wd+5;go();x.strokeStyle=fill;x.lineWidth=wd;go()}
 function sheepArm(side,h){ // h = hand position in body space; elbow solved by two-bone IK, bending outward

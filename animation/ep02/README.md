@@ -4,7 +4,8 @@
 
 - `timeline.py`：五幕台詞與時間軸；`story.js`：分鏡與演出；`audio.py`：配樂、音效、混音
 - `props.js`：遙控車、撲滿、硬幣、積木、想像泡泡；`rooms.js`＋`paint2.js`：客廳、房間、片名圖
-- `mama_src.py`＋`rig_mama.py`：由角色設定圖拆出咪搭媽媽零件（接在 `rig.py`、`rig_mita.py` 後執行）
+- `rig_mama.py`：直接用客戶的站姿、坐姿圖（`characters/mita-mama/stand.webp`、`sit.webp`），只分出頭、眼、尾巴、腳（接在 `rig.py`、`rig_mita.py` 後執行）
+- 客戶指定媽媽、咪搭喵的手不要動：媽媽用原圖，咪搭喵手臂固定在原圖角度；QQ兔比照固定
 - 重畫片名需要 npm 套件 `@fontsource/huninn` 解壓到 `font/package/`（粉圓體，授權見 `font/OFL.txt`）
 
 ## 配音

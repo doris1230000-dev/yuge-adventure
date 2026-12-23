@@ -22,9 +22,11 @@ const T={s1:3.5,cut2:E('s1b')+2.6,cut3:E('s2c')+1.1,cut4:E('s3e')+1.4,cut4b:E('s
 function room(t,key,blur,f){const w=C(t);cam.X+=w.x;cam.Y+=w.y;x.save();toWorld(cam);const q=x;if(blur){x.filter=`blur(${blur}px)`}x.drawImage(LAY[key],-1400,-1050);x.filter='none';f();x.restore();
  // dust of light
  for(let i=0;i<9;i++){const u=((t*.05+rnd(i))%1),X=W*rnd(i+9)+Math.sin(t*.6+i)*40,Y=H*(1-u);x.save();x.globalAlpha=.32*win(u,0,1,.25);x.fillStyle='#fffbe0';x.beginPath();x.arc(X,Y,3+rnd(i+4)*5,0,TAU);x.fill();x.restore()}}
-const kid=(t,o)=>mita({...act(t,'mita',1),armL:30+amp('mita',t)*18,armR:34+amp('mita',t)*30,...o});
-const mom=(t,o)=>mama({...act(t,'mama',4),k:KM,seed:4,e:momEyes(t),brow:-.32,m:M('mama',t,.9),ear:.2,...o});
-const momEyes=(t,o=1,ex={})=>eyes(t,4,o,0,{wide:.9,...ex});
+// 手臂固定：43.8／43.4 度就是客戶斜側面圖原本的角度，全片不轉動
+const kid=(t,o)=>mita({...act(t,'mita',1),...o,armL:43.8,armR:43.4,lean:(o.lean||0)+Math.sin(t*1.5)*.5+amp('mita',t)*.8});
+const bun=(t,o)=>qq({...act(t,'qq',3),...o});
+const mom=(t,o)=>mama({...act(t,'mama',4),k:KM,seed:4,e:momEyes(t),m:M('mama',t,.9),...o});
+const momEyes=(t,o=1,ex={})=>{const e=eyes(t,4,o,0,{...ex});e.o=e.o<.6?0:1;return e};
 function sparkle(X,Y,r,a){if(a<=0)return;x.save();x.translate(X,Y);x.scale(a,a);x.fillStyle='#fff6bf';x.strokeStyle='#f0b93c';x.lineWidth=2;x.beginPath();for(let i=0;i<8;i++){const q=i%2?r*.28:r,u=i*TAU/8;x[i?'lineTo':'moveTo'](Math.cos(u)*q,Math.sin(u)*q)}x.closePath();x.fill();x.stroke();x.restore()}
 function hearts(t,t0,X,Y,n=6){for(let i=0;i<n;i++){const u=(t-t0-i*.32)/2.2;if(u<=0||u>=1)continue;x.save();x.translate(X+(rnd(i)-.5)*230+Math.sin(u*5+i)*18,Y-u*210);const k=(.7+rnd(i+5)*.6)*bk(u*4);x.scale(k,k);x.rotate(Math.sin(t*2+i)*.2);x.globalAlpha=1-ss(u,.6,1);heart(20,['#f7a3ad','#ffc0b0','#f58c9c'][i%3]);x.restore()}}
 // title over the park, the new car drives through
@@ -39,9 +41,9 @@ function s1(t){const a=S('s1a'),b=S('s1b'),e=E('s1b'),cu=t>b-.25&&t<e+.25;
  if(cu)setCam(mix(215,235,ss(t,b,e)),-375,mix(1.55,1.72,ss(t,b-.2,e)));else if(t<b)setCam(mix(-150,-60,ss(t,a-1,E('s1a'))),-330,mix(1.16,1.24,ss(t,a-1,E('s1a'))));else setCam(0,-315,mix(1.12,1.05,ss(t,e,e+2)));
  scene(t,cu?4:0,()=>{const qa=amp('qq',t),jq=(win(t,a-.1,a+1.6)+win(t,e+.2,T.cut2+1,.2)*.8)*Math.abs(Math.sin((t-a)*TAU*1.15))*24;
   const w=go(t,2.4,a-.1,900,330,2.6);
-  qq({...act(t,'qq',3),x:-345,k:K,hop:jq,remote:1,armR:78+Math.sin(t*3)*5+qa*8,armL:t<a+1.7?112+Math.sin(t*9)*14:58+qa*18,e:eyes(t,3,1,0,{happy:(t>a+.1&&t<a+.9)||t>e+.4?1:0}),m:M('qq',t,1,t>e+.4?.55:0),blush:.25,ear:.4,head:act(t,'qq',3).head+3});
+  qq({...act(t,'qq',3),x:-345,k:K,hop:jq,remote:1,armR:80,armL:61,e:eyes(t,3,1,0,{happy:(t>a+.1&&t<a+.9)||t>e+.4?1:0}),m:M('qq',t,1,t>e+.4?.55:0),blush:.25,ear:.4,head:act(t,'qq',3).head+3});
   const ex=ss(t,b-.15,b+.2)*(1-ss(t,e-.1,e+.5)),want=ss(t,S('s1b')+dW('s1b',5),e),aft=ss(t,e+.5,e+1.2),jm=ex*(1-want)*Math.abs(Math.sin((t-b)*TAU*1.3))*20;
-  kid(t,{...w,flip:1,turn:.85,hop:w.hop+jm,armL:mix(34,96,ex*(1-want*.55))+Math.sin(t*10)*6*ex*(1-want),armR:mix(34,100,ex*(1-want*.55))-Math.sin(t*10)*6*ex*(1-want),
+  kid(t,{...w,flip:1,turn:.85,hop:w.hop+jm,
    e:eyes(t,1,1,-.25*want-.25*aft,{wide:.9*ex}),ear:mix(.6*(ex+.3),-.55,aft),brow:-.45*want*(1-aft)-.55*aft,m:M('mita',t,mix(1,-.35,aft),ex*.2),head:mix(-3,6,Math.max(want*.5,aft)),hdx:3,blush:.12+.2*ex});
   if(ex>.05)for(let i=0;i<5;i++){const u=((t*1.2+i*.37)%1);sparkle(330+[-215,-175,190,215,-10][i],-[560,300,500,330,660][i],20,Math.sin(u*Math.PI)*ex)}
   if(!cu||1)car({...carPath(t),k:1.12,t})},{p:14})}
@@ -54,11 +56,11 @@ function s2(t){const st=T.cut2,a=S('s2a'),b=S('s2b'),c1=S('s2c'),en=E('s2a')+.35
  room(t,'living',0,()=>{const sg=win(t,st+.9,st+2.2,.4),look=ss(t,b-.6,b),mw=go(t,en,b-.25,1180,285,1.9),yes=win(t,c1-.05,E('s2c')+.2,.15);
   kid(t,{x:-300,y:SITY,sit:1,turn:mix(mix(0,.2,Math.sin(t*.8)*.5+.5),1,look),armL:28+amp('mita',t)*34,armR:30+amp('mita',t)*26,head:mix(7,1,look)+Math.sin(t*1.3)*1.6+yes*Math.sin((t-c1)*9)*4,hdy:mix(6,1,look)+sg*4-sg*3,sq:sg*.02,ear:mix(-1,-.45,look),
    e:eyes(t,1.6,mix(.74,.92,look),-.85+.35*look),brow:-1+.2*look,m:M('mita',t,-.75,sg*.18)});
-  if(t>en-.1){const am=amp('mama',t),ln=ss(t,b-.3,b+.2);mom(t,{...mw,flip:1,hop:mw.hop*.5,lean:ln*5,head:-2+ln*5+Math.sin(t*1.7)*1.2+am*2,hL:[mix(84,112,ln),mix(338,318,ln)],hR:[mix(214,236,ln)+am*8,mix(338,300,ln)-am*16],m:M('mama',t,.6)})}})}
+  if(t>en-.1){const am=amp('mama',t),ln=ss(t,b-.3,b+.2);mom(t,{...mw,flip:1,hop:mw.hop*.5,lean:ln*5,head:-2+ln*5+Math.sin(t*1.7)*1.2+am*2,m:M('mama',t,.6)})}})}
 function pair(t,o={}){ // Mita and Mama side by side on the sofa
  const am=amp('mama',t),pat=o.pat||0,hug=o.hug||0;
- kid(t,{x:-185,y:SITY,sit:1,turn:1,...o.m});
- mom(t,{x:150,y:14,flip:1,sit:1,arm:1.3,hR:[322+Math.sin(t*5)*pat*5,316-Math.abs(Math.sin(t*5))*pat*9],hL:[mix(112,78,am),mix(344,296,am),1],lean:hug*4,head:1+am*2.5+Math.sin(t*1.3)*1.4+hug*4,...o.a})}
+ kid(t,{x:-210,y:SITY,sit:1,turn:1,...o.m});
+ mom(t,{x:o.mx||178,y:4,k:1.2,flip:1,sit:1,lean:Math.sin(t*.9)*.5-hug*1.5,head:am*2.2+Math.sin(t*1.3)*1.2+hug*2.5+pat*Math.sin(t*4)*.8,...o.a})}
 function s3(t){const st=T.cut3,a=S('s3a'),b=S('s3b'),c1=S('s3c'),d=S('s3d'),f=S('s3e');
  const no=b+dW('s3b',LN.s3b.v.length-13),b2=b+dW('s3b',7);
  if(t<b-.3)setCam(0,-400,mix(1.24,1.32,ss(t,st,E('s3a'))));else if(t<c1-.25)setCam(0,-405,mix(1.32,1.14,ss(t,b-.3,b+.5)));
@@ -86,20 +88,19 @@ function toys(t){x.save();x.translate(SHX,SHY);
  // kite
  x.save();x.translate(352,455);x.rotate(.2);sh(()=>{x.moveTo(0,-62);x.lineTo(48,-6);x.lineTo(0,64);x.lineTo(-48,-6);x.closePath()},'#a7d3a0',3.2);x.beginPath();x.moveTo(0,-62);x.lineTo(0,64);x.moveTo(-48,-6);x.lineTo(48,-6);x.lineWidth=2.4;x.stroke();heart(15,'#fff1ee',0);x.restore();x.restore()}
 function table(X,Y,w=300){x.save();x.translate(X,Y);shadow(w*.62);for(const d of[-1,1])sh(()=>{x.moveTo(d*w*.36-12,-150);x.lineTo(d*w*.36+12,-150);x.lineTo(d*w*.40+9,0);x.lineTo(d*w*.40-9,0);x.closePath()},'#d9a978',3.4);sh(()=>x.ellipse(0,-146,w/2,34,0,0,TAU),'#cf9c69',3.6);sh(()=>x.ellipse(0,-158,w/2,34,0,0,TAU),lg('#f7dbb0','#e8bf8c',-192,-124),3.6);x.restore()}
-function s4(t){const st=T.cut4,mx=-150,px=mx+172,ty=10;setCam(mix(-30,20,ss(t,st,T.cut4b)),mix(-345,-360,ss(t,st,T.cut4b)),mix(1.2,1.42,ss(t,st,T.cut4b)));
- room(t,'bed',2,()=>{toys(t);let arm=44,ho=0,sq=0,hp=0;const hits=[1.35,2.55,3.75];const fall=[];
-  hits.forEach((h,i)=>{const u=t-st-h;if(u>-.75&&u<.45){const up=ss(u,-.75,-.25)*(1-ss(u,.1,.45));arm=44+up*62;ho=u<0?1:0}if(u>=0&&u<.3)fall.push(u/.3);if(u>.3)sq=Math.max(sq,Math.exp(-(u-.3)*6)*Math.abs(Math.cos((u-.3)*14))*.10);if(u>.25&&u<1)hp=1});
-  const done=t>st+4.05;const th=(90-arm)*D,hx=mx+K*(194.5+Math.cos(th)*99-147),hy=20+K*(238+Math.sin(th)*99-490);
-  kid(t,{x:mx,y:20,turn:.9,armR:arm,armL:done?108+Math.sin(t*11)*10:36,hop:done?Math.abs(Math.sin((t-st-4.05)*TAU*1.3))*18:0,head:done?-3:3+Math.sin(t*2)*1.5,ear:.7,blush:.2,e:done?{o:1,happy:1}:eyes(t,1,1,0,{wide:.4}),m:{o:done?.7:hp?.3:0,s:1}});
-  table(px+30,46,330);piggy({X:px+30,Y:-112,k:1.12,sq});
-  if(ho&&arm>50)coin(hx+4,hy-26,21,0);
-  for(const u of fall)coin(mix(px+36,px+40,u),mix(-345,-252,u*u),21*(u>.8?1-(u-.8)*3:1),u*5);
-  hits.forEach((h,i)=>{const u=(t-st-h-.3)/.7;if(u>0&&u<1)for(let j=0;j<5;j++){const a=-TAU/4+(j-2)*.5;sparkle(px+36+Math.cos(a)*(40+u*70),-275+Math.sin(a)*(30+u*70),15,Math.sin(u*Math.PI))}})})}
+function s4(t){const st=T.cut4,mx=-170,px=mx+262,hx=mx+146,hy=-218,ty=10;setCam(mix(-20,40,ss(t,st,T.cut4b)),mix(-345,-345,ss(t,st,T.cut4b)),mix(1.2,1.4,ss(t,st,T.cut4b)));
+ room(t,'bed',2,()=>{toys(t);const hits=[1.35,2.55,3.75];let sq=0,nod=0,joy=0,cn=[];
+  hits.forEach((h,i)=>{const u=t-st-h;if(u>-1&&u<.42)cn.push(u);if(u>-.25&&u<.6)nod=Math.max(nod,win(t,st+h-.25,st+h+.6,.25));if(u>.4)sq=Math.max(sq,Math.exp(-(u-.4)*6)*Math.abs(Math.cos((u-.4)*14))*.10);if(u>.4&&u<1)joy=1});
+  const done=t>st+4.2;
+  kid(t,{x:mx,y:20,turn:.9,hop:done?Math.abs(Math.sin((t-st-4.2)*TAU*1.3))*16:0,head:done?-2:2+nod*4,ear:.7,blush:.2,e:done||joy?{o:1,happy:1}:eyes(t,1,1,0,{wide:.3}),m:{o:done?.7:joy?.35:0,s:1}});
+  table(px,46,330);piggy({X:px,Y:-112,k:1.12,sq});
+  for(const u of cn){if(u<0){const a=bk((u+1)/.35);coin(hx,hy-8,20*a+.01,0)}else{const q=u/.42,Y=mix(hy-8,-240,q)-Math.sin(q*Math.PI)*120;coin(mix(hx,px+5,q),Y,20*(q>.9?1-(q-.9)*6:1),u*9)}}
+  hits.forEach((h,i)=>{const u=(t-st-h-.4)/.7;if(u>0&&u<1)for(let j=0;j<5;j++){const a=-TAU/4+(j-2)*.5;sparkle(px+6+Math.cos(a)*(40+u*70),-265+Math.sin(a)*(30+u*70),15,Math.sin(u*Math.PI))}})})}
 const BL=[[-74,0,3,0,.5],[0,0,0,0,.9],[74,0,2,0,1.3],[-38,1,1,0,1.8],[38,1,4,0,2.25],[0,2,5,0,2.8],[0,3,0,1,3.6]];
 function s4b(t){const st=T.cut4b,a=S('s4a'),k=ss(t,a-.5,a+.1);setCam(mix(0,150,k),mix(-250,-300,k),mix(1.18,1.5,k));
  room(t,'bed',2.5,()=>{toys(t);const ph=(t-st)*TAU*.9;let la=0,lb=0;BL.forEach((q,i)=>{const w=win(t,st+q[4]-.45,st+q[4]+.25,.2);if(i%2)lb=Math.max(lb,w);else la=Math.max(la,w)});const yay=ss(t,st+3.75,st+4);
-  qq({...act(t,'qq',3),x:-285,y:14,k:K,kneel:1,armR:mix(58,84,lb)+yay*Math.sin(t*10)*6+yay*34,armL:mix(50,112,yay),e:eyes(t,3,1,0,{happy:yay>.5||win(t,st+1,st+2.4,.05)>.5?1:0}),m:{o:yay*.6*(1-k*.6)+.12*lb,s:1},blush:.25,ear:.3,head:act(t,'qq',3).head+2+Math.sin(ph)*2});
-  kid(t,{x:290,y:26,sit:1,flip:1,turn:mix(.9,.12,ss(t,a-.35,a+.15)),armR:mix(38,82,la)+amp('mita',t)*28*k,armL:mix(34,60,la*.4)+yay*(1-k)*40+k*34+k*amp('mita',t)*24,head:Math.sin(ph+1)*2-k*2,ear:.7,blush:.2,e:eyes(t,1,1,0,{wide:.2,happy:(yay>.5&&t<a-.3)||t>E('s4a')+.1?1:0}),m:M('mita',t,1,yay&&t<a-.1?.5:t>E('s4a')+.1?.5:0)});
+  qq({...act(t,'qq',3),x:-285,y:14,k:K,kneel:1,armR:61,armL:61,hop:yay*(1-k)*Math.abs(Math.sin(t*TAU*1.2))*10,lean:lb*2.5,e:eyes(t,3,1,0,{happy:yay>.5||win(t,st+1,st+2.4,.05)>.5?1:0}),m:{o:yay*.6*(1-k*.6)+.12*lb,s:1},blush:.25,ear:.3,head:act(t,'qq',3).head+2+Math.sin(ph)*2});
+  kid(t,{x:290,y:26,sit:1,flip:1,lean:-la*2,hop:yay*(1-k)*Math.abs(Math.sin(t*TAU*1.2+1))*8,turn:mix(.9,.12,ss(t,a-.35,a+.15)),armR:mix(38,82,la)+amp('mita',t)*28*k,armL:mix(34,60,la*.4)+yay*(1-k)*40+k*34+k*amp('mita',t)*24,head:Math.sin(ph+1)*2-k*2,ear:.7,blush:.2,e:eyes(t,1,1,0,{wide:.2,happy:(yay>.5&&t<a-.3)||t>E('s4a')+.1?1:0}),m:M('mita',t,1,yay&&t<a-.1?.5:t>E('s4a')+.1?.5:0)});
   x.save();x.translate(0,52);x.save();x.translate(0,2);shadow(150);x.restore();const s=72;BL.forEach((q,i)=>{const u=(t-st-q[4])/.38;if(u<-.02)return;const v=cl(u),bn=v<1?-(1-v*v)*150:-Math.abs(Math.sin((u-1)*7))*7*Math.exp(-(u-1)*3);block(q[0],-q[1]*s+bn,s-2,q[2],q[3],(1-v)*(i%2?.3:-.3))});x.restore();
   block(-120,150,64,5,0,.1);block(150,150,60,1,1);ball(560,120,54,t*.2);
   if(yay)for(let i=0;i<6;i++){const u=(t-st-3.7-i*.07)/.9;if(u>0&&u<1)sparkle(Math.cos(i)*(60+u*90),-230-Math.abs(Math.sin(i*2))*80-u*50,18,Math.sin(u*Math.PI))}})}
