@@ -11,6 +11,6 @@
 #gr-skip{background:#6b7f99;font-size:3.4vmin;padding:1.6vmin 3.4vmin}.gr-row button:focus{outline:1vmin solid #ffd84a;outline-offset:.4vmin}
 #gr-bub{position:fixed;left:3vmin;bottom:16vmin;z-index:1500;display:flex;align-items:center;gap:1.4vmin;background:#fff;color:#1f4f9a;border:.6vmin solid #ffc23a;border-radius:99px;padding:.8vmin 3.4vmin .8vmin 1vmin;font-size:5vmin;font-weight:900;pointer-events:none;opacity:0;transform:translateY(3vmin);transition:opacity .2s,transform .2s}
 #gr-bub.gr-on{opacity:1;transform:none}#gr-bub img{width:9vmin;height:9vmin;object-fit:contain}
-#gr-try{position:fixed;left:50%;top:122px;transform:translateX(-50%);z-index:45;display:flex;gap:6px;align-items:center;background:#7a3cc8;color:#fff;border:3px solid #fff;border-radius:99px;padding:6px 12px;font-weight:900;font-size:15px;white-space:nowrap}
+#gr-try{width:max-content;max-width:96vw;flex-wrap:wrap;justify-content:center;position:fixed;left:50%;top:122px;transform:translateX(-50%);z-index:45;display:flex;gap:6px;align-items:center;background:#7a3cc8;color:#fff;border:3px solid #fff;border-radius:26px;padding:6px 12px;font-weight:900;font-size:15px;white-space:nowrap}
 #gr-try button{border:0;border-radius:99px;background:#fff;color:#7a3cc8;font-weight:900;font-size:15px;padding:5px 9px;cursor:pointer}.brave-overlay #gr-try{display:none}
 @media(max-width:480px){.gr-in{gap:3vmin}#gr-try span{display:none}}
