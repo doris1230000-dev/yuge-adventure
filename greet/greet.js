@@ -101,8 +101,12 @@
     if (!document.body || !A() || !SH()) return setTimeout(start, 200); hook(); setInterval(watch, 250); var n = 0, t = setInterval(function () { daily(); if (greeted) clearInterval(t); }, 400);
     document.addEventListener('pointerdown', function u() { document.removeEventListener('pointerdown', u, true); if (!busy && !cur) SH().Voice.unlock(); }, true);
     if (!window.BRAVE_UNLOCK_ALL) return; // 測試網址：隨時試玩各種招呼
-    var b = document.createElement('div'); b.id = 'gr-try'; b.innerHTML = '<span>👋 生活用語試玩</span>' + [['good_morning', '早上'], ['good_afternoon', '下午'], ['good_evening', '晚上'], ['goodbye', '再見'], ['good_night', '晚安']].map(function (x) { return '<button type="button" data-id="' + x[0] + '">' + x[1] + '</button>'; }).join(''); document.body.appendChild(b);
-    b.addEventListener('click', function (e) { var id = e.target.dataset.id; if (id) (/bye|night/.test(id) ? bye : greet)(id); });
+    var b = document.createElement('div'); b.id = 'gr-try'; b.innerHTML = '<span>👋 生活用語試玩</span>' + [['good_morning', '早上'], ['good_afternoon', '下午'], ['good_evening', '晚上'], ['goodbye', '再見'], ['good_night', '晚安']].map(function (x) { return '<button type="button" data-id="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '<button type="button" data-v="lauren">🔊 聽 Lauren</button><button type="button" data-v="boy">🔊 聽男孩</button>'; document.body.appendChild(b);
+    b.addEventListener('click', function (e) { var id = e.target.dataset.id, v = e.target.dataset.v, t = e.target, old = t.textContent;
+      if (v) { // 比較兩種聲音：同樣三句連著播，放不出來會寫在按鈕上
+        if (busy) return; if (A().muted()) return A().toast('遊戲目前是靜音，請先到設定打開聲音'); t.textContent = '播放中…';
+        return ['good_morning', 'lets_go', 'i_did_it'].reduce(function (p, k) { return p.then(function (ok) { return ok && (busy = play0('audio/life/' + v + '/' + k + '.mp3')); }); }, Promise.resolve(true)).then(function (ok) { busy = null; t.textContent = ok ? old : '⚠️ 放不出來'; });
+      } if (id) (/bye|night/.test(id) ? bye : greet)(id); });
   })();
   window.BraveGreet = { greet: greet, bye: function () { return bye(); }, go: go, say: say, isOpen: function () { return !!box; }, _lines: L };
 })();
