@@ -5,7 +5,7 @@
   'use strict';
   var BK = 'bpmf-backup-v1', HERO = 'bpmf-hero-v2', DAYS = 7, SAFE = 6, frozen = false;
   // 不列入備份：備份本身、家長題庫與設定、靜音、測試網址專用紀錄
-  function mine(k) { return /^bpmf-/.test(k) && !/^bpmf-(backup-|bank-|pref-|mute$|preview-)/.test(k); }
+  function mine(k) { return /^bpmf-/.test(k) && !/^bpmf-(backup-|bank-|pref-|mute$|preview-|cloud-)/.test(k); }
   function parse(t) { try { return JSON.parse(t); } catch (e) { return null; } }
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function heroOf(d) { var h = d && parse(d[HERO] || 'null'); return h && h.v === 2 && h.lead && h.mons ? h : null; }
@@ -76,8 +76,8 @@
   function list(lost) {
     tick(); var l = load().list.sort(function (a, b) { return b.at - a.at; }), h = heroOf(snap());
     var c = el('<h2>' + (lost ? '進度好像不見了！' : '找回進度') + '</h2><p>' + (l.length ? '選一份備份，就能回到那個時候。' : '還沒有備份。玩一下之後就會自動備份。') + '</p>' + (h ? '<div class="bk-now">現在：' + info(h) + '</div>' : '') +
-      '<div class="bk-list">' + l.map(function (x) { return '<button type="button" class="bk-row"><b>' + when(x) + '</b>' + (x.kind === 'safe' ? '<i>' + (WHY[x.why] || WHY.drop) + '</i>' : '') + '<span>' + info(heroOf(x.data)) + '</span></button>'; }).join('') + '</div><button type="button" class="bk-back">' + (lost ? '先不要' : '返回') + '</button>');
-    root._put = null; on(c, '.bk-row', function (b, i) { ask(l[i], lost); }); on(c, '.bk-back', close); first(c, l.length ? '.bk-row' : '.bk-back');
+      '<div class="bk-list">' + l.map(function (x) { return '<button type="button" class="bk-row"><b>' + when(x) + '</b>' + (x.kind === 'safe' ? '<i>' + (WHY[x.why] || WHY.drop) + '</i>' : '') + '<span>' + info(heroOf(x.data)) + '</span></button>'; }).join('') + '</div>' + (window.BraveCloud ? '<button type="button" class="bk-pull">從雲端找回</button>' : '') + '<button type="button" class="bk-back">' + (lost ? '先不要' : '返回') + '</button>');
+    root._put = null; on(c, '.bk-row', function (b, i) { ask(l[i], lost); }); on(c, '.bk-pull', function () { window.BraveCloud.pull(); }); on(c, '.bk-back', close); first(c, l.length ? '.bk-row' : window.BraveCloud ? '.bk-pull' : '.bk-back');
   }
   function ask(x, lost) {
     var c = el('<h2>回到這份進度嗎？</h2><p><b>' + when(x) + '</b><br>' + info(heroOf(x.data)) + '</p><p>現在的進度也會先備份，之後還可以換回來。</p><div class="bk-two"><button type="button" class="bk-back">先不要</button><button type="button" class="bk-go">找回這份</button></div>');
@@ -103,7 +103,11 @@
   /* ---------- 啟動 ---------- */
   var b0 = load(), lost0 = !heroOf(snap()) && b0.list.length > 0 && !b0.cleared && !get('bpmf-save-v1');
   if (!lost0) tick();
-  window.BraveKeep = { open: open, gate: gate, before: before, has: function () { return load().list.length > 0; }, list: function () { return load().list; }, _tick: tick };
+  window.BraveKeep = { open: open, gate: gate, before: before, has: function () { return load().list.length > 0 || !!window.BraveCloud; }, list: function () { return load().list; }, _tick: tick,
+    // 給雲端備份用
+    day: day, restore: restore, snap: function () { var d = snap(), h = heroOf(d); return h && !trivial(h) && !frozen ? { data: d, hero: h } : null; },
+    check: function (d) { var o = {}; Object.keys(d).forEach(function (k) { if (mine(k) && typeof d[k] === 'string') o[k] = d[k]; }); return heroOf(o) ? o : null; },
+    ui: { el: function (h) { var c = el(h); root._put = null; return c; }, on: on, first: first, close: close, when: when, info: function (d) { return info(heroOf(d)); } } };
   setInterval(tick, 60000);
   window.addEventListener('pagehide', tick);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') tick(); });
