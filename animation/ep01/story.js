@@ -42,7 +42,7 @@ function stand2(t,o={}){ // the two-shot staging of scene 2
   hL:[104-am*6,300,1],hR:[254+am*6,302,1]});
  const sup=ss(t,E0('s2c')-.6,E0('s2c')-.2),dn=ss(t,S0('s2d')+1.2,E0('s2d')+.3);
  mita({...act(t,'mita',1),x:-250+(o.mx||0),...mitaToy(t,{h:-1,sp:t*mix(3.4,.8,dn),tl:mix(-10,-22,dn)}),armL:mix(toyArm(t,102),82,dn),armR:34+amp('mita',t)*42+sup*16*(1-dn),
-  e:eyes(t,1,mix(1,.8,dn),-.75*dn,{wide:sup*(1-dn)}),brow:-.5*sup-.3*dn,ear:mix(.4,-.9,dn),m:M('mita',t,mix(.3,-.7,dn),sup*(1-dn)*.22),head:act(t,'mita',1).head+mix(3,-4,sup)+dn*5,hdy:dn*4,lean:-sup*3*(1-dn)})}
+  e:eyes(t,1,mix(1,.8,dn),-.75*dn,{wide:sup*(1-dn)}),brow:-.5*sup-.3*dn,ear:mix(.4,-.9,dn),m:(q=>talk('mita',t).on?q:{...q,r:sup*(1-dn),w:.8})(M('mita',t,mix(mix(.35,-.15,ss(t,E0('s2b'),S0('s2c'))),-.7,dn),sup*(1-dn)*.34)),head:act(t,'mita',1).head+mix(3,-4,sup)+dn*5,hdy:dn*4,lean:-sup*3*(1-dn)})}
 function s2(t){const a=S0('s2a'),b=S0('s2b'),c1=S0('s2c'),d=S0('s2d');
  if(t<b-.2){setCam(mix(180,225,ss(t,a-.6,E0('s2a'))),-385,mix(1.55,1.72,ss(t,a-.6,E0('s2a'))));scene(t,3,()=>stand2(t))}
  else if(t<c1-.95){setCam(-205,-385,mix(1.62,1.70,ss(t,b-.2,c1)));scene(t,3,()=>stand2(t))}
