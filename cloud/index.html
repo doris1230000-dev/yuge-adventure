@@ -3,7 +3,7 @@
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#1b3a6b;color:#3b2a1a;font:18px/1.6 system-ui,"PingFang TC","Noto Sans TC",sans-serif;padding:16px}
 main{max-width:520px;margin:auto;background:#fff9e8;border:5px solid #ffc83d;border-radius:24px;padding:20px}h1{font-size:26px;margin:0 0 8px;color:#c4501b;line-height:1.3}p{margin:8px 0}
 button{display:block;width:100%;font:inherit;font-weight:700;border:3px solid #e6c987;border-radius:16px;background:#fff;color:#3b2a1a;padding:12px 16px;margin:10px 0;min-height:54px;text-align:left}button.go{background:#ff9d2e;border-color:#e07b0c;color:#fff;text-align:center}button:disabled{opacity:.6}
-button small{display:block;font-weight:500;font-size:16px}button i{font-style:normal;font-size:14px;background:#2f7d3a;color:#fff;border-radius:99px;padding:2px 10px;margin-left:8px}
+button small{display:block;font-weight:500;font-size:16px}button i{font-style:normal;font-size:14px;background:#2f7d3a;color:#fff;border-radius:99px;padding:2px 10px;margin-left:8px;display:inline-block;white-space:nowrap}
 input{width:100%;font:700 20px/1.4 ui-monospace,monospace;padding:12px;border:3px solid #e6c987;border-radius:14px;text-transform:uppercase}
 .code{background:#fff0c4;border-radius:16px;padding:12px;margin:14px 0;text-align:center}.code b{display:block;font:800 21px/1.5 ui-monospace,monospace;color:#1d4f9c}.err{color:#b3261e;font-weight:700}</style></head>
 <body><main id="m"><h1>讀取中…</h1></main><script src="db.js"></script><script>
@@ -27,7 +27,7 @@ input{width:100%;font:700 20px/1.4 ui-monospace,monospace;padding:12px;border:3p
       else el('p', '點一份，遊戲畫面就會收到。');
       var note = el('p', '', 'err');
       l.forEach(function (x) {
-        var b = el(p ? 'button' : 'p', when(x.at)); if (/-best$/.test(x.d)) { var i = document.createElement(p ? 'i' : 'span'); i.textContent = p ? '最高進度' : '　最高進度'; b.appendChild(i); }
+        var b = el(p ? 'button' : 'p', (x.on ? x.on + '　' : '') + when(x.at)); if (/-best$/.test(x.d)) { var i = document.createElement(p ? 'i' : 'span'); i.textContent = p ? '最高進度' : '　最高進度'; b.appendChild(i); }
         var s = document.createElement('small'); s.textContent = (p ? '' : '　') + '金幣 ' + x.gold + '、怪獸 ' + x.mons + ' 隻、答對 ' + x.correct + ' 題'; b.appendChild(s);
         if (p) b.onclick = function () { m.querySelectorAll('button').forEach(function (z) { z.disabled = true; }); DB.send(p, k, x.d).then(function () { title('送出了！'); el('p', '請看遊戲畫面，按「找回這份」就完成了。'); }, function () { m.querySelectorAll('button').forEach(function (z) { z.disabled = false; }); note.textContent = '沒有送出。請確認網路，或在遊戲上重新顯示 QR Code 再掃一次。'; }); };
       });

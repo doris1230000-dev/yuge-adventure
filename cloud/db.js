@@ -4,6 +4,9 @@
   'use strict';
   var NAME = 'projects/brave-adventure-f2597/databases/(default)/documents', BASE = 'https://firestore.googleapis.com/v1/' + NAME;
   var ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 個字，沒有容易看錯的 I O 0 1
+  var KIND = { tv: '📺 電視', phone: '📱 手機', pad: '📱 平板', pc: '💻 電腦' };
+  // 看瀏覽器資訊判斷是哪一種裝置（只記種類，不記型號）
+  function kind() { var u = navigator.userAgent, m = 'ontouchend' in document; return /Web0S|webOS\.TV|NetCast|Tizen|SMART-?TV|SmartTV|BRAVIA|GoogleTV|Google TV|Android TV|AFT[A-Z]|CrKey|HbbTV|\bTV\b/i.test(u) ? 'tv' : /iPhone|iPod|Android.*Mobile/i.test(u) ? 'phone' : /iPad|Android/i.test(u) || (/Macintosh/.test(u) && m) ? 'pad' : 'pc'; }
   function rnd(n) { var a = new Uint8Array(n), s = ''; crypto.getRandomValues(a); for (var i = 0; i < n; i++) s += ABC[a[i] & 31]; return s; }
   function call(url, opt) {
     var to = new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, 20000); });
@@ -12,10 +15,10 @@
   function post(path, body, keep) { return call(BASE + path, { method: 'POST', body: JSON.stringify(body), keepalive: !!keep, headers: { 'Content-Type': 'application/json' } }); }
   function save(x) {
     var f = x.fields || {}, i = {}; try { i = JSON.parse(f.info.stringValue) || {}; } catch (e) {}
-    return { d: x.name.split('/').pop(), at: +(f.at && f.at.integerValue) || 0, gold: +i.g || 0, mons: +i.m || 0, correct: +i.c || 0, data: f.data && f.data.stringValue };
+    return { d: x.name.split('/').pop(), at: +(f.at && f.at.integerValue) || 0, gold: +i.g || 0, mons: +i.m || 0, correct: +i.c || 0, on: KIND[i.t] || '', data: f.data && f.data.stringValue };
   }
   window.BraveDB = {
-    rnd: rnd,
+    rnd: rnd, kind: kind,
     clean: function (t) { t = String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z2-9]{16}$/.test(t) ? t : null; },
     show: function (k) { return k.match(/.{4}/g).join('-'); },
     put: function (k, slots, info, data, keep) {
