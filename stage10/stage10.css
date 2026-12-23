@@ -1,0 +1,96 @@
+/* 恐龍世界（沿用 stage5 的 s5-*、stage9 的 s9-* 元件樣式；動畫只動 transform／opacity） */
+#dn{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:#17401f;font-family:"Arial Rounded MT Bold",ui-rounded,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#3a2a10;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden}
+#dn.dn-open{display:flex}
+#dn *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#dn img{display:block;-webkit-user-drag:none;pointer-events:none;max-width:none}
+:where(#dn) button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0;margin:0}
+#dn button:focus-visible{outline:6px solid #ffe04a;outline-offset:4px}
+#dn-stage{position:relative;width:1600px;height:900px;flex:none;transform-origin:center;overflow:hidden;border-radius:28px}
+/* 地圖：星星牌蓋在圖上原本畫好的三顆星上面，顯示真正的星數 */
+#dn .s9-tag{min-width:112px;text-align:center;padding:0 8px;font-size:27px;line-height:32px;background:#4a2a12;border-color:#e8c890;color:#8a6a4a}
+#dn .s9-tag i.s9-on{color:#ffd23a}#dn .s9-open .s9-tag{border-color:#ffe04a}#dn .s9-locked .s9-tag{border-color:#b09a80;color:#fff}
+#dn .s9-tip{color:#2f6a24}
+#dn .wm-inmap{top:26px}
+#dn .sc-chest[data-chest=dino4a]{width:208px;height:176px}#dn .sc-chest[data-chest=dino4a] img{width:208px;height:170px}
+.wm-item.wm-dino{background:linear-gradient(#f0a040,#c8641a);box-shadow:0 6px 0 #7e3c0c}
+.wm-item.wm-dino.wm-lock{background:linear-gradient(#b8b8b8,#8a8a8a);box-shadow:0 6px 0 #5a5a5a}
+#wm .wm-dino{flex:1 1 0;min-width:0;padding:10px 6px;font-size:25px;white-space:nowrap}#wm .wm-dino small{font-size:18px}#wm .wm-dino.wm-lock{font-size:22px}
+#dn-enter{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:45;background:linear-gradient(#f0a040,#c8641a);color:#fff;border:4px solid #fff;border-radius:999px;padding:8px 22px;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px #0006}
+.brave-overlay #dn-enter{display:none}
+/* 戰鬥（位置、動作和宇宙世界相同） */
+#dn-say{width:84px;height:84px;border-radius:50%;background:linear-gradient(#ffb84a,#e8861a);border:4px solid #fff;font-size:42px}
+#dn-foefill{height:100%;background:linear-gradient(#ff6a5a,#d83a2a);transition:width .5s}
+#dn .s9-foebox b{color:#fff;background:#3a2410cc;border-radius:99px;padding:0 10px;text-align:center}
+#dn .s5-potion{top:150px}
+#dn-hero{position:absolute;left:70px;top:520px;z-index:3}#dn-hero img{width:250px;height:250px;object-fit:contain}
+#dn-foe{position:absolute;left:1265px;top:480px;z-index:3;transition:opacity .6s,transform .6s}#dn-foe img{width:290px;height:290px;object-fit:contain}
+#dn-hero.s9-attack{animation:s9k-dash .6s;z-index:8}#dn-foe.s9-strike{animation:s9k-strike .6s;z-index:8}
+#dn-hero.s9-hurt img,#dn-foe.s9-hit img{animation:s5k-shake .5s}
+#dn-foe.s9-down{opacity:.15;transform:translateY(40px) rotate(12deg)}
+#dn-msg{position:absolute;left:50%;top:160px;transform:translateX(-50%);z-index:9;opacity:0;background:#fff;border:4px solid #3fa03a;border-radius:999px;padding:6px 30px;font-size:30px;font-weight:900;color:#2a7a2a;white-space:nowrap;pointer-events:none}
+#dn-msg.s9-show{animation:s9k-msg 1.9s forwards}#dn-msg.s9-bad{border-color:#e2405a;color:#c02040}
+#dn-fx{position:absolute;inset:0;pointer-events:none;z-index:9}
+#dn .s5-back{bottom:24px;left:24px;font-size:22px;padding:10px 18px}
+#dn-result .s5-btn{white-space:nowrap;padding:14px 26px!important;font-size:29px!important}
+/* 兩種玩法共用 */
+#dn-game{position:absolute;left:0;top:0;width:1600px;height:0;z-index:5}
+.dn-pick{white-space:nowrap;font-weight:900!important;transition:transform .2s}
+.dn-pick.dn-no{animation:s5k-shake .5s}.dn-pick.dn-ok{transform:scale(1.08)}.dn-pick.dn-hint,.dn-item.dn-hint img{box-shadow:0 0 0 9px #ffe04a}.dn-pick.dn-hint{animation:s9k-hint .5s 6 alternate}
+/* 恐龍快跑 */
+#dn-road{position:absolute;left:0;top:776px;width:1800px;height:30px;background:repeating-linear-gradient(90deg,#b98a4a 0 60px,#e2b873 60px 200px);border-radius:14px;animation:dnk-road .85s linear infinite}#dn-road.dn-stop{animation-play-state:paused}
+@keyframes dnk-road{to{transform:translateX(-200px)}}
+.dn-item{position:absolute;left:0;top:285px;width:150px;height:150px;will-change:transform}
+.dn-item img{width:150px;height:150px;padding:14px;object-fit:contain;background:#fffdf4;border:7px solid #b5783c;border-radius:34px;transition:transform .35s,opacity .35s}
+.dn-item.dn-fade img{opacity:0}.dn-item.dn-eaten img{transform:translateY(60px) scale(.15);opacity:0}.dn-item.dn-bad img{border-color:#e2405a;transform:scale(.8) rotate(20deg);opacity:0}
+#dn-runner{position:absolute;left:350px;top:520px;width:270px;height:270px}#dn-runner>div{position:absolute;inset:0;animation:dnk-trot .45s ease-in-out infinite alternate}
+#dn-runner .dn-mount{position:absolute;left:10px;top:20px;width:250px;height:250px;object-fit:contain}#dn-runner .dn-rider{position:absolute;left:22px;top:-66px;width:140px;height:168px;object-fit:contain}
+#dn-runner.dn-air{animation:dnk-jump .85s cubic-bezier(.4,0,.6,1)}
+@keyframes dnk-trot{to{transform:translateY(-9px)}}@keyframes dnk-jump{35%,60%{transform:translateY(-175px)}}
+#dn-jump{position:absolute;left:810px;top:560px;width:300px;height:120px;border-radius:60px;background:linear-gradient(#ff9a3a,#e2601a)!important;border:6px solid #fff!important;color:#fff;font-size:52px}
+/* 修吊橋 */
+#dn-word{position:absolute;left:0;width:1600px;top:206px;display:flex;justify-content:center;align-items:center;gap:26px}#dn-word img{width:196px;height:196px;object-fit:contain;background:#fffdf4;border-radius:34px;padding:16px}
+#dn-word p{display:flex;gap:10px;margin:0 0 10px}#dn-word b{width:92px;height:96px;line-height:84px;text-align:center;border-radius:22px;background:#fffdf4;border:5px solid #b5783c;font-size:66px;color:#2a5aa0}
+#dn-word p:first-child b{background:#2f8f2a;border-color:#fff;color:#fff}/* 上排：正確單字，和下排一格對一格 */
+#dn-word .dn-hole{border-style:dashed;border-color:#e2405a;color:#e2405a}#dn-word .dn-full{border-color:#3fa03a;color:#2a7a2a}
+#dn-abc{position:absolute;left:0;width:1600px;top:432px;display:flex;justify-content:center;gap:28px}#dn-abc button{width:132px;height:132px;border-radius:32px;background:linear-gradient(#ffb84a,#e8861a);border:6px solid #fff;color:#fff;font-size:76px;line-height:100px}
+#dn-bridge{position:absolute;left:360px;top:690px;width:880px;height:44px;border-top:0;display:flex;gap:10px;padding:0 10px}#dn-bridge:before{content:"";position:absolute;left:0;right:0;top:-70px;height:62px;border:9px solid #8a5a2a;border-top-width:7px;border-bottom:0;border-radius:10px}
+#dn-bridge i{flex:1;border:4px dashed #fff;border-radius:12px;background:#3a241055}#dn-bridge i.dn-on{border:5px solid #7a4a1c;background:repeating-linear-gradient(90deg,#c98a48 0 52px,#8a5a2a 52px 58px);animation:dnk-plank .4s}
+@keyframes dnk-plank{0%{transform:translateY(-120px) scale(1.2)}70%{transform:translateY(6px)}}
+#dn-walker{position:absolute;left:310px;top:540px;width:130px;height:160px;object-fit:contain;transition:transform 1s linear}#dn-walker.dn-go{transform:translateX(830px)}
+.dn-spell{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}.dn-spell img{width:84px;height:84px;object-fit:contain;margin-right:12px}
+.dn-spell b{min-width:50px;height:74px;line-height:66px;text-align:center;font-size:62px;color:#2a5aa0;border-bottom:7px solid #0000}.dn-spell .dn-got{color:#2f9a2a}.dn-spell .dn-cur{color:#e2405a;border-color:#ffb21e}
+#dn-act{position:absolute;left:940px;top:600px;width:300px;height:116px;border-radius:58px;background:linear-gradient(#ff9a3a,#e2601a)!important;border:6px solid #fff!important;color:#fff;font-size:46px}
+.dn-e0{--e:#ffd34d}.dn-e1{--e:#8fe06a}.dn-e2{--e:#8ad2ff}.dn-e3{--e:#ffb0d0}
+/* 火山大砲 */
+#dn-balls b{position:absolute;top:240px;width:84px;height:84px;line-height:74px;text-align:center;border-radius:50%;border:6px solid #7a4a1c;background:var(--e);font-size:54px;color:#4a2c10;z-index:3}#dn-balls b.dn-in{transition:transform .4s ease-in,opacity .15s .33s;opacity:0}
+#dn-vol{position:absolute;left:480px;top:478px;width:440px;height:305px;transform-origin:50% 100%}#dn-vol img{width:440px;height:305px}#dn-vol.dn-gulp{animation:dnk-gulp .35s .25s}#dn-vol.dn-shake{animation:dnk-shake .16s linear infinite alternate}
+@keyframes dnk-gulp{50%{transform:scale(1.1,.9)}}@keyframes dnk-shake{from{transform:translateX(-5px) rotate(-1deg)}to{transform:translateX(5px) rotate(1deg)}}
+#dn-power{position:absolute;left:396px;top:390px;width:64px;height:370px;opacity:0;transition:opacity .2s}#dn-power.dn-on{opacity:1}#dn-power i{position:absolute;inset:0;border-radius:32px;border:6px solid #fff;background:linear-gradient(#ff4a3a 0 28%,#ffb21e 28% 62%,#6ac24a 62%)}#dn-power u{position:absolute;left:-14px;bottom:8px;width:92px;height:20px;border-radius:10px;background:#fff;border:4px solid #3a2410}
+#dn-shot{position:absolute;left:560px;top:440px;width:280px;text-align:center;font-size:90px;line-height:110px;font-weight:900;color:#fff4c0;text-shadow:0 0 10px #ff5a1e,0 0 24px #ff5a1e,0 4px 0 #c8321a;z-index:6}#dn-shot.dn-go{animation:dnk-shot .8s linear forwards}
+@keyframes dnk-shot{45%{transform:translate(340px,-190px) scale(1.25)}100%{transform:translate(710px,130px) scale(.7)}}
+/* 恐龍漂流 */
+#dn-river{position:absolute;left:328px;top:300px;width:930px;height:420px;overflow:hidden;border-radius:36px;border:8px solid #e8cf98;background:linear-gradient(#5cc4ee,#2f94d2)}
+#dn-wave{position:absolute;left:0;top:0;width:2790px;height:420px;background:url(img/river.webp) 0 0/1860px 420px repeat-x;animation:dnk-river 9s linear infinite}@keyframes dnk-river{to{transform:translateX(-1860px)}}
+#dn-lines{position:absolute;left:0;top:137px;width:100%;height:140px;border:solid #ffffff80;border-width:5px 0}
+#dn-raft{position:absolute;left:78px;top:2px;width:150px;height:134px;padding:0;border:0!important;background:none!important;transition:transform .22s ease-out;z-index:3}#dn-raft span{position:absolute;inset:0;animation:dnk-trot .7s ease-in-out infinite alternate}#dn-raft.dn-no{animation:none}#dn-raft.dn-no span{animation:s5k-shake .5s}
+#dn-raft img{position:absolute;left:30px;top:-14px;width:112px;height:112px;object-fit:contain}#dn-raft #dn-wood{left:-24px;top:68px;width:198px;height:51px}
+#dn-float>div{position:absolute;left:0;width:110px;height:106px;text-align:center;font-weight:900}.dn-let{border-radius:50%;background:#fffdf4;border:7px solid #ffb21e;font-size:70px;line-height:84px;color:#2a5aa0}.dn-let.dn-lit{box-shadow:0 0 0 9px #ffe04a}.dn-rock{border-radius:46% 54% 40% 44%/58% 62% 38% 42%;background:linear-gradient(150deg,#b9b3aa 30%,#7d766d);border:6px solid #59534b}
+#dn-float>.dn-gone,#dn-float>.dn-ate{opacity:0;transition:opacity .3s}
+/* 長頸龍長高高 */
+#dn-tree{position:absolute;left:640px;top:150px;width:460px;height:620px}#dn-tree img{width:460px;height:620px}
+#dn-fruit{position:absolute;left:714px;top:262px;width:54px;height:60px;transition:transform .3s,opacity .3s}#dn-fruit.dn-gone{transform:translateX(-30px) scale(.2);opacity:0}
+#dn-long{position:absolute;left:290px;top:531px;width:360px;height:239px;transform-origin:50% 100%;z-index:2}#dn-long.dn-swing{animation:dnk-swing .7s}@keyframes dnk-swing{30%{transform:rotate(-10deg)}65%{transform:rotate(24deg)}}
+#dn-body{position:absolute;left:0;top:0;width:360px;height:239px}#dn-clip{position:absolute;left:308px;top:-294px;width:52px;height:312px;overflow:hidden}
+#dn-neck{position:absolute;left:0;top:0;width:52px;height:312px}#dn-head{position:absolute;left:307px;top:-93px;width:110px;height:113px}#dn-neck,#dn-head{transition:transform .4s cubic-bezier(.3,1.4,.6,1)}
+.dn-neck #dn-abc{left:985px;width:310px;top:410px;flex-wrap:wrap;gap:22px}
+@media (prefers-reduced-motion:reduce){#dn-wave,#dn-raft span,#dn-road,#dn-runner>div{animation:none}}
+/* 玩法介紹 */
+#dn-how{background:#17401fe6}#dn-how .s9-howcard h2{color:#a8501a}#dn-how .s9-demo>div{background:#f3f8dc;border-color:#a8cc78}#dn-how .s9-demo b{background:#4f8a2c}
+.dn-card.dn-ok{border-color:#3fa03a!important;transform:scale(1.06)}.dn-card.dn-no{border-color:#e2405a!important;animation:s5k-shake .5s}
+.dn-card.dn-hint{border-color:#ffb800!important;box-shadow:0 0 0 9px #ffe04a;animation:s9k-hint .5s 6 alternate}
+/* 大地圖選單多了一排：四個世界一頁放得下（字與間距跟著螢幕高度縮小） */
+#wm .wm-card{padding:min(16px,1.6vh) 30px min(18px,1.8vh)}#wm .wm-card h1{font-size:min(38px,4.2vh);line-height:1.2;margin:0}
+#wm .wm-sec{margin-top:min(9px,1vh)}#wm .wm-sec h2{font-size:min(27px,3vh);line-height:1.2;margin:0 0 min(6px,.6vh)}
+#wm .wm-item{min-height:0;padding:min(9px,1vh) 6px}#wm .wm-item,#wm .wm-item.wm-lock{font-size:min(25px,2.8vh)}#wm .wm-item small{font-size:min(18px,2vh)}
+#wm .wm-row{gap:min(14px,1.5vh) 14px}#wm #wm-close{margin-top:min(14px,1.5vh);padding:min(7px,.8vh) 46px;font-size:min(27px,3vh)}
+@media (min-width:900px){#wm .wm-item{white-space:nowrap}}
