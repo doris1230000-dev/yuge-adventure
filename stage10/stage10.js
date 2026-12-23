@@ -220,14 +220,17 @@
   function bindAct() { $('dn-act').addEventListener('click', function (e) { if (e.detail === 0) act(e); }); focus($('dn-act')); }
   function act(e) { var f = { run: jump, cannon: load, raft: steer }[S.mode]; if (f && !S.busy && !S.over) { SH().sfxUnlock(); f(e); } }
 
+  function art(k, id) { return '<img' + (id ? ' id="' + id + '"' : '') + ' src="' + DIR + k + '.webp" alt="">'; }
+  var warmed; function warm() { if (warmed) return; warmed = ['volcano', 'river', 'raft', 'tree', 'fruit', 'body', 'neck', 'head'].map(function (k) { var i = new Image(); i.src = DIR + k + '.webp'; return i; }); } // 先載好，進關卡才不會閃
+
   /* ---------- 火山大砲：一下一個字母裝進火山，裝滿後看準力量條發射 ---------- */
   function askCannon() {
     S.w = abcWord(7); S.at = 0; S.words = 1; S.t = 0; S.full = 0; spell(); var L = S.w.label.length;
-    $('dn-game').innerHTML = '<div id="dn-balls">' + S.w.label.split('').map(function (c, i) { return '<b class="dn-e' + i % 4 + '" style="left:' + (700 + (i - (L - 1) / 2) * 96 - 42) + 'px">' + c + '</b>'; }).join('') + '</div><div id="dn-vol"><svg viewBox="0 0 360 300"><path d="M10 300L120 40q60 24 120 0l110 260z" fill="#8a5038" stroke="#5a2f1e" stroke-width="8" stroke-linejoin="round"/><path d="M120 40q60 24 120 0l12 30q-16 60-32 14-16 84-40 8-22 60-38-8-20 40-34-14z" fill="#ff8a1e"/><ellipse cx="180" cy="42" rx="60" ry="15" fill="#ffd23a" stroke="#5a2f1e" stroke-width="6"/></svg></div><div id="dn-power"><i></i><u></u></div>' + actBtn('⬇ 裝進去！');
+    $('dn-game').innerHTML = '<div id="dn-balls">' + S.w.label.split('').map(function (c, i) { return '<b class="dn-e' + i % 4 + '" style="left:' + (700 + (i - (L - 1) / 2) * 96 - 42) + 'px">' + c + '</b>'; }).join('') + '</div><div id="dn-vol">' + art('volcano') + '</div><div id="dn-power"><i></i><u></u></div>' + actBtn('⬇ 裝進去！');
     bindAct(); ready(); loop($('dn-vol'), function (dt) { if (S.full !== 1) return; S.t += dt; var u = S.t / 1.5 % 2; S.p = u > 1 ? 2 - u : u; put($('dn-power').lastChild, 0, -S.p * 330); });
   }
   function load() {
-    var b, me = S; if (S.full === 1) return fire(); if (S.full || S.hold) return; S.hold = true; b = $('dn-balls').children[S.at]; b.className += ' dn-in'; put(b, 700 - 42 - parseFloat(b.style.left), 215, ' scale(.5)'); SH().sfx('pop'); say(); S.at++; spell(); $('dn-vol').className = ''; void $('dn-vol').offsetWidth; $('dn-vol').className = 'dn-gulp';
+    var b, me = S; if (S.full === 1) return fire(); if (S.full || S.hold) return; S.hold = true; b = $('dn-balls').children[S.at]; b.className += ' dn-in'; put(b, 700 - 42 - parseFloat(b.style.left), 232, ' scale(.5)'); SH().sfx('pop'); say(); S.at++; spell(); $('dn-vol').className = ''; void $('dn-vol').offsetWidth; $('dn-vol').className = 'dn-gulp';
     after(S.at < S.w.label.length ? 650 : 1000, function () { me.hold = false; if (S.at < S.w.label.length) return; S.full = 1; S.t = 0; $('dn-vol').className = 'dn-shake'; $('dn-power').className = 'dn-on'; $('dn-act').textContent = '🔥 發射！'; msg('越高越強，按下發射！'); });
   }
   function fire() {
@@ -238,7 +241,7 @@
   /* ---------- 恐龍漂流：換水道吃字母拼單字，閃開石頭；撞石頭不扣血，吃錯字母才會 ---------- */
   function askRaft(n) {
     S.w = abcWord(5); S.at = 0; S.words = 1; S.lane = 1; S.col = []; S.speed = 200 + 6 * n; spell();
-    $('dn-game').innerHTML = '<div id="dn-river"><div id="dn-wave"></div><div id="dn-float"></div><button id="dn-raft" class="dn-pick" type="button" aria-label="木筏"><span><i></i><img src="' + img('/game/dino.png') + '" alt=""></span></button></div>';
+    $('dn-game').innerHTML = '<div id="dn-river"><div id="dn-wave"></div><div id="dn-lines"></div><div id="dn-float"></div><button id="dn-raft" class="dn-pick" type="button" aria-label="木筏"><span>' + art('raft', 'dn-wood') + '<img src="' + img('/game/dino.png') + '" alt=""></span></button></div>';
     focus($('dn-raft')); lane(1); ready();
     loop($('dn-river'), function (dt) {
       if (S.done) return; if (!S.col.length) return column();
@@ -267,10 +270,10 @@
   /* ---------- 長頸龍長高高：照著單字點字母，脖子一節一節長高，吃到果子就攻擊 ---------- */
   function askNeck(n) {
     S.w = abcWord(6); S.at = 0; S.words = 1; S.n = n; spell();
-    $('dn-game').innerHTML = '<div id="dn-tree"><svg viewBox="0 0 330 560"><path d="M262 560q26-260 4-470h36q28 220 22 470z" fill="#a8703c" stroke="#6a4220" stroke-width="7"/><g fill="#5fb63c" stroke="#33782a" stroke-width="7"><ellipse cx="252" cy="70" rx="72" ry="50"/><ellipse cx="170" cy="58" rx="74" ry="44"/><ellipse cx="96" cy="66" rx="58" ry="34"/></g></svg><b id="dn-fruit">🍎</b></div><div id="dn-long"><svg id="dn-body" viewBox="0 0 300 210"><path d="M8 150q36-6 58-42 34-62 104-62 86 0 96 66l4 88h-46l-8-46h-74l-8 46h-46l-6-50q-34 26-74 0z" fill="#5fb8e6" stroke="#24617f" stroke-width="7" stroke-linejoin="round"/><g fill="#3a8fbd"><circle cx="150" cy="82" r="13"/><circle cx="192" cy="108" r="10"/><circle cx="118" cy="116" r="9"/></g></svg><div id="dn-neck"></div><svg id="dn-head" viewBox="0 0 130 90"><path d="M12 84V44Q12 8 52 8q24 0 34 18l28 10q12 6 10 22-2 14-18 14H60v12z" fill="#5fb8e6" stroke="#24617f" stroke-width="7" stroke-linejoin="round"/><circle cx="56" cy="34" r="8" fill="#17313f"/><circle cx="59" cy="31" r="3" fill="#fff"/><path d="M84 58q14 6 28-2" fill="none" stroke="#24617f" stroke-width="5" stroke-linecap="round"/></svg></div><div id="dn-abc"></div>';
+    $('dn-game').innerHTML = '<div id="dn-tree">' + art('tree') + '</div>' + art('fruit', 'dn-fruit') + '<div id="dn-long">' + art('body', 'dn-body') + '<div id="dn-clip">' + art('neck', 'dn-neck') + '</div>' + art('head', 'dn-head') + '</div><div id="dn-abc"></div>';
     grow(); neckQ(); ready();
   }
-  function grow() { var h = 40 + 270 * S.at / S.w.label.length; $('dn-neck').style.transform = 'scaleY(' + h / 310 + ')'; put($('dn-head'), 0, -h); }
+  function grow() { var h = 12 + 188 * S.at / S.w.label.length; put($('dn-neck'), 0, 312 - h); put($('dn-head'), 0, -h); } // 脖子往上推出來，不拉長變形
   function neckQ() {
     S.ans = S.w.label[S.at]; var box = $('dn-abc'), f = document.activeElement && document.activeElement.parentNode === box; box.innerHTML = ''; spell();
     picks(S.ans, S.n < 4 ? 3 : 4).forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'dn-pick'; b._k = c; b.textContent = c; b.addEventListener('click', function () { if (free()) letter(b); }); box.appendChild(b); }); if (f) box.firstChild.focus();
@@ -347,7 +350,7 @@
     if (!A() || !A().get() || !SH()) return; if (L >= 1 && L <= 4) LAYER = +L;
     ['BraveSky', 'BraveSky2', 'BraveSky3', 'BraveSky4'].forEach(function (k) { if (window[k]) window[k].close(); }); if ($('s9')) window.BraveMole.close();
     SH().sfxUnlock(); try { SH().Voice.unlock(); } catch (e) {}
-    build(); isOpen = true; document.documentElement.classList.add('brave-overlay'); root.classList.add('dn-open'); fit(); showMap();
+    build(); warm(); isOpen = true; document.documentElement.classList.add('brave-overlay'); root.classList.add('dn-open'); fit(); showMap();
   }
   function close() { if (!isOpen) return; SH().Voice.stop(); S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay'); root.classList.remove('dn-open'); }
   // 設定／背包／夥伴／商店：開啟原本的畫面，關掉後回到恐龍世界
