@@ -229,7 +229,7 @@
   function act(e) { var f = { run: jump, cannon: load, raft: steer }[S.mode]; if (f && !S.busy && !S.over) { SH().sfxUnlock(); f(e); } }
 
   function art(k, id) { return '<img' + (id ? ' id="' + id + '"' : '') + ' src="' + DIR + k + '.webp" alt="">'; }
-  var warmed; function warm() { if (warmed) return; warmed = ['volcano', 'river', 'raft', 'tree', 'fruit', 'body', 'neck', 'head'].map(function (k) { var i = new Image(); i.src = DIR + k + '.webp'; return i; }); } // 先載好，進關卡才不會閃
+  var warmed; function warm() { if (warmed) return; warmed = ['volcano', 'river2', 'raft', 'tree', 'fruit', 'body', 'neck', 'head'].map(function (k) { var i = new Image(); i.src = DIR + k + '.webp'; return i; }); } // 先載好，進關卡才不會閃
 
   /* ---------- 火山大砲：一下一個字母裝進火山，裝滿後看準力量條發射 ---------- */
   function askCannon() {
@@ -246,26 +246,29 @@
     s.id = 'dn-shot'; s.textContent = S.w.label; $('dn-game').appendChild(s); void s.offsetWidth; s.className = 'dn-go'; after(800, function () { s.remove(); strike(EXT ? (n + 1) / 2 : n); }); // 天空之島維持原血量：50／75／100
   }
 
-  /* ---------- 恐龍漂流：換水道吃字母拼單字，閃開石頭；撞石頭不扣血，吃錯字母才會 ---------- */
+  /* ---------- 恐龍漂流（直式，河水往下流）：左右換河道吃字母拼單字，閃開石頭；撞石頭不扣血，吃錯字母才會 ---------- */
   function askRaft(n) {
-    S.w = abcWord(5); S.at = 0; S.words = 1; S.lane = 1; S.col = []; S.speed = 200 + 6 * n; spell();
-    $('dn-game').innerHTML = '<div id="dn-river"><div id="dn-wave"></div><div id="dn-lines"></div><div id="dn-float"></div><button id="dn-raft" class="dn-pick" type="button" aria-label="木筏"><span>' + art('raft', 'dn-wood') + '<img src="' + img('/game/dino.png') + '" alt=""></span></button></div>';
+    S.w = abcWord(5); S.at = 0; S.words = 1; S.lane = 1; S.col = []; S.speed = 128 + 4 * n; spell();
+    $('dn-game').innerHTML = '<div id="dn-river"><div id="dn-wave"></div><div id="dn-lines"></div><div id="dn-float"></div><button id="dn-raft" class="dn-pick" type="button" aria-label="木筏"><span>' + art('raft', 'dn-wood') + '<img src="' + img('/game/dino.png') + '" alt=""></span></button></div><button class="dn-ar" id="dn-left" type="button" tabindex="-1" aria-label="往左">⬅</button><button class="dn-ar" id="dn-right" type="button" tabindex="-1" aria-label="往右">➡</button>';
     focus($('dn-raft')); lane(1); ready();
     loop($('dn-river'), function (dt) {
       if (S.done) return; if (!S.col.length) return column();
       var now = S.col; // 吃到字母時整波清掉（S.col 換成新的），這一波剩下的就不能再碰到
       now.forEach(function (o) {
-        if (S.col !== now) return; o.x -= S.speed * dt; put(o.e, o.x - 55, 0);
-        if (o.l === S.lane && Math.abs(o.x - 150) < 72 && !o.hit) bump(o);
+        if (S.col !== now) return; o.y += S.speed * dt; put(o.e, 0, o.y - 53);
+        if (o.l === S.lane && Math.abs(o.y - 440) < 66 && !o.hit) bump(o);
       });
-      if (S.col === now && now[0].x < -60) { now.forEach(function (o) { o.e.remove(); }); S.col = []; }
+      if (S.col === now && now[0].y > 610) { now.forEach(function (o) { o.e.remove(); }); S.col = []; }
     });
   }
-  function lane(i) { S.lane = Math.max(0, Math.min(2, i)); put($('dn-raft'), 0, S.lane * 140); }
-  function steer(e) { if (!e || e.clientY == null || S.done) return; var r = $('dn-river').getBoundingClientRect(); lane(Math.floor((e.clientY - r.top) / r.height * 3)); }
+  function lane(i) { S.lane = Math.max(0, Math.min(2, i)); put($('dn-raft'), S.lane * 180, 0); $('dn-left').classList.toggle('dn-end', S.lane === 0); $('dn-right').classList.toggle('dn-end', S.lane === 2); }
+  function steer(e) { // 箭頭：換一條；直接點河道：過去那一條
+    if (S.done) return; var a = e.target.closest('.dn-ar'), r; if (a) { SH().sfx('tap'); return lane(S.lane + (a.id === 'dn-left' ? -1 : 1)); }
+    if (!e.target.closest('#dn-river')) return; r = $('dn-river').getBoundingClientRect(); lane(Math.floor((e.clientX - r.left) / r.width * 3));
+  }
   function column() {
     var c = S.w.label[S.at], bad = picks(c, 3).filter(function (x) { return x !== c; }), ls = SH().shuffle([0, 1, 2]), kinds = [c, bad[0], S.l.n % 2 || Math.random() < .5 ? '' : bad[1]]; if (ls[0] === S.lane && Math.random() < .6) ls.reverse();
-    kinds.forEach(function (k, i) { var e = document.createElement('div'); e.className = k ? 'dn-let' + (i === 0 && S.wrongNow >= 2 ? ' dn-lit' : '') : 'dn-rock'; e.textContent = k; e.style.top = (ls[i] * 140 + 15) + 'px'; put(e, 960, 0); $('dn-float').appendChild(e); S.col.push({ e: e, k: k, l: ls[i], x: 1015 }); });
+    kinds.forEach(function (k, i) { var e = document.createElement('div'); e.className = k ? 'dn-let' + (i === 0 && S.wrongNow >= 2 ? ' dn-lit' : '') : 'dn-rock'; e.textContent = k; e.style.left = (ls[i] * 180 + 35) + 'px'; put(e, 0, -113); $('dn-float').appendChild(e); S.col.push({ e: e, k: k, l: ls[i], y: -60 }); });
   }
   function bump(o) {
     o.hit = 1; if (!o.k) { SH().sfx('hit'); msg('撞到石頭了！'); $('dn-raft').classList.add('dn-no'); after(600, function () { $('dn-raft').classList.remove('dn-no'); }); return true; }
@@ -295,7 +298,7 @@
     run: { ask: askRun, name: '恐龍快跑', how: '聽到的單字跑過來，就跳起來吃掉！', d: [['🔊', '聽英文'], ['🦖', '圖片會跑過來'], ['⬆️', '對的就跳起來吃！']] },
     bridge: { ask: askBridge, name: '修吊橋', how: '照著正確的單字，補上字母修橋！', d: [['🔤', '和正確的單字比一比'], ['👆', '選少掉的字母'], ['🌉', '修好就過橋攻擊！']] },
     cannon: { ask: askCannon, name: '火山大砲', how: '把字母裝進火山，轟出去！', d: [['🔤', '按一下裝一個字母'], ['🌋', '裝滿會搖晃'], ['🔥', '越高越強，綠色會被反擊']] },
-    raft: { ask: askRaft, name: '恐龍漂流', how: '照著上面的單字，換水道吃字母！', d: [['🔤', '看上面亮的字母'], ['↕️', '上下換水道去吃'], ['🪨', '小心石頭！']] },
+    raft: { ask: askRaft, name: '恐龍漂流', how: '照著上面的單字，左右移動吃字母！', d: [['🔤', '看上面亮的字母'], ['↔️', '左右換河道去吃'], ['🪨', '小心石頭！']] },
     neck: { ask: askNeck, name: '長頸龍吃果子', how: '照著單字點字母，幫牠長高！', d: [['🔤', '看上面亮的字母'], ['👆', '點一樣的字母'], ['🍎', '長高吃到果子！']] }
   };
   // 每層第 1 關：先看三格玩法圖
@@ -354,8 +357,9 @@
       if (S && S.mode === 'run' && $('dn-jump')) { // 快跑：上＝跳，左右＝再聽一次／藥水
         if (k === 'ArrowUp' && ri !== 2) { $('dn-jump').focus(); return jump(); } side.push($('dn-jump')); g = side; si = -1;
       }
-      if (S && S.mode === 'raft' && $('dn-raft')) { // 漂流：上下＝換水道，左右＝再聽一次／藥水／回地圖
-        if (/Up|Down/.test(k)) { $('dn-raft').focus(); if (!S.busy) lane(S.lane + (k === 'ArrowDown' ? 1 : -1)); return; } side.push($('dn-back'), $('dn-raft')); g = side; si = -1;
+      if (S && S.mode === 'raft' && $('dn-raft')) { // 漂流：左右＝換河道，上下＝再聽一次／藥水／回地圖
+        if (/Left|Right/.test(k)) { $('dn-raft').focus(); if (!S.busy) lane(S.lane + (k === 'ArrowRight' ? 1 : -1)); return; }
+        g = [$('dn-potion'), $('dn-say'), $('dn-raft'), $('dn-back')]; i = g.indexOf(cur); if (i < 0) i = 2; return g[Math.max(0, Math.min(3, i + (k === 'ArrowDown' ? 1 : -1)))].focus();
       }
       if (/Up|Down/.test(k)) return rows[ri < 0 ? (g.length ? 1 : 0) : Math.max(0, Math.min(rows.length - 1, ri + (k === 'ArrowDown' ? 1 : -1)))].focus();
       l = si >= 0 ? side : g;
