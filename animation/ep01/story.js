@@ -78,7 +78,7 @@ function s4(t){const st=T.cut4,a=S0('s4a'),b=S0('s4b'),c1=S0('s4c'),e1=E0('s4c')
  scene(t,bl,()=>{const am=amp('mita',t),shake=win(t,c1+.2,c1+1.5)*Math.sin(t*11)*4;
   qq({...act(t,'qq',3),x:mix(-760,-330,ss(t,st+.5,a+.3)),y:-34,k:K*.93,walk:t*TAU*2,walkAmt:win(t,st+.5,a+.3),armL:120*win(t,b,E0('s4c'))+40*(1-win(t,b,E0('s4c'))),armR:44,e:{o:1,happy:1},m:{o:0,s:1}});
   sheep({...act(t,'sheep',2),x:640,flip:t>turn?1:0,cross:sh>.5?0:1,hop:Math.sin(sh*Math.PI)*22,sq:0,e:eyes(t,2,mix(.8,1,Math.max(sh,ss(t,b,b+1)*.5)),mix(.9,0,Math.max(sh,ss(t,b,c1)*.6)),{wide:sh}),brow:mix(mix(.95,.35,ss(t,b,c1)),-1,sh),ear:mix(-.4,1,sh),m:{o:sh*.34,r:sh,s:-.6*(1-sh)},head:act(t,'sheep',2).head-sh*5,lean:-sh*4,hL:[74,250,-1],hR:[290,246,-1]});
-  mita({...act(t,'mita',1),...g,turn:1,...mitaToy(t,{h:-1,sp:t*4,tl:-10}),armL:toyArm(t,102),armR:36+am*46+(t>b&&t<E0('s4b')?22:0)+(t>c1?ss(t,c1,c1+.3)*52:0),e:eyes(t,1,1,t>a?.32:.15),ear:.8,m:M('mita',t,t<b?.8:.35),head:act(t,'mita',1).head+shake,lean:1.5+am*2})},{p:10})}
+  mita({...act(t,'mita',1),...g,turn:1,...mitaToy(t,{h:-1,sp:t*4,tl:-10}),armL:toyArm(t,102),armR:36+am*46+(t>b&&t<E0('s4b')?22:0)+(t>c1?ss(t,c1,c1+.3)*52:0),e:eyes(t,1,1,t>a?.2:.08),ear:.8,m:M('mita',t,t<b?.8:.35),head:act(t,'mita',1).head+shake,lean:1.5+am*2})},{p:10})}
 function s5(t){const a=S0('s5a'),b=S0('s5b'),c1=S0('s5c'),d=S0('s5d'),st=T.cut5;
  const sorry=ss(t,st+.1,st+1.1)*(1-ss(t,b+1.0,b+2.4)),glad=ss(t,c1+.6,d),am=amp('sheep',t);
  if(t<b-.2)setCam(615,mix(-385,-375,ss(t,a,b)),mix(1.62,1.72,ss(t,st,b)));
@@ -110,7 +110,7 @@ function s6(t){const st=T.cut6,a=S0('s6a'),b=S0('s6b'),c1=S0('s6c'),e1=E0('s6c')
   const no=win(t,b+1.1,E0('s6b'))*Math.sin(t*11)*4;
   mita({...act(t,'mita',1),x:0,y:mix(-60,0,k),k:mix(1.02,K,k),walk:t*TAU*2.1,walkAmt:mv,hop:Math.abs(Math.sin(t*TAU*2.1))*10*mv+wv*Math.abs(Math.sin(t*TAU*.9))*10,...mitaToy(t,{h:-1,sp:t*4.5,tl:-10}),armL:toyArm(t,100),
    armR:wv>.02?mix(60,118+Math.sin(t*TAU*1.9)*20,wv):36+am*40+(t>b&&t<c1?ss(t,b,b+.4)*48:0)+(t>c1?ss(t,c1,c1+.4)*30:0),
-   e:wv>.6&&t>e1+.7||win(t,E0('s6a')-.35,b-.05)>.3?{o:1,happy:1}:eyes(t,1,1,t>b+.9&&t<E0('s6b')?.25:0),ear:.7,blush:.18,m:M('mita',t,1,wv*.75),head:act(t,'mita',1).head+no+wv*Math.sin(t*4)*4})},{p:18})}
+   e:wv>.6&&t>e1+.7||win(t,E0('s6a')-.35,b-.05)>.3?{o:1,happy:1}:eyes(t,1,1,0),ear:.7,blush:.18,m:M('mita',t,1,wv*.75),head:act(t,'mita',1).head+no+wv*Math.sin(t*4)*4})},{p:18})}
 const SH=[[0,s1],[T.cut2,s2],[T.sad,s2sad],[T.cut3,s3],[T.cut4,s4],[T.cut5,s5],[T.play,s5play],[T.play2,s5play],[T.cut6,s6]];
 const XF={1:.7,2:.6,3:.9,4:.8,5:.5,6:.5,7:.35,8:.9};let o1,o2;
 function render(t){t=Math.min(t,TL.total-.001);let i=SH.length-1;while(i&&t<SH[i][0])i--;x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle='#fdf8ec';x.fillRect(0,0,W,H);
