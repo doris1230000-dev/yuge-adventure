@@ -1,6 +1,6 @@
 /* 恐龍世界第一～四層（每層七關、1 個一般寶箱、2 個注音寶箱；存檔 bpmf-dino1-v1～dino4-v1；宇宙世界第四層完成後開放）
  * 戰鬥規則（HP、攻擊、反擊、星星、獎勵、捕捉）和宇宙世界相同；體力用 BraveHP(10)；學習紀錄 src: stage10
- * 玩法（試玩版）：第一層 恐龍快跑｜第二層 恐龍拔河｜第三層 火山大搬家｜第四層 修吊橋（第 7 關四種輪流）。都在 GAMES，答對叫 strike(n)、答錯叫 wrong()
+ * 玩法（試玩版）：第一層 恐龍快跑｜第二層 修吊橋｜第三、四層 兩種輪流。都在 GAMES，答對叫 strike(n)、答錯叫 wrong()
  * 電視效能：動畫只動 transform、opacity，不用 filter／模糊 */
 (function () {
   'use strict';
@@ -81,13 +81,14 @@
     $('dn-tip').textContent = '恐龍世界' + CN[LAYER] + '進度 ' + n + ' / 7'; focus(box.querySelector('.s9-open') || box.firstChild);
   }
   // 進關卡前先看一張單字魔法卡（和前面的世界相同）
-  function gated(l) { var begin = l.n === 1 ? howTo : begin0, wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
+  function gated(l) { var begin = LAYER < 3 && l.n === 1 ? howTo : begin0, wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
 
   function begin0(l) { begin(l); }
 
   /* ---------- 戰鬥（和宇宙世界相同） ---------- */
   function msg(t, bad) { var m = $('dn-msg'); m.textContent = t; m.className = ''; void m.offsetWidth; m.className = 's9-show' + (bad ? ' s9-bad' : ''); }
-  function say() { return SH().Voice.play('audio/lauren/find_' + S.w.key + '.mp3'); }
+  function say() { // 只唸單字（Lauren，和字卡同一批錄音）
+     return SH().Voice.play('audio/english/words/' + S.w.key + '.mp3'); }
   function floatText(t, el) { var f = document.createElement('div'); f.className = 's5-float s5-bad'; f.textContent = t; f.style.left = (el.offsetLeft + el.offsetWidth / 2 - 120) + 'px'; f.style.top = (el.offsetTop - 10) + 'px'; $('dn-fx').appendChild(f); setTimeout(function () { f.remove(); }, 1400); }
   function hud() {
     var h = SH().HP.get(STAGE), r = h.hp / h.max, f = $('dn-hpfill'), pn = window.BravePotion ? window.BravePotion.count() : 0, pb = $('dn-potion'), t = '';
@@ -115,9 +116,9 @@
   var ALIKE = [['cup', 'water', 'milk', 'juice'], ['shoes', 'socks']]; // 太像的圖片不同時出現
   function fill(ws, n, no) { SH().shuffle(words()).forEach(function (x) { if (ws.length < n && (!no || no.indexOf(x.key) < 0) && !ws.some(function (y) { return y.key === x.key || ALIKE.some(function (g) { return g.indexOf(x.key) >= 0 && g.indexOf(y.key) >= 0; }); })) ws.push(x); }); return ws; }
   function em(w) { return '<em>' + w.label + '</em>'; }
-  function find(w) { S.w = w; $('dn-text').innerHTML = 'Find the ' + em(w); }
-  // 一層一種；第四層第 7 關四種輪流
-  function modeOf(l, q) { return ['run', 'tug', 'sort', 'bridge'][LAYER === 4 && l.n === 7 ? q % 4 : LAYER - 1]; }
+  function find(w) { S.w = w; $('dn-text').innerHTML = em(w); }
+  // 第一層快跑、第二層修吊橋；第三、四層每關輪流，第四層第 7 關每題輪流
+  function modeOf(l, q) { return LAYER < 3 ? ['run', 'bridge'][LAYER - 1] : ['run', 'bridge'][(LAYER === 4 && l.n === 7 ? q : l.n - 1) % 2]; }
   function ask() { var m = modeOf(S.l, S.q++); S.wrongNow = 0; S.busy = true; S.mode = m; $('dn-game').className = 'dn-' + m; if (LAYER === 4 && S.l.n === 7) msg(GAMES[m].how); GAMES[m].ask(S.l.n); }
   // 唸完題目才能作答
   function ready() { var me = S; say(); return wait(900).then(function () { if (me !== S) return; S.busy = false; focusCard(); }); }
@@ -182,43 +183,6 @@
     good('好吃！'); wait(800).then(function () { if (me === S) strike(2); });
   }
 
-  /* ---------- 恐龍拔河：聽到的和圖片一不一樣？答對拉過來一格，拉三格就贏 ---------- */
-  function askTug() {
-    S.pull = 0; S.words = PULLS;
-    $('dn-game').innerHTML = '<div id="dn-pic"></div><div id="dn-yn"><button class="dn-pick dn-yes" type="button"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14"/></svg>一樣</button><button class="dn-pick dn-nope" type="button"><svg viewBox="0 0 40 40"><path d="M8 8l24 24M32 8L8 32"/></svg>不一樣</button></div><div id="dn-rope"><i></i><i></i><i></i><b>🚩</b></div>';
-    [].forEach.call($('dn-yn').children, function (b, i) { b._k = i ? 'no' : 'yes'; b.addEventListener('click', function () { if (free()) tug(b); }); }); tugQ();
-  }
-  var PULLS = 3;
-  function rope() { $('dn-rope').lastChild.style.transform = 'translateX(' + (-S.pull * 125) + 'px)'; }
-  function tugQ() {
-    var w = draw(), same = Math.random() < .5; if (S.run2 && S.run2[0] === same && S.run2[1] > 1) same = !same; S.run2 = [same, S.run2 && S.run2[0] === same ? S.run2[1] + 1 : 1];
-    S.w = w; S.ans = same ? 'yes' : 'no'; $('dn-text').innerHTML = em(w) + '　一樣嗎？'; $('dn-pic').className = ''; $('dn-pic').innerHTML = '<img src="' + img((same ? w : fill([w], 2)[1]).img) + '" alt="">'; cards().forEach(function (b) { b.classList.remove('dn-hint'); }); ready();
-  }
-  function tug(b) {
-    var me = S; if (b._k !== S.ans) { S.pull = Math.max(-1, S.pull - 1); rope(); return no(b, S.ans === 'yes' ? '其實一樣喔！再聽一次' : '不一樣喔！再聽一次'); }
-    S.busy = true; S.pull++; rope(); $('dn-pic').className = 'dn-ok'; good(S.pull < PULLS ? '用力拉！' : '拉過來了！');
-    wait(S.pull < PULLS ? 1000 : 1100).then(function () { if (me !== S) return; if (S.pull >= PULLS) return strike(3); S.wrongNow = 0; tugQ(); });
-  }
-
-  /* ---------- 火山大搬家：只有英文字和發音，想一想是哪一類，送進正確的山洞；搬三個就攻擊 ---------- */
-  var KINDS = [['food', '🍗', '吃的喝的', ['egg', 'chickenleg', 'milk', 'juice', 'water']], ['animal', '🐾', '動物', ['rabbit', 'lion', 'giraffe']], ['home', '🏠', '家裡用的', ['bed', 'chair', 'table', 'cup', 'fork', 'spoon', 'plate']]];
-  var LOADS = 3;
-  function askSort() {
-    S.at = 0; S.words = LOADS; S.seq = []; var a = words();
-    while (S.seq.length < LOADS) { var k = KINDS[Math.floor(Math.random() * 3)], w = SH().shuffle(k[3].slice())[0]; if (!S.seq.some(function (x) { return x[1].key === w; }) && w !== S.lastSort) S.seq.push([k[0], a.filter(function (x) { return x.key === w; })[0]]); }
-    S.lastSort = S.seq[LOADS - 1][1].key;
-    $('dn-game').innerHTML = '<div id="dn-load"></div><div id="dn-caves">' + KINDS.map(function (k) { return '<button class="dn-pick dn-cave" type="button"><span>' + k[1] + '</span><b>' + k[2] + '</b></button>'; }).join('') + '</div><div id="dn-left"></div>';
-    [].forEach.call($('dn-caves').children, function (b, i) { b._k = KINDS[i][0]; b.addEventListener('click', function () { if (free()) send(b, i); }); }); sortQ();
-  }
-  function sortQ() {
-    var q = S.seq[S.at], L = $('dn-load'); S.ans = q[0]; S.w = q[1]; $('dn-text').textContent = '要送去哪個山洞？'; L.className = 'dn-still'; L.style.transform = ''; L.innerHTML = '<b>' + S.w.label + '</b>'; void L.offsetWidth; L.className = '';
-    $('dn-left').textContent = '🌋 還有 ' + (LOADS - S.at) + ' 個要搬'; cards().forEach(function (b) { b.classList.remove('dn-hint'); }); ready();
-  }
-  function send(b, i) {
-    if (b._k !== S.ans) return no(b, '不是這個山洞！再想一想'); var me = S, L = $('dn-load'); S.busy = true; S.at++; good(S.at < LOADS ? '搬進去了！' : '全部安全了！'); L.innerHTML = '<img src="' + img(S.w.img) + '" alt=""><small>' + S.w.label + '</small>';
-    wait(700).then(function () { if (me !== S) return; L.className = 'dn-in'; L.style.transform = 'translate(' + ((i - 1) * 320) + 'px,250px) scale(.25)'; return wait(600); }).then(function () { if (me !== S) return; if (S.at >= LOADS) { $('dn-left').textContent = '🌋 全部安全了！'; return strike(3); } S.wrongNow = 0; sortQ(); });
-  }
-
   /* ---------- 修吊橋：補上少掉的字母就多一塊木板，三塊修好就過橋攻擊 ---------- */
   var PLANKS = 3, LIKE = ['ck', 'cs', 'iy', 'bd', 'pq', 'mn', 'uv', 'ae']; // 聲音或長相太像的字母不同時出現
   function askBridge(n) {
@@ -228,7 +192,7 @@
   function bridgeQ(n) {
     var w = draw(), t, at, out; while (!/^[a-z]+$/.test(w.label)) w = draw(); S.w = w; t = w.label; at = Math.floor(Math.random() * t.length); S.ans = t[at]; out = [S.ans];
     SH().shuffle('abcdefghiklmnoprstu'.split('')).forEach(function (c) { if (out.length < (n < 4 ? 3 : 4) && out.indexOf(c) < 0 && !out.some(function (o) { return LIKE.some(function (g) { return g.indexOf(c) >= 0 && g.indexOf(o) >= 0; }); })) out.push(c); });
-    $('dn-text').textContent = '少了哪個字母？'; $('dn-word').innerHTML = '<img src="' + img(w.img) + '" alt="">' + t.split('').map(function (c, i) { return i === at ? '<b class="dn-hole">?</b>' : '<b>' + c + '</b>'; }).join('');
+    $('dn-text').textContent = '照著上面，補上字母！'; $('dn-word').innerHTML = '<img src="' + img(w.img) + '" alt=""><div><p>' + t.split('').map(function (c) { return '<b>' + c + '</b>'; }).join('') + '</p><p>' + t.split('').map(function (c, i) { return i === at ? '<b class="dn-hole">?</b>' : '<b>' + c + '</b>'; }).join('') + '</p></div>';
     var box = $('dn-abc'); box.innerHTML = ''; SH().shuffle(out).forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'dn-pick'; b._k = c; b.textContent = c; b.addEventListener('click', function () { if (free()) plank(b, n); }); box.appendChild(b); }); ready();
   }
   function plank(b, n) {
@@ -237,11 +201,9 @@
   }
   var GAMES = {
     run: { ask: askRun, name: '恐龍快跑', how: '聽到的單字跑過來，就跳起來吃掉！', d: [['🔊', '聽英文'], ['🦖', '圖片會跑過來'], ['⬆️', '對的就跳起來吃！']] },
-    tug: { ask: askTug, name: '恐龍拔河', how: '聽到的和圖片一樣嗎？', d: [['🔊', '聽英文、看圖片'], ['⭕❌', '一樣還是不一樣'], ['🚩', '拉三次就贏！']] },
-    sort: { ask: askSort, name: '火山大搬家', how: '火山要爆發了，送到正確的山洞！', d: [['🔊', '聽英文、看英文'], ['🤔', '想想是哪一類'], ['🌋', '搬三個就安全！']] },
-    bridge: { ask: askBridge, name: '修吊橋', how: '補上少掉的字母，把橋修好！', d: [['🔤', '看看少了哪個字母'], ['👆', '選出來補木板'], ['🌉', '修好就過橋攻擊！']] }
+    bridge: { ask: askBridge, name: '修吊橋', how: '照著正確的單字，補上字母修橋！', d: [['🔤', '和正確的單字比一比'], ['👆', '選少掉的字母'], ['🌉', '修好就過橋攻擊！']] }
   };
-  // 每層第 1 關：先看三格玩法圖
+  // 第一、二層第 1 關：先看三格玩法圖
   function howTo(l) {
     var o = GAMES[modeOf(l, 0)], b = $('dn-how'); b.innerHTML = '<div class="s9-howcard"><h2>' + o.name + '怎麼玩？</h2><div class="s9-demo">' + o.d.map(function (x, i) { return '<div><b>' + (i + 1) + '</b>' + x[0] + '<span>' + x[1] + '</span></div>'; }).join('<i>➜</i>') + '</div><div class="s9-howrow"><button class="s5-btn s5-go" id="dn-how-go" type="button">我會了，開始！</button></div></div>';
     b.className = 's5-overlay s5-show'; $('dn-how-go').addEventListener('click', function () { SH().sfxUnlock(); SH().sfx('tap'); b.className = 's5-overlay'; begin(l); }); focus($('dn-how-go'));
@@ -318,7 +280,7 @@
       var row = $('wm-dino'); row.innerHTML = '';
       [1, 2, 3, 4].forEach(function (L) {
         var ok = layerOpen(L), here = isOpen && LAYER === L, why = L === 1 ? '先完成宇宙世界第四層' : '先完成' + CN[L - 1] + '的七個關卡', b = document.createElement('button');
-        b.type = 'button'; b.className = 'wm-item wm-dino' + (ok ? '' : ' wm-lock') + (here ? ' wm-here' : ''); b.innerHTML = (ok ? '' : '🔒 ') + '恐龍世界 ' + CN[L] + '<small>' + (!ok ? why : here ? '目前位置' : ['', '恐龍快跑', '恐龍拔河', '火山大搬家', '修吊橋'][L]) + '</small>';
+        b.type = 'button'; b.className = 'wm-item wm-dino' + (ok ? '' : ' wm-lock') + (here ? ' wm-here' : ''); b.innerHTML = (ok ? '' : '🔒 ') + '恐龍世界 ' + CN[L] + '<small>' + (!ok ? why : here ? '目前位置' : ['', '恐龍快跑', '修吊橋', '快跑＋修吊橋', '快跑＋修吊橋'][L]) + '</small>';
         b.addEventListener('click', function () {
           if (!ok) { SH().sfx('bad'); A().toast(why); return; } SH().sfx('tap'); window.BraveWorldMap.close();
           if (window.BraveStage4 && window.BraveStage4.close) window.BraveStage4.close();
