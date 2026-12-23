@@ -90,8 +90,8 @@ for l in TL['lines']:
     p=f"voice/{l['id']}.wav";i=int(l['start']*SR)
     if os.path.exists(p):
         w=wave.open(p);v=np.frombuffer(w.readframes(-1),'<i2')/32768;v=v[:N-i];vo[i:i+len(v)]+=v;du[max(0,i-int(.15*SR)):i+len(v)]=1
-k=int(.3*SR);du=np.convolve(du[::50],np.ones(k//50)/(k//50),'same').repeat(50)[:N];du=np.pad(du,(0,N-len(du)))
-mus*=.17/np.sqrt((mus**2).mean())*.75;m=mus*(1-.62*du)[:,None]+sfx*(1-.35*du)[:,None]*.9+vo[:,None]*.95
+k=int(.5*SR);du=np.convolve(du[::50],np.ones(k//50)/(k//50),'same').repeat(50)[:N];du=np.pad(du,(0,N-len(du)))
+mus*=.17/np.sqrt((mus**2).mean())*.60;m=mus*(1-.77*du)[:,None]+sfx*(1-.65*du)[:,None]*.9+vo[:,None]*.95
 fd=np.ones(N);e=int(tot*SR);fd[e-int(1.6*SR):e]=np.linspace(1,0,int(1.6*SR));fd[e:]=0;m*=fd[:,None];m=np.tanh(m*1.02);m*=.93/max(.93,abs(m).max())
 w=wave.open('mix.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((m[:e]*32767).astype('<i2').tobytes());w.close()
 for a,b,_,_,md in SEC:print(md,round(a,1),round(b,1),'rms %.3f'%np.sqrt((m[int(a*SR):int(b*SR)]**2).mean()))
