@@ -32,12 +32,39 @@
 #dn-fx{position:absolute;inset:0;pointer-events:none;z-index:9}
 #dn .s5-back{bottom:24px;left:24px;font-size:22px;padding:10px 18px}
 #dn-result .s5-btn{white-space:nowrap;padding:14px 26px!important;font-size:29px!important}
-/* 暫用玩法：聽英文選圖片（正式玩法決定後整段換掉） */
-#dn-game{position:absolute;left:340px;right:340px;top:330px;display:flex;justify-content:center;gap:26px;z-index:5}
-.dn-card{width:208px;height:208px;border-radius:36px!important;background:#fffdf4!important;border:7px solid #b5783c!important;display:flex;align-items:center;justify-content:center;box-shadow:0 7px 0 #7a4a1c}
+/* 三種玩法共用的圖片卡 */
+#dn-game{position:absolute;left:0;top:0;width:1600px;height:0;z-index:5}
+#dn-row{position:absolute;left:310px;width:980px;top:250px;display:flex;justify-content:center;gap:22px}
+.dn-card{position:relative;width:208px;height:208px;border-radius:36px!important;background:#fffdf4!important;border:7px solid #b5783c!important;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:transform .25s}
 .dn-card img{width:158px;height:158px;object-fit:contain}
+/* 恐龍蛋 */
+.dn-egg .dn-card{height:262px;border-radius:50%/58% 58% 42% 42%!important;background:#fff3d6!important;border-color:#8a5a2a!important}
+.dn-egg .dn-card span{width:146px;height:146px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;margin-top:36px}.dn-egg .dn-card img{width:112px;height:112px}
+#dn-egg{position:absolute;left:695px;top:566px;width:210px;height:252px}
+#dn-egg svg{position:absolute;inset:0;width:210px;height:252px;overflow:visible}#dn-egg img{position:absolute;left:5px;top:6px;width:200px;height:200px;object-fit:contain;opacity:0;transform:translateY(60px) scale(.6);transition:transform .4s,opacity .2s}
+#dn-egg .dn-c1,#dn-egg .dn-c2{opacity:0}#dn-egg.dn-s1 .dn-c1,#dn-egg.dn-s2 .dn-c1,#dn-egg.dn-s2 .dn-c2{opacity:1}
+#dn-egg.dn-s1 svg,#dn-egg.dn-s2 svg{animation:s5k-shake .5s 2}
+#dn-egg .dn-top{transition:transform .4s,opacity .4s}#dn-egg.dn-s3 .dn-top{transform:translate(70px,-150px) rotate(50deg);opacity:0}
+#dn-egg.dn-s3 .dn-whole{display:none}#dn-egg.dn-s3 img{opacity:1;transform:translateY(-30px)}#dn-egg.dn-go img{animation:dnk-dash .7s}
+@keyframes dnk-dash{50%{transform:translate(480px,-40px) scale(1.15)}}
+/* 化石：九塊沙子蓋住圖片 */
+.dn-dig .dn-card{width:226px;height:226px;border-color:#7d6a58!important;border-radius:30px!important}.dn-dig .dn-card img{width:196px;height:196px}
+.dn-sand{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.dn-sand i{background:#d9a860;border:2px solid #bd8a44;border-radius:12px;transition:opacity .3s,transform .3s}.dn-sand i:nth-child(2n){background:#cf9c52}.dn-sand i.dn-off{opacity:0;transform:scale(.4)}
+#dn-tools{position:absolute;left:500px;width:600px;top:520px;display:flex;align-items:center;justify-content:center;gap:26px}
+#dn-dig{background:linear-gradient(#f0a040,#c8641a);border:5px solid #fff;border-radius:999px;padding:12px 34px;font-size:36px;font-weight:900;color:#fff;white-space:nowrap}#dn-dig:disabled{opacity:.45}
+#dn-pow{background:#fffdf4;border-radius:999px;padding:8px 24px;font-size:30px;font-weight:900;white-space:nowrap}#dn-pow i{font-style:normal;opacity:.2}#dn-pow i.dn-lit{opacity:1}
+/* 餵恐龍 */
+.dn-feed .dn-card{width:178px;height:178px}.dn-feed .dn-card img{width:136px;height:136px}
+.dn-feed .dn-card.dn-eat{transform:translateY(300px) scale(.2);opacity:0;transition:transform .45s,opacity .45s}
+#dn-eater{position:absolute;left:560px;top:520px;width:480px;height:290px}#dn-eater>img{position:absolute;left:0;top:10px;width:270px;height:270px;object-fit:contain}
+#dn-eater.dn-yum>img{animation:dnk-yum .5s .3s}@keyframes dnk-yum{30%{transform:scale(1.12,.9)}65%{transform:scale(.94,1.1)}}
+#dn-want{position:absolute;left:262px;top:20px;display:flex;gap:12px;background:#fff;border:5px solid #ffd84a;border-radius:30px;padding:14px}
+#dn-want b{width:92px;height:92px;border-radius:20px;border:4px dashed #b5a58a;display:flex;align-items:center;justify-content:center;font-size:50px;color:#b5a58a}#dn-want b.dn-full{border:4px solid #3fa03a}#dn-want img{width:76px;height:76px;object-fit:contain}
+/* 玩法介紹 */
+#dn-how{background:#17401fe6}#dn-how .s9-howcard h2{color:#a8501a}#dn-how .s9-demo>div{background:#f3f8dc;border-color:#a8cc78}#dn-how .s9-demo b{background:#4f8a2c}
 .dn-card.dn-ok{border-color:#3fa03a!important;transform:scale(1.06)}.dn-card.dn-no{border-color:#e2405a!important;animation:s5k-shake .5s}
-.dn-card.dn-hint{border-color:#ffb800!important;animation:s9k-hint .5s 6 alternate}
+.dn-card.dn-hint{border-color:#ffb800!important;box-shadow:0 0 0 9px #ffe04a;animation:s9k-hint .5s 6 alternate}
 /* 大地圖選單多了一排：四個世界一頁放得下（字與間距跟著螢幕高度縮小） */
 #wm .wm-card{padding:min(16px,1.6vh) 30px min(18px,1.8vh)}#wm .wm-card h1{font-size:min(38px,4.2vh);line-height:1.2;margin:0}
 #wm .wm-sec{margin-top:min(9px,1vh)}#wm .wm-sec h2{font-size:min(27px,3vh);line-height:1.2;margin:0 0 min(6px,.6vh)}
