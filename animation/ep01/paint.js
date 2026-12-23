@@ -1,0 +1,4 @@
+const{chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log(String(e)));fs.mkdirSync('bg',{recursive:true});
+fs.writeFileSync('p.html','<canvas id=c width=1920 height=1080></canvas><script>const SRC={},RIG={};'+fs.readFileSync('engine.js')+fs.readFileSync('bg.js')+'</script>');await p.goto('file://'+__dirname+'/p.html');
+const s=Date.now();await p.evaluate(()=>{buildBG();LAY.grain=GRAIN});console.log('paint',Date.now()-s);
+for(const k of['sky','hill','mid','gnd','fg','leaf','grain']){const op=k=='sky'||k=='grain';const d=await p.evaluate(([k,op])=>LAY[k].toDataURL(op?'image/jpeg':'image/webp',.93),[k,op]);fs.writeFileSync('bg/bg_'+k+(op?'.jpeg':'.webp'),Buffer.from(d.split(',')[1],'base64'))}await b.close()})()

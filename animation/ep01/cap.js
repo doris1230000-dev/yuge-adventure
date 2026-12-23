@@ -1,0 +1,5 @@
+const{chromium}=require('playwright'),{spawn}=require('child_process');(async()=>{const[,,page,k,n]=process.argv;const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log(String(e)));await p.goto('file://'+__dirname+'/'+page,{timeout:90000,waitUntil:'commit'});await p.waitForFunction(()=>window.ready,null,{timeout:90000});await p.evaluate(()=>window.ready);
+const F=24,tot=await p.evaluate(()=>TL.total),N=Math.round(tot*F),a=Math.floor(N*k/n),e=Math.floor(N*(+k+1)/n);
+const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate',''+F,'-i','-','-c:v','libx264','-threads','1','-crf','17','-preset','veryfast','-pix_fmt','yuv420p',`seg${String(k).padStart(2,'0')}.mp4`],{stdio:['pipe','inherit','inherit']});
+for(let i=a;i<e;i++){const d=await p.evaluate(t=>{render(t);return c.toDataURL('image/jpeg',.94)},i/F);if(!ff.stdin.write(Buffer.from(d.split(',')[1],'base64')))await new Promise(r=>ff.stdin.once('drain',r))}
+ff.stdin.end();await new Promise(r=>ff.on('close',r));await b.close();console.log('seg',k,e-a)})()
