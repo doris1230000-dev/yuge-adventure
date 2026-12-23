@@ -10,4 +10,5 @@ m=P('你為什麼笑我:.16 .4 .587 .773 .96 1.2 1.84|你是不是在嘲笑我:1
 q=P('不是啦:.322 .562 .802 1.4|我只是走過去:1.522 1.735 1.949 2.162 2.322 2.522 2.8|不小心碰到的:2.882 3.069 3.255 3.442 3.642 3.842 4.08|沒關係:5.6 5.8 6 6.4|我們一起把積木蓋回來吧:6.562 6.682 6.802 6.962 7.122 7.282 7.442 7.602 7.762 7.922 8.082 8.4')
 b=P('哈哈哈哈:1.04 1.24 1.44 1.64 2|沒有啦:4.24 4.44 4.64 5.2|我只是想到好笑的事情:5.28 5.413 5.547 5.68 5.88 6.08 6.24 6.4 6.56 6.72 7.2')
 a=P('有時候:.45 1.2|別人的表情或動作:1.6 3.27|可能讓我們誤會:3.45 5.0|但不一定是故意的喔:5.45 7.2|如果不確定:8.05 9.13|可以先問清楚:9.3 10.63|也可以說出自己的感受:10.98 13.15')
-json.dump([dict(file='voice/m.mp3',ids=['s1a','s2a','s3c','s4a','s5a','s5b','s5c'],words=m),dict(file='voice/q.mp3',ids=['s2b','s4b'],words=q),dict(file='voice/b.mp3',ids=['s1h','s1b'],segs=[[.11,1.91],[4.05,7.01]],words=b),dict(file='voice/mama_clean.wav',ids=['s3a','s3b'],words=a)],open('voice/takes.json','w'),ensure_ascii=False)
+n=P('為什麼他們要這樣:.32 .507 .693 .88 1.04 1.2 1.44 1.64 2.08')
+json.dump([dict(file='voice/m2.mp3',ids=['s3q'],words=n),dict(file='voice/m.mp3',ids=['s1a','s2a','s3c','s4a','s5a','s5b','s5c'],words=m),dict(file='voice/q.mp3',ids=['s2b','s4b'],words=q),dict(file='voice/b.mp3',ids=['s1h','s1b'],segs=[[.11,1.91],[4.05,7.01]],words=b),dict(file='voice/mama_clean.wav',ids=['s3a','s3b'],words=a)],open('voice/takes.json','w'),ensure_ascii=False)
