@@ -256,9 +256,9 @@
       var now = S.col; // 吃到字母時整波清掉（S.col 換成新的），這一波剩下的就不能再碰到
       now.forEach(function (o) {
         if (S.col !== now) return; o.y += S.speed * dt; put(o.e, 0, o.y - 53);
-        if (o.l === S.lane && Math.abs(o.y - 440) < 66 && !o.hit) bump(o);
+        if (o.l === S.lane && Math.abs(o.y - 428) < 66 && !o.hit) bump(o);
       });
-      if (S.col === now && now[0].y > 610) { now.forEach(function (o) { o.e.remove(); }); S.col = []; }
+      if (S.col === now && now[0].y > 594) { now.forEach(function (o) { o.e.remove(); }); S.col = []; }
     });
   }
   function lane(i) { S.lane = Math.max(0, Math.min(2, i)); put($('dn-raft'), S.lane * 180, 0); $('dn-left').classList.toggle('dn-end', S.lane === 0); $('dn-right').classList.toggle('dn-end', S.lane === 2); }
