@@ -61,11 +61,6 @@
 .dn-spell b{min-width:50px;height:74px;line-height:66px;text-align:center;font-size:62px;color:#2a5aa0;border-bottom:7px solid #0000}.dn-spell .dn-got{color:#2f9a2a}.dn-spell .dn-cur{color:#e2405a;border-color:#ffb21e}
 #dn-act{position:absolute;left:940px;top:600px;width:300px;height:116px;border-radius:58px;background:linear-gradient(#ff9a3a,#e2601a)!important;border:6px solid #fff!important;color:#fff;font-size:46px}
 .dn-e0{--e:#ffd34d}.dn-e1{--e:#8fe06a}.dn-e2{--e:#8ad2ff}.dn-e3{--e:#ffb0d0}
-/* 恐龍蛋疊疊樂 */
-#dn-egg,.dn-laid{position:absolute;left:0;top:0;width:110px;height:96px;z-index:3}#dn-egg b,.dn-laid b{display:block;width:110px;height:96px;line-height:86px;text-align:center;font-size:62px;color:#4a2c10;background:var(--e);border:6px solid #7a4a1c;border-radius:50%/56% 56% 44% 44%}
-#dn-egg.dn-fall{transition:transform .42s cubic-bezier(.5,0,.9,.6)}#dn-egg.dn-roll{transition:transform .6s ease-out,opacity .6s;opacity:.1}
-#dn-tower{position:absolute;left:0;top:0;width:1600px;height:780px;transform-origin:860px 770px}#dn-tower.dn-tip{transition:transform .6s ease-in;transform:rotate(86deg)}
-#dn-nest{position:absolute;left:690px;top:738px;width:220px;height:46px;border-radius:20px 20px 60px 60px;border:6px solid #6a4220;background:repeating-linear-gradient(115deg,#c98a48 0 14px,#a06a30 14px 20px)}
 /* 火山大砲 */
 #dn-balls b{position:absolute;top:240px;width:84px;height:84px;line-height:74px;text-align:center;border-radius:50%;border:6px solid #7a4a1c;background:var(--e);font-size:54px;color:#4a2c10;z-index:3}#dn-balls b.dn-in{transition:transform .4s ease-in,opacity .15s .33s;opacity:0}
 #dn-vol{position:absolute;left:520px;top:480px;width:360px;height:300px;transform-origin:50% 100%}#dn-vol svg{width:360px;height:300px}#dn-vol.dn-gulp{animation:dnk-gulp .35s .25s}#dn-vol.dn-shake{animation:dnk-shake .16s linear infinite alternate}
@@ -80,22 +75,13 @@
 #dn-raft i{position:absolute;left:0;top:92px;width:150px;height:34px;border-radius:17px;border:5px solid #6a4220;background:repeating-linear-gradient(0deg,#c98a48 0 8px,#a06a30 8px 11px)}#dn-raft img{position:absolute;left:18px;top:-2px;width:112px;height:112px;object-fit:contain}
 #dn-float>div{position:absolute;left:0;width:110px;height:106px;text-align:center;font-weight:900}.dn-let{border-radius:50%;background:#fffdf4;border:7px solid #ffb21e;font-size:70px;line-height:84px;color:#2a5aa0}.dn-let.dn-lit{box-shadow:0 0 0 9px #ffe04a}.dn-rock{border-radius:46% 54% 40% 44%/58% 62% 38% 42%;background:linear-gradient(150deg,#b9b3aa 30%,#7d766d);border:6px solid #59534b}
 #dn-float>.dn-gone,#dn-float>.dn-ate{opacity:0;transition:opacity .3s}
-/* 恐龍跳舞 */
-#dn-lane{position:absolute;left:330px;top:236px;width:920px;height:150px;overflow:hidden;border-radius:75px;background:#2a1a4acc;border:6px solid #fff}#dn-lane #dn-items{position:absolute;inset:0;z-index:2}
-#dn-ring{position:absolute;left:177px;top:-4px;width:146px;height:146px;border-radius:50%;border:10px solid #ffd23a}#dn-ring.dn-now{border-color:#6ee05a;background:#6ee05a66}
-.dn-note{position:absolute;left:0;top:4px}.dn-note img{display:block;width:130px;height:130px;padding:18px;object-fit:contain;background:#fffdf4;border-radius:50%;transition:transform .3s,opacity .3s}.dn-note.dn-ate img{transform:scale(1.25);opacity:0}.dn-note.dn-gone img{opacity:0}
-#dn-floor{position:absolute;left:470px;top:708px;width:430px;height:60px;display:flex;gap:6px;transform:skewX(-20deg)}#dn-floor i{flex:1;border-radius:8px;background:#ff6a9a;animation:dnk-lite .5s infinite alternate}#dn-floor i:nth-child(2n){background:#ffd23a;animation-delay:-.5s}#dn-floor i:nth-child(3n){background:#5ac8ff}
-#dn-dancer{position:absolute;left:560px;top:460px;width:250px;height:280px;transform-origin:50% 100%;transition:transform .3s}#dn-dancer img{width:250px;height:280px;object-fit:contain;transform-origin:50% 100%;animation:dnk-sway .5s ease-in-out infinite alternate}
-#dn-dancer.dn-m1 img{animation:dnk-m1 .8s}#dn-dancer.dn-m2 img{animation:dnk-m2 .8s}#dn-dancer.dn-m3 img{animation:dnk-m3 .9s}#dn-dancer.dn-m4 img{animation:dnk-m4 1.1s}
-@keyframes dnk-lite{to{opacity:.35}}@keyframes dnk-sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}@keyframes dnk-m1{40%{transform:translateY(-70px)}}@keyframes dnk-m2{25%{transform:rotate(-24deg)}75%{transform:rotate(24deg)}}@keyframes dnk-m3{50%{transform:scaleX(-1) translateY(-40px)}}@keyframes dnk-m4{30%{transform:translateY(-60px) scaleX(-1)}60%{transform:translateY(-80px) scale(1.15)}}
-#dn-beat{position:absolute;left:940px;top:506px;width:300px;border-radius:42px;background:#2a1a4acc;text-align:center;font-size:60px;line-height:76px;font-weight:900}#dn-beat i{font-style:normal;margin:0 8px;color:#fff;opacity:.4}#dn-beat i.dn-on{color:#ffe04a;opacity:1;text-shadow:0 0 5px #c8501a,0 0 5px #c8501a}
 /* 長頸龍長高高 */
 #dn-tree{position:absolute;left:650px;top:212px;width:330px;height:560px;z-index:0}#dn-tree svg{width:330px;height:560px}#dn-fruit{position:absolute;left:46px;top:84px;font-size:58px;line-height:70px;transition:transform .3s,opacity .3s}#dn-fruit.dn-gone{transform:translateX(-30px) scale(.2);opacity:0}
 #dn-long{position:absolute;left:350px;top:560px;width:300px;height:210px;transform-origin:50% 100%;z-index:2}#dn-long.dn-swing{animation:dnk-swing .7s}@keyframes dnk-swing{30%{transform:rotate(-10deg)}65%{transform:rotate(24deg)}}
 #dn-body{position:absolute;left:0;top:0;width:300px;height:210px;z-index:2}#dn-neck{position:absolute;left:214px;bottom:110px;width:52px;height:310px;background:repeating-linear-gradient(0deg,#5fb8e6 0 38px,#3a8fbd 38px 46px);border:solid #24617f;border-width:0 7px;transform-origin:50% 100%;transition:transform .4s cubic-bezier(.3,1.5,.6,1)}
 #dn-head{position:absolute;left:202px;top:22px;width:130px;height:90px;transition:transform .4s cubic-bezier(.3,1.5,.6,1);z-index:3}
 .dn-neck #dn-abc{left:900px;width:370px;top:330px;flex-wrap:wrap;gap:22px}
-@media (prefers-reduced-motion:reduce){#dn-wave,#dn-floor i,#dn-dancer img,#dn-raft span,#dn-road,#dn-runner>div{animation:none}}
+@media (prefers-reduced-motion:reduce){#dn-wave,#dn-raft span,#dn-road,#dn-runner>div{animation:none}}
 /* 玩法介紹 */
 #dn-how{background:#17401fe6}#dn-how .s9-howcard h2{color:#a8501a}#dn-how .s9-demo>div{background:#f3f8dc;border-color:#a8cc78}#dn-how .s9-demo b{background:#4f8a2c}
 .dn-card.dn-ok{border-color:#3fa03a!important;transform:scale(1.06)}.dn-card.dn-no{border-color:#e2405a!important;animation:s5k-shake .5s}
