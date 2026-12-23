@@ -195,6 +195,18 @@ def main():
         assert s.count(m) == 1
         s = s.replace(m, '<link rel="stylesheet" href="cloud/cloud.css">' + m + '<script src="cloud/qrcode.js"></script><script src="cloud/db.js"></script><script src="cloud/cloud.js"></script>')
         print('ok cloud')
+    if '--greet' in sys.argv:  # 生活用語：森林一般戰鬥先說 Let's go!，設定裡多「說再見」（目前只有測試版帶這個開關）
+        for name, old, new in [
+            ('greet-go', '})():hi(mt.speak)}function qg(k){', '})():window.BraveGreet?window.BraveGreet.go(()=>{Dr.current&&Dr.current.q===mt&&hi(mt.speak)}):hi(mt.speak)}function qg(k){'),
+            ('greet-bye', 'gt("confirm")},children:"重新開始"})', 'gt("confirm")},children:"重新開始"}),window.BraveGreet&&(0,d.jsx)("button",{className:"btn btn-gold",type:"button",onClick:()=>window.BraveGreet.bye(),children:"👋 說再見"})'),
+        ]:
+            o, n = esc(old), esc(new)
+            if s.count(o) != 1:
+                sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
+            s = s.replace(o, n)
+            print('ok', name)
+        INJECT_HEAD5 += '<link rel="stylesheet" href="greet/greet.css">'
+        INJECT_BODY5 += '<script src="greet/greet.js"></script>'
     parent = '--parent' in sys.argv  # 家長測試專區：輸出到 parent/index.html
     if parent:
         preview = True

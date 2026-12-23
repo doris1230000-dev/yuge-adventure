@@ -1,0 +1,2 @@
+// 舊測試用：當作今天已經打過招呼，並先略過同日的 Hello!
+const pw=require('playwright'),L=pw.chromium.launch.bind(pw.chromium);pw.chromium.launch=async o=>{const b=await L(o),N=b.newContext.bind(b);b.newContext=async c=>{const x=await N(c);await x.addInitScript(()=>{try{const d=new Date();localStorage['bpmf-greet-v1']=JSON.stringify({v:1,day:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()})}catch(e){}});return x};const P=b.newPage.bind(b);b.newPage=async c=>(await b.newContext(c)).newPage();return b};
