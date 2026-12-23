@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /saves/{k}/days/{d} {
+      allow read: if k.matches('[A-Z2-9]{16}');
+      allow create, update: if k.matches('[A-Z2-9]{16}')
+        && d.matches('[a-z0-9]{6}-([0-9]{1,2}|best)')
+        && request.resource.data.keys().hasOnly(['at', 'info', 'data'])
+        && request.resource.data.at is int
+        && request.resource.data.info is string
+        && request.resource.data.info.size() < 300
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 300000;
+    }
+    match /pairs/{p} {
+      allow get: if p.matches('[A-Z2-9]{20}')
+        && (resource == null || request.time < resource.data.t + duration.value(15, 'm'));
+      allow create: if p.matches('[A-Z2-9]{20}')
+        && request.resource.data.keys().hasOnly(['k', 'd', 't'])
+        && request.resource.data.k is string && request.resource.data.k.size() == 16
+        && request.resource.data.d is string && request.resource.data.d.size() < 20
+        && request.resource.data.t == request.time;
+      allow delete: if p.matches('[A-Z2-9]{20}');
+    }
+  }
+}
