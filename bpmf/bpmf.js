@@ -69,7 +69,7 @@
   function opened(id) { return !!load().opened[id]; }
   // 依地圖選 5 個詞：森林＝第 1 級、天空之島＝1～2 級、宇宙世界＝2～3 級；最近玩過的往後排，「某子」不會太多
   function pick(id) {
-    var lv = /^sky/.test(id) ? [1, 2] : /^space/.test(id) ? [2, 3] : [1], maxZi = lv.length === 1 ? 3 : 2, rec = load().recent, zi = 0, out = [];
+    var lv = /^sky/.test(id) ? [1, 2] : /^(space|dino)/.test(id) ? [2, 3] : [1], maxZi = lv.length === 1 ? 3 : 2, rec = load().recent, zi = 0, out = [];
     var l = SH().shuffle(WORDS.filter(function (x) { return lv.indexOf(x.lv) >= 0; })); l = l.filter(function (x) { return rec.indexOf(x.zh) < 0; }).concat(l.filter(function (x) { return rec.indexOf(x.zh) >= 0; }));
     l.forEach(function (x) { var z = x.zh[1] === '子'; if (out.length < COUNT && (!z || zi < maxZi)) { out.push(x); if (z) zi++; } });
     return SH().shuffle(out);

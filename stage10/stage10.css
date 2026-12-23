@@ -1,0 +1,46 @@
+/* 恐龍世界（沿用 stage5 的 s5-*、stage9 的 s9-* 元件樣式；動畫只動 transform／opacity） */
+#dn{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:#17401f;font-family:"Arial Rounded MT Bold",ui-rounded,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;color:#3a2a10;-webkit-user-select:none;user-select:none;touch-action:none;overflow:hidden}
+#dn.dn-open{display:flex}
+#dn *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#dn img{display:block;-webkit-user-drag:none;pointer-events:none;max-width:none}
+:where(#dn) button{font:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0;margin:0}
+#dn button:focus-visible{outline:6px solid #ffe04a;outline-offset:4px}
+#dn-stage{position:relative;width:1600px;height:900px;flex:none;transform-origin:center;overflow:hidden;border-radius:28px}
+/* 地圖：星星牌蓋在圖上原本畫好的三顆星上面，顯示真正的星數 */
+#dn .s9-tag{min-width:112px;text-align:center;padding:0 8px;font-size:27px;line-height:32px;background:#4a2a12;border-color:#e8c890;color:#8a6a4a}
+#dn .s9-tag i.s9-on{color:#ffd23a}#dn .s9-open .s9-tag{border-color:#ffe04a}#dn .s9-locked .s9-tag{border-color:#b09a80;color:#fff}
+#dn .s9-tip{color:#2f6a24}
+#dn .wm-inmap{top:26px}
+#dn .sc-chest[data-chest=dino4a]{width:208px;height:176px}#dn .sc-chest[data-chest=dino4a] img{width:208px;height:170px}
+.wm-item.wm-dino{background:linear-gradient(#f0a040,#c8641a);box-shadow:0 6px 0 #7e3c0c}
+.wm-item.wm-dino.wm-lock{background:linear-gradient(#b8b8b8,#8a8a8a);box-shadow:0 6px 0 #5a5a5a}
+#wm .wm-dino{flex:1 1 0;min-width:0;padding:10px 6px;font-size:25px;white-space:nowrap}#wm .wm-dino small{font-size:18px}#wm .wm-dino.wm-lock{font-size:22px}
+#dn-enter{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:45;background:linear-gradient(#f0a040,#c8641a);color:#fff;border:4px solid #fff;border-radius:999px;padding:8px 22px;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px #0006}
+.brave-overlay #dn-enter{display:none}
+/* 戰鬥（位置、動作和宇宙世界相同） */
+#dn-say{width:84px;height:84px;border-radius:50%;background:linear-gradient(#ffb84a,#e8861a);border:4px solid #fff;font-size:42px}
+#dn-foefill{height:100%;background:linear-gradient(#ff6a5a,#d83a2a);transition:width .5s}
+#dn .s9-foebox b{color:#fff;background:#3a2410cc;border-radius:99px;padding:0 10px;text-align:center}
+#dn .s5-potion{top:150px}
+#dn-hero{position:absolute;left:70px;top:520px;z-index:3}#dn-hero img{width:250px;height:250px;object-fit:contain}
+#dn-foe{position:absolute;left:1265px;top:480px;z-index:3;transition:opacity .6s,transform .6s}#dn-foe img{width:290px;height:290px;object-fit:contain}
+#dn-hero.s9-attack{animation:s9k-dash .6s;z-index:8}#dn-foe.s9-strike{animation:s9k-strike .6s;z-index:8}
+#dn-hero.s9-hurt img,#dn-foe.s9-hit img{animation:s5k-shake .5s}
+#dn-foe.s9-down{opacity:.15;transform:translateY(40px) rotate(12deg)}
+#dn-msg{position:absolute;left:50%;top:160px;transform:translateX(-50%);z-index:9;opacity:0;background:#fff;border:4px solid #3fa03a;border-radius:999px;padding:6px 30px;font-size:30px;font-weight:900;color:#2a7a2a;white-space:nowrap;pointer-events:none}
+#dn-msg.s9-show{animation:s9k-msg 1.9s forwards}#dn-msg.s9-bad{border-color:#e2405a;color:#c02040}
+#dn-fx{position:absolute;inset:0;pointer-events:none;z-index:9}
+#dn .s5-back{bottom:24px;left:24px;font-size:22px;padding:10px 18px}
+#dn-result .s5-btn{white-space:nowrap;padding:14px 26px!important;font-size:29px!important}
+/* 暫用玩法：聽英文選圖片（正式玩法決定後整段換掉） */
+#dn-game{position:absolute;left:340px;right:340px;top:330px;display:flex;justify-content:center;gap:26px;z-index:5}
+.dn-card{width:208px;height:208px;border-radius:36px!important;background:#fffdf4!important;border:7px solid #b5783c!important;display:flex;align-items:center;justify-content:center;box-shadow:0 7px 0 #7a4a1c}
+.dn-card img{width:158px;height:158px;object-fit:contain}
+.dn-card.dn-ok{border-color:#3fa03a!important;transform:scale(1.06)}.dn-card.dn-no{border-color:#e2405a!important;animation:s5k-shake .5s}
+.dn-card.dn-hint{border-color:#ffb800!important;animation:s9k-hint .5s 6 alternate}
+/* 大地圖選單多了一排：四個世界一頁放得下（字與間距跟著螢幕高度縮小） */
+#wm .wm-card{padding:min(16px,1.6vh) 30px min(18px,1.8vh)}#wm .wm-card h1{font-size:min(38px,4.2vh);line-height:1.2;margin:0}
+#wm .wm-sec{margin-top:min(9px,1vh)}#wm .wm-sec h2{font-size:min(27px,3vh);line-height:1.2;margin:0 0 min(6px,.6vh)}
+#wm .wm-item{min-height:0;padding:min(9px,1vh) 6px}#wm .wm-item,#wm .wm-item.wm-lock{font-size:min(25px,2.8vh)}#wm .wm-item small{font-size:min(18px,2vh)}
+#wm .wm-row{gap:min(14px,1.5vh) 14px}#wm #wm-close{margin-top:min(14px,1.5vh);padding:min(7px,.8vh) 46px;font-size:min(27px,3vh)}
+@media (min-width:900px){#wm .wm-item{white-space:nowrap}}
