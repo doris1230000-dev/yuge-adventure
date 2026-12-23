@@ -5,5 +5,5 @@
 
 ## 生活用語（greet/，尚未上線）
 - 只有測試版帶 `--greet`；正式版 `index.html` 沒有載入。上線時在 `build_previews.sh` 正式版那行加 `--greet`。
-- 男孩聲音：13 句 mp3 放進 `audio/life/boy/`（檔名同 `audio/life/lauren/`），再把 `greet/greet.js` 的 `BOY` 改成 1。聲音是 ElevenLabs「Teddy Twinkle - Cute Cartoon Boy」，eleven_v4。
+- 男孩聲音 `audio/life/boy/`：ElevenLabs「Teddy Twinkle - Cute Cartoon Boy」，eleven_v4；Lauren 同一批錄。
 - 測試 `t68_greet.js`；其他舊測試要加 `-r ./nogreet.js` 略過每天一次的招呼。

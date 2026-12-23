@@ -1,8 +1,8 @@
 /* 生活用語：每天和夥伴打招呼、進關卡／過關／寶箱／餵食／收服時說一句、說再見
  * 不改題目、獎勵、經濟；只多一個記錄 bpmf-greet-v1（今天打過招呼了沒）
- * 語音：Lauren；男孩聲音放在 audio/life/boy/，檔案齊了把 BOY 改成 1 */
+ * 語音：Lauren 和男孩（audio/life/）；男生勇者用男孩聲音、夥伴用 Lauren，女生勇者相反 */
 (function () {
-  var BOY = 0, KEY = 'bpmf-greet-v1';
+  var BOY = 1, KEY = 'bpmf-greet-v1';
   var L = { good_morning: 'Good morning!', good_afternoon: 'Good afternoon!', good_evening: 'Good evening!', good_night: 'Good night!', hello: 'Hello!', how_are_you: 'How are you?', im_fine: "I'm fine!", nice_to_meet_you: 'Nice to meet you!', thank_you: 'Thank you!', lets_go: "Let's go!", i_did_it: 'I did it!', yummy: 'Yummy!', goodbye: 'Goodbye!' };
   var A = function () { return window.__braveApi; }, SH = function () { return window.BraveShared; }, g = function () { return A() && A().get(); };
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
