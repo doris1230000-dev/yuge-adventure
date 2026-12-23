@@ -116,7 +116,7 @@
     });
     if (window.BraveSkyChest) window.BraveSkyChest.render(box, 4); // 地圖寶箱 ×1
     var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
-    $('s8-tip').textContent = '第四層進度 ' + n + ' / 7　聽英文，射中正確的圖片！';
+    $('s8-tip').textContent = '第四層進度 ' + n + ' / 7　' + (volcano() ? '裝好字母，發射火山大砲！' : '聽英文，射中正確的圖片！');
     $('s8-next').classList.toggle('s8-show', n === 7); $('s8-next').firstChild.textContent = n === 7 && window.BraveMole ? '出發！' : '未開放';
     var cur = box.querySelector('.s8-open') || box.querySelector('.s8-node');
     setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
@@ -135,9 +135,12 @@
     if (S.boss) bossIntro().then(function () { if (me === S) fight(l); });
     else fight(l);
   }
+  function volcano() { return !!(window.BraveDino && window.BraveDino.battle); }
   function fight(l) {
     var me = S, a = A();
-    window.BraveStage4.battle({
+    // 有火山大砲就用火山大砲（BraveDino.battle），沒有就用原本的射氣球；兩邊的設定完全相同
+    (volcano() ? window.BraveDino : window.BraveStage4).battle({
+      how: l.n === 1,
       stage: STAGE, foe: S.foe, src: 'stage8', zone: 'sky4',
       foeImg: S.boss ? BOSS.img : null, foeName: S.boss ? '👑 大魔王 ' + BOSS.name : null, foeType: S.boss ? '魔王' : null,
       foeHp: l.hp, questions: Math.ceil(l.hp / DMG), bg: DIR + 'sky4-battle.webp', // 預先刷淡＋壓暗的背景圖
@@ -293,6 +296,7 @@
   function onKey(e) {
     if (!isOpen || Date.now() < keyQuiet) return;
     var s4 = document.getElementById('s4'); if (s4 && s4.classList.contains('s4-open')) return; // 戰鬥畫面（第四階段樣式）自己處理按鍵
+    if (window.BraveDino && window.BraveDino.isExt && window.BraveDino.isExt() && !$('s8-result').classList.contains('s5-show')) return; // 火山大砲自己處理按鍵
     if (window.BraveSky.popupKey(e)) return; // 寶箱獎勵視窗開著：按鍵只作用在「太棒了！」按鈕
     var k = e.key;
     if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) {
