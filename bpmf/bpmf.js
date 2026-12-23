@@ -113,7 +113,17 @@
     A().set(Object.assign({}, A().get()));
   }
   function mark(b) { var o = opened(b.getAttribute('data-special')); b.classList.toggle('bp-empty', o); b.setAttribute('aria-label', o ? '空寶箱' : '發亮的注音寶箱'); b.lastChild.textContent = o ? '空寶箱' : '注音寶箱'; }
-  function say() { return SH().Voice.play(S.w.voice); }
+  function say() { S.vt = (S.vt || 0) + 1; return SH().Voice.play(S.w.voice); }
+  // 單一注音的真人錄音（bpmf/audio/zy/）；還沒錄的注音不會出現在這裡，改唸中文詞
+  var ZY = { 'ㄅ': 'b', 'ㄆ': 'p', 'ㄇ': 'm', 'ㄈ': 'f', 'ㄉ': 'd', 'ㄊ': 't', 'ㄋ': 'n', 'ㄌ': 'l', 'ㄍ': 'g', 'ㄎ': 'k', 'ㄏ': 'h', 'ㄐ': 'j',
+    'ㄑ': 'q', 'ㄒ': 'x', 'ㄓ': 'zh', 'ㄔ': 'ch', 'ㄕ': 'sh', 'ㄖ': 'r', 'ㄗ': 'z', 'ㄘ': 'c', 'ㄙ': 's', 'ㄚ': 'a', 'ㄛ': 'o', 'ㄜ': 'e' };
+  function zySrc(z) { return ZY[z] ? DIR + 'audio/zy/' + ZY[z] + '.mp3' : ''; }
+  // 選錯的提示：先唸正確的注音，再唸一次中文詞
+  function sayHint(z) {
+    var me = S, src = zySrc(z), t; if (!src) return say();
+    t = S.vt = (S.vt || 0) + 1;
+    return SH().Voice.play(src).then(function () { return wait(250); }).then(function () { if (me === S && S.vt === t) return say(); });
+  }
   function msg(t, bad) { var m = $('bp-msg'); m.textContent = t; m.className = ''; void m.offsetWidth; m.className = 'bp-show' + (bad ? ' bp-bad' : ''); }
   function cls(id, c) { var e = $(id); e.className = ''; void e.offsetWidth; e.className = c; }
   function stars() { $('bp-stars').innerHTML = S.list.map(function (x, i) { return '<i class="' + (i < S.done ? 'bp-on' : '') + '">★</i>'; }).join(''); }
@@ -123,7 +133,7 @@
     $('bp-result').classList.remove('s5-show'); $('bp-result').innerHTML = '';
     S = { id: id, list: pick(id), q: -1, done: 0, busy: true, w: null, ci: 0, step: '', keys: keys, blocks: [] };
     $('bp-hero-img').src = SH().img('/game/' + A().get().lead + '.png'); $('bp-hero').className = $('bp-box').className = '';
-    SH().Voice.preload(S.list.map(function (x) { return x.voice; }));
+    SH().Voice.preload(S.list.map(function (x) { return x.voice; }).concat(S.list.reduce(function (l, x) { return l.concat(x.s.map(function (c) { return zySrc(c.a); }), x.s.map(function (c) { return zySrc(c.b); })); }, []).filter(function (x, i, l) { return x && l.indexOf(x) === i; })));
     stars(); next();
   }
   function next() {
@@ -179,19 +189,20 @@
     if (!S || S.busy) return;
     var me = S; SH().sfxUnlock(); beam(b); cls('bp-hero', 'bp-shoot');
     if (b._v !== answer()) { // 選錯：不扣任何東西，正確的方塊動一下當提示，再唸一次
-      SH().sfx('tap'); msg('再聽一次，看看哪個方塊在動！'); say();
+      SH().sfx('tap'); msg('再聽一次，看看哪個方塊在動！'); sayHint(answer());
       S.blocks.forEach(function (x) { if (x._v === answer()) { x.classList.remove('bp-hint'); void x.offsetWidth; x.classList.add('bp-hint'); } });
       return;
     }
-    S.busy = true; SH().sfx('pop'); b.classList.add('bp-pop'); S.blocks.forEach(function (x) { if (x !== b) x.classList.add('bp-off'); });
+    S.vt = (S.vt || 0) + 1; S.busy = true; SH().sfx('pop'); var hs = zySrc(b._v); if (hs) SH().Voice.play(hs); // 答對：唸出打中的注音
+    b.classList.add('bp-pop'); S.blocks.forEach(function (x) { if (x !== b) x.classList.add('bp-off'); });
     var st = steps(S.w.s[S.ci]), i = st.indexOf(S.step);
     if (i < st.length - 1) S.step = st[i + 1];
-    else if (S.ci < S.w.s.length - 1) { S.ci++; S.step = steps(S.w.s[S.ci])[0]; msg('「' + S.w.s[S.ci - 1].c + '」拼好了！'); }
+    else if (S.ci < S.w.s.length - 1) { S.ci++; S.step = steps(S.w.s[S.ci])[0]; msg('「' + S.w.s[S.ci - 1].c + '」拼好了！'); SH().sfx('ok'); }
     else return wordDone();
     draw(); wait(480).then(function () { if (me === S) ask(); });
   }
   function wordDone() {
-    var me = S; S.all = true; S.ci = 9; draw(); SH().sfx('ok'); msg(S.w.zh + '，答對了！');
+    var me = S; S.all = true; S.ci = 9; draw(); SH().sfx('combo'); /* 整個詞拼完：上升的四個小音 */ msg(S.w.zh + '，答對了！');
     wait(500).then(function () { if (me === S) return say(); })
       .then(function () { if (me !== S) return; S.done++; stars(); SH().sfx('coin'); cls('bp-box', 'bp-shake'); return wait(800); })
       .then(function () { if (me !== S) return; if (S.done < S.list.length) return next(); S.w = null; SH().sfx('win'); msg('注音都拼好了，寶箱打開了！'); cls('bp-box', 'bp-open'); return wait(1300).then(function () { if (me === S) prize(); }); });
@@ -286,5 +297,5 @@
       });
     };
   })();
-  window.BraveBpmf = { open: open, close: close, opened: opened, words: WORDS, spots: SPOTS, prizes: PRIZES, pick: pick, pool: pool, _state: function () { return S; }, _answer: answer };
+  window.BraveBpmf = { open: open, close: close, opened: opened, words: WORDS, spots: SPOTS, prizes: PRIZES, pick: pick, pool: pool, _state: function () { return S; }, _answer: answer, _zy: ZY };
 })();
