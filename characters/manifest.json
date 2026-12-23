@@ -486,5 +486,29 @@
   "y": 700,
   "w": 174,
   "h": 294
+ },
+ {
+  "sheet": "turnaround",
+  "file": "mita/turn-front.webp",
+  "x": 44,
+  "y": 74,
+  "w": 538,
+  "h": 901
+ },
+ {
+  "sheet": "turnaround",
+  "file": "mita/turn-side.webp",
+  "x": 605,
+  "y": 72,
+  "w": 458,
+  "h": 905
+ },
+ {
+  "sheet": "turnaround",
+  "file": "mita/turn-back.webp",
+  "x": 1037,
+  "y": 92,
+  "w": 462,
+  "h": 881
  }
 ]
