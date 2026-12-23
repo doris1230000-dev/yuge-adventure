@@ -1,0 +1,16 @@
+#gr{position:fixed;inset:0;z-index:2000;background:#1c3a5ed9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;font-family:inherit;animation:grk-in .25s}
+#gr.gr-night{background:#0c1238ee}@keyframes grk-in{from{opacity:0}}
+.gr-in{display:flex;gap:8vmin;align-items:flex-end}.gr-side{width:44vmin;display:flex;flex-direction:column;align-items:center;gap:2vmin}
+.gr-side img{width:36vmin;height:36vmin;object-fit:contain}
+.gr-say{min-height:9vmin;background:#fff;color:#1f4f9a;border:.7vmin solid #ffc23a;border-radius:4vmin;padding:1.6vmin 3vmin;font-size:4.6vmin;line-height:1.2;font-weight:900;white-space:nowrap;opacity:0;transition:opacity .2s}
+.gr-talk .gr-say{opacity:1}.gr-talk img{animation:grk-hop .45s 2}.gr-dance .gr-side img{animation:grk-dance .7s ease-in-out infinite}.gr-sleep #gr-lead img{transition:transform 1s;transform:rotate(-14deg) translateY(2vmin)}
+@keyframes grk-hop{50%{transform:translateY(-3.5vmin)}}@keyframes grk-dance{0%,100%{transform:rotate(-7deg)}50%{transform:translateY(-3vmin) rotate(7deg)}}
+.gr-row{display:flex;gap:3vmin;align-items:center;min-height:13vmin}.gr-row p{color:#fff;font-size:4vmin;font-weight:900;margin:0}
+.gr-row button{border:.7vmin solid #fff;border-radius:99px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit}
+#gr-main{display:none;background:linear-gradient(#5fd35a,#2f9e35);font-size:5.4vmin;padding:2vmin 5vmin}#gr-main.gr-on{display:block}
+#gr-skip{background:#6b7f99;font-size:3.4vmin;padding:1.6vmin 3.4vmin}.gr-row button:focus{outline:1vmin solid #ffd84a;outline-offset:.4vmin}
+#gr-bub{position:fixed;left:3vmin;bottom:16vmin;z-index:1500;display:flex;align-items:center;gap:1.4vmin;background:#fff;color:#1f4f9a;border:.6vmin solid #ffc23a;border-radius:99px;padding:.8vmin 3.4vmin .8vmin 1vmin;font-size:5vmin;font-weight:900;pointer-events:none;opacity:0;transform:translateY(3vmin);transition:opacity .2s,transform .2s}
+#gr-bub.gr-on{opacity:1;transform:none}#gr-bub img{width:9vmin;height:9vmin;object-fit:contain}
+#gr-try{width:max-content;max-width:96vw;flex-wrap:wrap;justify-content:center;position:fixed;left:50%;top:122px;transform:translateX(-50%);z-index:45;display:flex;gap:6px;align-items:center;background:#7a3cc8;color:#fff;border:3px solid #fff;border-radius:26px;padding:6px 12px;font-weight:900;font-size:15px;white-space:nowrap}
+#gr-try button{border:0;border-radius:99px;background:#fff;color:#7a3cc8;font-weight:900;font-size:15px;padding:5px 9px;cursor:pointer}.brave-overlay #gr-try{display:none}
+@media(max-width:480px){.gr-in{gap:3vmin}#gr-try span{display:none}}
