@@ -1,4 +1,0 @@
-#bk .bk-qr{width:min(300px,42vh);margin:0 auto;background:#fff;border-radius:16px;overflow:hidden}#bk .bk-qr svg{display:block;width:100%;height:auto}
-#bk .bk-err{color:#b3261e;font-weight:700}
-@media (min-width:1200px) and (min-height:680px){#bk .bk-qr{width:min(280px,36vh)}}
-@media (max-height:480px){#bk .bk-qr{width:44vh}}

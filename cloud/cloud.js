@@ -6,7 +6,7 @@
   function st() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && DB.clean(s.k) ? s : null; } catch (e) { return null; } }
   function set(s) { try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch (e) {} }
   function fresh(k) { return { v: 1, k: k, dev: DB.rnd(6).toLowerCase(), n: 0, day: '', last: 0, best: 0, at: 0 }; }
-  function page(h) { return new URL('cloud/index.html' + (window.BRAVE_CLOUD_TEST ? '?t=1' : '') + h, location.href).href; }
+  function page(h) { return new URL((window.BRAVE_CLOUD_DIR || 'cloud/') + 'index.html' + (window.BRAVE_CLOUD_TEST ? '?t=1' : '') + h, location.href).href; }
   function up(force, keep) {
     var s = st(), d = s && BK.snap(); if (!s || !d || (busy && !force)) return Promise.resolve(false);
     var t = JSON.stringify(d.data); if (t === sent && !force) return Promise.resolve(true);
@@ -14,7 +14,7 @@
     if (s.day && (s.day !== day || c < s.last)) s.n = (s.n + 1) % SLOTS; // 進度變少：換一格，不蓋掉舊的
     s.day = day; s.last = c; var w = [s.dev + '-' + s.n]; if (c >= s.best) { w.push(s.dev + '-best'); s.best = c; }
     set(s); busy = true;
-    return DB.put(s.k, w, { g: d.hero.gold || 0, m: Object.keys(d.hero.mons).length, c: c }, t, keep && t.length < 20000).then(function () { busy = false; sent = t; var n = st(); if (n && n.k === s.k) { n.at = Date.now(); set(n); } return true; }, function (e) { busy = false; if (force) throw e; return false; });
+    return DB.put(s.k, w, { g: d.hero.gold || 0, m: Object.keys(d.hero.mons).length, c: c, t: DB.kind() }, t, keep && t.length < 20000).then(function () { busy = false; sent = t; var n = st(); if (n && n.k === s.k) { n.at = Date.now(); set(n); } return true; }, function (e) { busy = false; if (force) throw e; return false; });
   }
   function qr(t) { var q = qrcode(0, 'M'); q.addData(t); q.make(); return '<div class="bk-qr">' + q.createSvgTag({ cellSize: 4, margin: 12, scalable: true }) + '</div>'; }
   function stop() { clearTimeout(timer); timer = 0; }
@@ -60,7 +60,7 @@
   function got(r, x) {
     var d = null; try { d = BK.check(JSON.parse(x.data)); } catch (e) {}
     if (!d) { menu('這份備份讀不出來，請再選另一份。'); return; }
-    var item = { at: x.at, data: d }, c = screen('<h2>找回這份進度嗎？</h2><p><b>' + U.when(item) + '</b><br>' + U.info(d) + '</p><p>現在的進度也會先備份在這台裝置。</p><div class="bk-two"><button type="button" class="bk-back">先不要</button><button type="button" class="bk-go">找回這份</button></div>');
+    var item = { at: x.at, data: d }, c = screen('<h2>找回這份進度嗎？</h2><p><b>' + U.when(item) + '</b>' + (x.on ? '　' + x.on : '') + '<br>' + U.info(d) + '</p><p>現在的進度也會先備份在這台裝置。</p><div class="bk-two"><button type="button" class="bk-back">先不要</button><button type="button" class="bk-go">找回這份</button></div>');
     U.on(c, '.bk-go', function () { var o = st(); if (!o || o.k !== r.k) set(fresh(r.k)); if (!BK.restore(item)) { set(o); c.querySelector('h2').textContent = '沒有成功，進度沒有改變'; } }); U.first(c, '.bk-back');
   }
   window.BraveCloud = { open: function () { BK.gate(function () { menu(); }, '雲端備份設定'); }, pull: pull, up: up, on: function () { return !!st(); } };
