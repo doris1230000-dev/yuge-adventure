@@ -69,12 +69,13 @@
 #dn-shot{position:absolute;left:560px;top:440px;width:280px;text-align:center;font-size:90px;line-height:110px;font-weight:900;color:#fff4c0;text-shadow:0 0 10px #ff5a1e,0 0 24px #ff5a1e,0 4px 0 #c8321a;z-index:6}#dn-shot.dn-go{animation:dnk-shot .8s linear forwards}
 @keyframes dnk-shot{45%{transform:translate(340px,-190px) scale(1.25)}100%{transform:translate(710px,130px) scale(.7)}}
 /* 恐龍漂流 */
-#dn-river{position:absolute;left:328px;top:300px;width:930px;height:420px;overflow:hidden;border-radius:36px;border:8px solid #e8cf98;background:linear-gradient(#5cc4ee,#2f94d2)}
-#dn-wave{position:absolute;left:0;top:0;width:2790px;height:420px;background:url(img/river.webp) 0 0/1860px 420px repeat-x;animation:dnk-river 9s linear infinite}@keyframes dnk-river{to{transform:translateX(-1860px)}}
-#dn-lines{position:absolute;left:0;top:137px;width:100%;height:140px;border:solid #ffffff80;border-width:5px 0}
-#dn-raft{position:absolute;left:78px;top:2px;width:150px;height:134px;padding:0;border:0!important;background:none!important;transition:transform .22s ease-out;z-index:3}#dn-raft span{position:absolute;inset:0;animation:dnk-trot .7s ease-in-out infinite alternate}#dn-raft.dn-no{animation:none}#dn-raft.dn-no span{animation:s5k-shake .5s}
-#dn-raft img{position:absolute;left:30px;top:-14px;width:112px;height:112px;object-fit:contain}#dn-raft #dn-wood{left:-24px;top:68px;width:198px;height:51px}
-#dn-float>div{position:absolute;left:0;width:110px;height:106px;text-align:center;font-weight:900}.dn-let{border-radius:50%;background:#fffdf4;border:7px solid #ffb21e;font-size:70px;line-height:84px;color:#2a5aa0}.dn-let.dn-lit{box-shadow:0 0 0 9px #ffe04a}.dn-rock{border-radius:46% 54% 40% 44%/58% 62% 38% 42%;background:linear-gradient(150deg,#b9b3aa 30%,#7d766d);border:6px solid #59534b}
+#dn-river{position:absolute;left:520px;top:144px;width:556px;height:544px;overflow:hidden;border-radius:36px;border:8px solid #e8cf98;background:#4ab4dc}
+#dn-wave{position:absolute;left:0;top:-1088px;width:540px;height:1632px;background:url(img/river2.webp) 0 0/540px 1088px repeat-y;animation:dnk-river 8s linear infinite}@keyframes dnk-river{to{transform:translateY(1088px)}}
+#dn-lines{position:absolute;left:177px;top:0;width:186px;height:100%;border:solid #ffffff80;border-width:0 6px}
+.dn-ar{position:absolute;top:700px;width:200px;height:124px;border-radius:62px;background:linear-gradient(#ff9a3a,#e2601a)!important;border:7px solid #fff!important;color:#fff!important;font-size:78px;line-height:1;padding:0;font-weight:900;transition:transform .1s,opacity .2s}#dn-left{left:588px}#dn-right{left:808px}.dn-ar:active{transform:scale(.9)}.dn-ar.dn-end{opacity:.4}
+#dn-raft{position:absolute;left:15px;top:376px;width:150px;height:134px;padding:0;border:0!important;background:none!important;transition:transform .22s ease-out;z-index:3}#dn-raft span{position:absolute;inset:0;animation:dnk-trot .7s ease-in-out infinite alternate}#dn-raft.dn-no{animation:none}#dn-raft.dn-no span{animation:s5k-shake .5s}
+#dn-raft img{position:absolute;left:30px;top:-14px;width:112px;height:112px;object-fit:contain}#dn-raft #dn-wood{left:-12px;top:70px;width:174px;height:45px}
+#dn-float>div{position:absolute;top:0;width:110px;height:106px;text-align:center;font-weight:900}.dn-let{border-radius:50%;background:#fffdf4;border:7px solid #ffb21e;font-size:70px;line-height:84px;color:#2a5aa0}.dn-let.dn-lit{box-shadow:0 0 0 9px #ffe04a}.dn-rock{border-radius:46% 54% 40% 44%/58% 62% 38% 42%;background:linear-gradient(150deg,#b9b3aa 30%,#7d766d);border:6px solid #59534b}
 #dn-float>.dn-gone,#dn-float>.dn-ate{opacity:0;transition:opacity .3s}
 /* 長頸龍長高高 */
 #dn-tree{position:absolute;left:640px;top:150px;width:460px;height:620px}#dn-tree img{width:460px;height:620px}
