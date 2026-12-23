@@ -1,7 +1,7 @@
 #!/bin/bash
 # 重建正式版 index.html 與所有 preview-*（正式版不含預覽設定）
 set -e; cd /home/user/brave; SP=/tmp/brave-sp; mkdir -p $SP
-python3 tools/patch_bundle.py src/brave-learning-github/index.html integrated/index.html --sky --space --bpmf --keep --cloud | tail -1 &
+python3 tools/patch_bundle.py src/brave-learning-github/index.html integrated/index.html --sky --space --dino --bpmf --keep --cloud | tail -1 &
 python3 tools/patch_bundle.py src/brave-learning-github/index.html $SP/pv_index.html --sky --space --dino --bpmf --keep --preview | tail -1 & wait
 for d in preview-*; do line=$(grep -o '<script>window.BRAVE_PREVIEW_DEFAULT=[^<]*</script>' $d/index.html | head -1)
 B=$SP/pv_index.html
