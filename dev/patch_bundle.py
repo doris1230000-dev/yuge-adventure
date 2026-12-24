@@ -172,8 +172,8 @@ def main():
             print('ok', name)
         k6 = '<link rel="stylesheet" href="stage9/stage9.css">'; b6 = '<script src="stage9/stage9.js"></script>'
         assert k6 in INJECT_HEAD5 and b6 in INJECT_BODY5
-        INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=2"></script>')
+        INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css?v=3">')
+        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=3"></script>')
     if '--bpmf' in sys.argv:
         for name, old, new in BPMF_PATCHES:
             o, n = esc(old), esc(new)
