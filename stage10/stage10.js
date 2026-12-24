@@ -91,7 +91,7 @@
   function begin0(l) { begin(l); }
   function bossIntro(l) {
     var b = $('dn-intro'); b.className = 's5-overlay s5-show'; $('dn-go').onclick = function () { SH().Voice.stop(); SH().sfxUnlock(); SH().sfx('tap'); b.className = 's5-overlay'; begin(l); }; focus($('dn-go'));
-    SH().sfxUnlock(); SH().sfx('bad'); wait(500).then(function () { if (isOpen && b.classList.contains('s5-show')) SH().Voice.play('audio/effects/dragon_laugh.mp3'); });
+    SH().sfxUnlock(); SH().sfx('bad'); wait(500).then(function () { if (isOpen && b.classList.contains('s5-show')) SH().Voice.play('stage10/audio/boss_zh.mp3'); });
   }
   function foeCls(c) { $('dn-foe').className = c + (S && S.l.boss ? ' dn-boss' + (S.mode === 'neck' ? ' dn-up' : '') : ''); }
 
