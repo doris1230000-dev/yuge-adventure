@@ -163,11 +163,17 @@ def main():
         assert k5 in INJECT_HEAD5 and b5 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k5, k5 + '<link rel="stylesheet" href="stage9/stage9.css">')
         INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js"></script>')
-    if '--dino' in sys.argv:  # 恐龍世界（目前只有測試版帶這個開關）
+    if '--dino' in sys.argv:  # 恐龍世界
+        for name, old, new in DINO_PATCHES:
+            o, n = esc(old), esc(new)
+            if s.count(o) != 1:
+                sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
+            s = s.replace(o, n)
+            print('ok', name)
         k6 = '<link rel="stylesheet" href="stage9/stage9.css">'; b6 = '<script src="stage9/stage9.js"></script>'
         assert k6 in INJECT_HEAD5 and b6 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js"></script>')
+        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=2"></script>')
     if '--bpmf' in sys.argv:
         for name, old, new in BPMF_PATCHES:
             o, n = esc(old), esc(new)
@@ -387,6 +393,60 @@ SPACE_PATCHES = [
     ('space-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in SPACE_MONS] + [e[0] + '_evo' for e in SPACE_EVOS] + [e[0] + '_evo2' for e in SPACE_EVOS2])),
     ('space-data', 'kt={fox_evo:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in SPACE_MONS) + ''.join(_evo_entry(e) for e in SPACE_EVOS) + ''.join(_evo2_entry(e) for e in SPACE_EVOS2) + 'fox_evo:{'),
     ('space-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in SPACE_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage9/mon/"+p.slice(6,-4)+".webp":'),
+]
+
+
+# 恐龍世界 12 隻新怪獸（--dino；名字是使用者給的，屬性、數值、招式暫定）
+DINO_MONS = [
+ ('flame_trex','烈焰暴龍','火',145,28,'烈焰咬擊','火山怒吼','背上燃燒著火焰岩石的小暴龍，吼一聲尾巴就噴出火花。'),
+ ('thunder_trike','雷霆三角龍','電',140,26,'雷角衝撞','閃電頭盾','頭盾上有金色閃電花紋的三角龍，三支角能放出雷電。'),
+ ('frost_stego','冰霜劍龍','風',150,23,'冰晶背刺','寒霜吐息','背上長滿藍色冰晶的劍龍，呼出的寒風會讓四周結霜。'),
+ ('forest_brachio','森林腕龍','草',155,22,'藤蔓甩尾','花葉守護','脖子上纏著藤蔓和小花的腕龍，走過的地方會長出新葉子。'),
+ ('sea_mosa','深海滄龍','水',135,27,'巨浪咬擊','深海漩渦','在深海裡快速游泳的滄龍，揮動大鰭就能捲起漩渦。'),
+ ('rock_ankylo','岩甲甲龍','岩石',155,24,'岩石尾錘','岩甲防禦','全身披著岩石鎧甲的甲龍，尾巴的大石錘能敲碎岩石。'),
+ ('mist_raptor','毒霧迅猛龍','草',130,29,'毒霧利爪','迷霧突襲','跑得飛快的綠色迅猛龍，會躲進紫色迷霧裡突然跳出來。'),
+ ('crystal_ptero','水晶翼龍','風',125,28,'水晶翼刃','晶光旋風','翅膀像藍水晶一樣透明的翼龍，飛過天空會灑下晶光。'),
+ ('desert_spino','沙漠棘龍','岩石',150,26,'沙岩咬擊','沙塵風暴','背上有一面大背帆的棘龍，在沙漠裡能捲起滾滾沙塵。'),
+ ('shadow_dragon','幽影夜龍','電',135,29,'幽影雷爪','暗夜閃光','住在夜空裡的紫色小龍，大耳朵能聽見很遠的聲音。'),
+ ('gold_ankylo','黃金甲龍','岩石',160,24,'黃金尾錘','金甲護盾','全身披著黃金鎧甲的甲龍，太陽一照就閃閃發光。'),
+ ('ancient_rex','遠古巨齒龍','火',155,29,'巨齒咬擊','遠古咆哮','從遠古時代醒來的巨齒龍，牙齒又大又尖，吼聲震動山谷。'),
+]
+for _m in DINO_MONS:
+    ORIG[_m[0]] = (_m[2], _m[3], _m[4])
+# 恐龍第一次進化（收服 5 隻；名字、招式暫定，數值照進化公式）。數值照同一個公式
+DINO_EVOS = [
+ ('flame_trex','熔岩暴龍王','熔岩巨牙','烈焰風暴','頭上燃起熊熊烈焰的暴龍王，腳步一踏大地就冒出岩漿。'),
+ ('thunder_trike','雷霆戰角龍','雷霆三連角','閃電風暴','全身佈滿閃電紋路的三角龍，頭盾一亮就打雷。'),
+ ('frost_stego','冰晶劍龍王','冰晶巨劍','暴雪領域','背上長出巨大冰晶的劍龍王，走過的地方會結成冰。'),
+ ('forest_brachio','翠林腕龍王','翠藤重踏','森林綻放','披著翠綠樹葉的腕龍王，腳步一踏就開滿花朵。'),
+ ('sea_mosa','深淵滄龍王','深淵巨浪','海嘯狂襲','長出尖角和寬大魚鰭的滄龍王，能掀起海底的大浪。'),
+ ('rock_ankylo','金晶甲龍王','金晶尾錘','大地震擊','岩甲裡長出金色晶石的甲龍王，尾錘一揮大地都會震動。'),
+ ('mist_raptor','毒霧迅龍王','劇毒連爪','紫霧風暴','全身閃著綠色毒光的迅龍王，衝刺時會留下一道紫霧。'),
+ ('crystal_ptero','晶翼飛龍王','晶翼光刃','水晶暴風','展開巨大彩色晶翼的飛龍王，翅膀一揮就閃出光刃。'),
+ ('desert_spino','金沙棘龍王','金沙巨牙','沙漠怒吼','披著金色鱗甲的棘龍王，背帆展開時像沙漠裡的太陽。'),
+ ('shadow_dragon','幽影夜龍王','紫電夜爪','暗影風暴','身上鑲著紫色寶石的夜龍王，在黑夜裡像閃電一樣快。'),
+ ('gold_ankylo','黃金晶甲龍王','黃金重拳','金晶堡壘','全身長出黃金晶石的甲龍王，再硬的岩石也撞不動牠。'),
+ ('ancient_rex','遠古骨甲暴龍王','骨甲巨牙','熔岩咆哮','穿上遠古骨甲的暴龍王，胸口的熔岩發出滾燙的紅光。'),
+]
+# 恐龍第二次進化（2 隻第一次進化；名字、招式暫定）
+DINO_EVOS2 = [
+ ('flame_trex','煉獄炎龍皇','煉獄火牙','火山大爆發','全身流動著岩漿的炎龍皇，烈焰能照亮整座火山。'),
+ ('thunder_trike','天雷戰龍皇','天雷巨角','萬雷轟頂','披著黃金尖角鎧甲的戰龍皇，尾巴燃燒著金色雷火。'),
+ ('frost_stego','極冰晶龍皇','極冰巨晶','絕對冰封','連腳上都長滿冰晶的晶龍皇，吼一聲就讓世界結冰。'),
+ ('forest_brachio','森羅聖龍皇','聖木巨藤','萬花綻放','頭上長出樹枝角的聖龍皇，守護著最古老的森林。'),
+ ('sea_mosa','滄海神龍皇','神龍海嘯','深海龍捲','被巨大水流圍繞的神龍皇，是整片大海的守護者。'),
+ ('rock_ankylo','黃金岩龍皇','巨岩尾錘','天崩地裂','背上長滿金色巨晶的岩龍皇，碎石會繞著牠飛舞。'),
+ ('mist_raptor','幻毒迅龍皇','幻毒裂爪','毒焰風暴','全身燃燒綠色火焰的迅龍皇，紫色晶刺閃著神祕的光。'),
+ ('crystal_ptero','天晶飛龍皇','天晶光翼','晶光龍捲','全身由藍水晶組成的飛龍皇，展開翅膀就像滿天星光。'),
+ ('desert_spino','烈日棘龍皇','烈日巨爪','金焰沙暴','穿著黃金鎧甲的棘龍皇，身上的火焰像太陽一樣耀眼。'),
+ ('shadow_dragon','暗夜魔龍皇','紫焰夜刃','暗夜雷鳴','被紫色火焰圍繞的魔龍皇，是黑夜裡最強的守護者。'),
+ ('gold_ankylo','黃金神甲龍皇','神甲金拳','聖光堡壘','金色神甲鑲滿藍寶石的龍皇，全身散發金色的光芒。'),
+ ('ancient_rex','遠古熔岩龍皇','熔岩巨牙','遠古大爆發','身體裡流著滾燙熔岩的龍皇，一吼就讓岩石飛上天空。'),
+]
+DINO_PATCHES = [
+    ('dino-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in DINO_MONS] + [e[0] + '_evo' for e in DINO_EVOS] + [e[0] + '_evo2' for e in DINO_EVOS2])),
+    ('dino-data', 'kt={star_baby:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in DINO_MONS) + ''.join(_evo_entry(e) for e in DINO_EVOS) + ''.join(_evo2_entry(e) for e in DINO_EVOS2) + 'star_baby:{'),
+    ('dino-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in DINO_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage10/mon/"+p.slice(6,-4)+".webp":'),
 ]
 
 

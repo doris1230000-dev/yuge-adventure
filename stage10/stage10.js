@@ -106,9 +106,17 @@
     if (h.hp >= h.max) { A().toast('夥伴的體力是滿的喔！'); return; }
     sh.HP.useItem(STAGE(), 'potion_red'); sh.sfx('coin'); hud();
   }
+  // 每層 3 隻恐龍（第 1／3／5 關依序、第 7 關三隻隨機），第 2／4／6 關是其他世界的舊怪獸
+  var DINO_NEW = { 1: ['flame_trex', 'thunder_trike', 'frost_stego'], 2: ['forest_brachio', 'sea_mosa', 'rock_ankylo'], 3: ['mist_raptor', 'crystal_ptero', 'desert_spino'], 4: ['shadow_dragon', 'gold_ankylo', 'ancient_rex'] };
+  var DINOS = [].concat(DINO_NEW[1], DINO_NEW[2], DINO_NEW[3], DINO_NEW[4]);
+  DINOS.forEach(function (id) { var b = window.BraveEvolve && window.BraveEvolve.bases; if (b && b.indexOf(id) < 0) b.push(id); }); // 收服 5 隻可進化
+  function foeFor(L, n) {
+    if (n % 2) return DINO_NEW[L][n < 7 ? (n - 1) / 2 : Math.floor(Math.random() * 3)];
+    return window.BraveSky.foeFor(8 + L, n); // skyNew 沒有登記恐龍，所以只會抽到舊怪獸
+  }
   function begin(l) {
     var a = A(), s = a.get(), keys = S && S.keys, me; if (SH().HP.get(STAGE()).hp <= 0) SH().HP.restart(STAGE());
-    var foe = EXT ? EXT.foe : window.BraveSky.foeFor(8 + LAYER, l.n); // 恐龍世界還沒有新怪獸：從前面所有世界的怪獸隨機
+    var foe = EXT ? EXT.foe : foeFor(LAYER, l.n);
     screen('dn-play'); me = S = { l: l, foe: foe, foeHp: l.hp, list: [], w: null, wrongs: 0, wrongNow: 0, combo: 0, maxCombo: 0, busy: true, results: {}, keys: keys, q: 0 };
     $('dn-pbg').src = EXT ? EXT.bg : DIR + 'battle.webp';
     if (a.kt[foe]) { var seen = Object.assign({}, s.seen); seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen })); }
@@ -410,7 +418,7 @@
     new MutationObserver(fill).observe(sky, { childList: true });
     $('wm').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.wm-item'); if (b && isOpen && !b.classList.contains('wm-dino') && !b.classList.contains('wm-lock')) close(); }, true);
   })();
-  window.BraveDino = { battle: battle, isExt: function () { return !!EXT; }, layer: function () { return LAYER; }, open: open, close: close, _state: function () { return S; } };
+  window.BraveDino = { mons: DINOS, foeFor: foeFor, battle: battle, isExt: function () { return !!EXT; }, layer: function () { return LAYER; }, open: open, close: close, _state: function () { return S; } };
 
   // 正式入口：宇宙世界第四層的傳送門、大地圖選單；測試網址另有地圖上方按鈕
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#s9-next') && window.BraveMole.layer() === 4 && layerOpen(1)) { e.preventDefault(); e.stopPropagation(); SH().sfx('tap'); open(1); } }, true);
