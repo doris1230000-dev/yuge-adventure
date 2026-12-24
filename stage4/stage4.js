@@ -126,6 +126,7 @@
     try {
       var A = api(), n = Catch.add(id), name = A && A.kt[id] ? A.kt[id].n : id;
       if (!A) return;
+      if (!window.BraveEvolve.next(id)) { if (n > 1) A.toast(name + ' ×' + n); return; } // 沒有進化型態就不提進化
       if (n === EVOLVE_NEED) A.toast('🌟 ' + name + ' 已累積 ' + n + ' 隻，獲得進化資格！到「夥伴」按進化');
       else if (n > 1) A.toast(name + ' ×' + n + (n < EVOLVE_NEED ? '（再 ' + (EVOLVE_NEED - n) + ' 隻可進化）' : '（可進化）'));
     } catch (e) {}

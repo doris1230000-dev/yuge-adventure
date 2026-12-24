@@ -210,7 +210,7 @@
 
   /* ---------- 完成：三個寶箱抽一個 ---------- */
   var COIN = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ffc928" stroke="#a86400" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="none" stroke="#e8a317" stroke-width="3"/><path d="M32 17l4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L32 40.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5z" fill="#fff6c2" stroke="#d98a00" stroke-width="1.5"/></svg>';
-  function pool(id) { var kt = A().kt, l = window.BraveEvolve ? window.BraveEvolve.bases : []; return l.filter(function (m) { return kt[m] && (/^space/.test(id) || COSMIC.indexOf(m) < 0); }); }
+  function pool(id) { var kt = A().kt, l = window.BraveEvolve ? window.BraveEvolve.bases : []; return l.filter(function (m) { return kt[m] && (/^space/.test(id) || COSMIC.indexOf(m) < 0) && !(window.BraveDino && window.BraveDino.mons.indexOf(m) >= 0); /* 恐龍只在恐龍世界遇到 */ }); }
   // 進化好夥伴：已經有的基本型怪獸，優先挑還沒集滿進化數量的
   function buddies() {
     var E = window.BraveEvolve, v = A().get(); if (!E) return [];
