@@ -212,7 +212,7 @@ def main():
             s = s.replace(o, n)
             print('ok', name)
         INJECT_HEAD5 += '<link rel="stylesheet" href="greet/greet.css?v=4">'
-        INJECT_BODY5 += '<script src="greet/greet.js?v=4"></script>'
+        INJECT_BODY5 += '<script src="greet/greet.js?v=5"></script>'
     parent = '--parent' in sys.argv  # 家長測試專區：輸出到 parent/index.html
     if parent:
         preview = True

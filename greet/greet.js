@@ -40,7 +40,7 @@
     if (!t.matches(GO) || t.disabled || /locked/.test(t.className) || busy) return;
     var open, gate = new Promise(function (r) { open = r; }); busy = gate; // 先把題目語音擋住，看是不是真的進關卡了
     setTimeout(function () {
-      busy = null; if (!document.querySelector('#s9-how.s5-show,#dn-how.s5-show,#s9-intro.s5-show') && document.documentElement.classList.contains('brave-overlay')) say('lets_go').then(open); else open();
+      busy = null; if (!document.querySelector('#s9-how.s5-show,#dn-how.s5-show,#s9-intro.s5-show,#dn-intro.s5-show') && document.documentElement.classList.contains('brave-overlay')) say('lets_go').then(open); else open();
     }, 0);
   }, true);
   function go(cb) { if (!play0 || A().muted()) return cb(); say('lets_go').then(cb); } // 森林一般戰鬥（主程式呼叫）
