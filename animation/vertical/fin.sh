@@ -1,0 +1,3 @@
+cd "$(dirname "$0")"; F=$1; bash make.sh out.mp4 >mk.log 2>&1; tail -1 mk.log; ffmpeg -v error -y -i out.mp4 -c:v libx264 -preset fast -crf 21 -pix_fmt yuv420p -c:a copy -movflags +faststart $F
+ffprobe -v error -count_packets -show_entries stream=codec_type,nb_read_packets,duration -of csv $F; mkdir -p chk
+python3 verify.py $F & (ffmpeg -hide_banner -i $F -an -vf "scale=480:-1,freezedetect=n=-62dB:d=.6,blackdetect=d=.1" -f null - 2>&1 | grep -E "freeze_|black_start" >fz.txt)& ffmpeg -v error -y -i $F -vf "fps=1/1.95,scale=480:-1,tile=6x7" -frames:v 1 chk/sheet.jpg & wait; echo; echo freeze:; cat fz.txt; ls -la $F

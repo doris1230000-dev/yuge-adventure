@@ -1,0 +1,40 @@
+from port import *
+common(3);gaps(3,[4.3,.35,.35,3.6,.4,1.6,.45,.4,.35,2.1,.4,3.2,.35,.35],1.9)
+s=P('ep3/story.js','v3/story.js')
+s('-1400,-1050','-1400,-1500')
+s("T={s1:3.4,k1:5.75,cut2:E('s1b')+1.3};T.k2=T.cut2+3.75;T.cut3=E('s2b')+1.3;T.cut4=E('s3c')+1.35;T.cut4b=E('s4b')+.75;T.cut5=S('s5a')-1.9","T={s1:2.1,k1:3.35,cut2:E('s1b')+.6};T.k2=T.cut2+1.95;T.cut3=E('s2b')+.5;T.cut4=E('s3c')+.5;T.cut4b=E('s4b')+.35;T.cut5=S('s5a')-.95")
+# title
+s("setCam(0,-330,mix(1.06,1.12,ss(t,0,4)))","setCam(0,-380,mix(1.0,1.06,ss(t,0,3)))")("place:[.55,.7,.85,1.0,1.15,1.35,1.6]","place:[.15,.25,.35,.45,.55,.7,.85]")("[[-420,1,0,.8],[-330,4,1,1.0],[360,5,0,.9],[450,3,1,1.1]]","[[-330,1,0,.3],[-245,4,1,.45],[250,5,0,.4],[335,3,1,.55]]")("burst(t,1.95,0,-250)","burst(t,1.15,0,-250)")
+s("k=bk((t-.35)/.6),o=1-ss(t,3.1,3.6);if(t>.35)","k=bk((t-.12)/.5),o=1-ss(t,2.0,2.5);if(t>.12)")("x.translate(W/2,300+Math.sin(t*1.6)*5);x.scale(k*1.02,k*1.02);x.drawImage(IM.bg_title,-800,-260)","x.translate(W/2,620+Math.sin(t*1.6)*5);x.scale(k,k);x.drawImage(IM.bg_title,-540,-340)")
+# act 1
+s("const TX=150;","const TX=5;")
+s.cut(" if(t<a-.3)setCam(mix(190,220"," const close=t>=a-.3&&t<b-.22;"," if(t<a-.3)setCam(mix(-10,10,ss(t,T.s1,h)),-370,mix(1.0,1.05,ss(t,k+.3,h+.6)));else if(t<b-.22)setCam(-262,-390,mix(1.42,1.54,ss(t,a-.3,E('s1a'))));else setCam(mix(20,35,ss(t,b,E('s1b'))),-420,mix(1.03,1.09,ss(t,b,E('s1b'))));\n")
+s("x:600,y:-14,flip:1,hop:laugh","x:285,y:-40,flip:1,hop:laugh")("kid(t,{x:-150,y:14,turn:mix(mix(.25","kid(t,{x:-245,y:14,turn:mix(mix(.25")("tower(TX,26,t","tower(TX,60,t")
+s("pop('!',t,k+.12,-345,-560,1.5","pop('!',t,k+.12,-60,-760,1.6")("thought(255,-610,140,","thought(130,-930,165,")("[.9,.42]","[.35,.85]")
+# act 2
+s("setCam(mix(-40,20,ss(t,c,k)),-325,mix(1.2,1.16,ss(t,c,k)))","setCam(mix(-40,0,ss(t,c,k)),-370,mix(1.1,1.04,ss(t,c,k)))")("setCam(mix(-270,-255,ss(t,a,b)),-385,mix(1.55,1.68,ss(t,a-.3,E('s2a'))))","setCam(-300,-390,mix(1.42,1.54,ss(t,a-.3,E('s2a'))))")("setCam(mix(20,40,ss(t,b,e)),-350,mix(1.24,1.32,ss(t,b,e)))","setCam(mix(20,35,ss(t,b,e)),-370,mix(1.08,1.14,ss(t,b,e)))")
+s("pr=ss(t,c+2.35,c+2.6)*(1-ss(t,k-.1,k)),w=go(t,c+1.6,k+.08,1050,268,2.5)","pr=ss(t,c+.95,c+1.15)*(1-ss(t,k-.1,k)),w=go(t,c+.7,k+.08,760,205,2.7)")("happy:t<k-.2&&t>c+1.6?1:0","happy:t<k-.2&&t>c+.7?1:0")
+s("tower(40,30,t,{place:[c-.9,c-.7,c-.5,c+.35,c+.8,c+1.3,c+1.95]","tower(25,62,t,{place:[c-.9,c-.8,c-.7,c-.5,c-.3,c+.1,c+.5]")("hop(c+.4)+hop(c+.85)+hop(c+1.35)","hop(c+.15)+hop(c+.55)")("kid(t,{x:-330,y:16,turn:1,hop:hop","kid(t,{x:-245,y:16,turn:1,hop:hop")
+s("burst(t,c+2.4,40,-240);pop('!',t,k+.12,-525,-560,1.5","burst(t,c+.95,25,-240);pop('!',t,k+.12,-60,-760,1.6")
+# act 3
+s.cut(" if(t<c1-.22){const i="," room(t,'living',2.5"," if(t<c1-.22){const i=ss(t,st,k),o=ss(t,ke+.1,a+.5);setCam(mix(mix(-10,-60,i),-10,o),mix(-420,-460,o),mix(mix(1.12,1.24,i),1.12,o)-.05*ss(t,w1-.5,w1+.4)+.03*ss(t,b,E('s3b')))}else setCam(-298,-430,mix(1.44,1.52,ss(t,c1-.2,e+1)));\n")
+s("thought(-590,-560,190,","thought(-255,-960,172,")("thought(600,-560,190,","thought(245,-960,172,")("[.75,.55]","[.2,.88]")("[-.75,.6]","[-.2,.88]")("speech(-560,-560,","speech(-255,-960,")("speech(570,-560,","speech(255,-960,")("hearts(t,e,-20,-640,5)","hearts(t,e,-230,-700,5)")
+# act 4
+s("setCam(mix(20,60,ss(t,a-.8,a+.6)),mix(-325,-345,ss(t,a-.8,a+.6)),mix(1.12,1.2,ss(t,a-.8,a+.6)));else setCam(mix(140,130,ss(t,b,e)),-350,mix(1.24,1.32,ss(t,b,e)))","setCam(mix(20,-10,ss(t,a-.8,a+.6)),-390,mix(.97,1.03,ss(t,a-.8,a+.6)));else setCam(mix(15,20,ss(t,b,e)),-390,mix(1.0,1.05,ss(t,b,e)))")
+s("w=go(t,c+.25,a-.45,-1080,-330,2.5)","w=go(t,c-.1,a-.3,-780,-290,2.6)")("ram(t,{x:590,y:-20,flip:1","ram(t,{x:365,y:-95,flip:1")("bun(t,{x:235,y:-10","bun(t,{x:115,y:4")("tower(-20,52,99,{knock:0","tower(-60,130,99,{knock:0")("hearts(t,b+.4,-20,-520,6)","hearts(t,b+.4,-60,-700,6)")
+s("P=[.55,1.0,1.45,2.0,2.5,3.1,3.8],pl=P.map(p=>c+p),yay=ss(t,c+4.1,c+4.4);setCam(0,mix(-290,-310,ss(t,c,c+5)),mix(1.12,1.24,ss(t,c,c+5)))","P=[-.2,0,.2,.4,.6,.85,1.1],pl=P.map(p=>c+p),yay=ss(t,c+1.35,c+1.55);setCam(0,mix(-360,-370,ss(t,c,c+2.4)),mix(.98,1.04,ss(t,c,c+2.4)))")
+s("happy:yay>.5||win(t,c+1.2,c+2.3,.05)>.5?1:0","happy:yay>.5?1:0")("happy:yay>.5||win(t,c+2.4,c+3.4,.05)>.5?1:0","happy:yay>.5?1:0")
+s("ram(t,{x:5,y:-100,k:1.12","ram(t,{x:5,y:-190,k:1.12")("bun(t,{x:-365,y:18,kneel:1","bun(t,{x:-285,y:30,kneel:1")("kid(t,{x:380,y:24,sit:1","kid(t,{x:285,y:40,sit:1")("tower(5,62,t,{place:pl});block(-130,140,60,1,1);block(150,142,58,4,0,.08)","tower(-5,165,t,{place:pl});block(-190,235,60,1,1);block(195,240,58,4,0,.08)")
+s("burst(t,c+4.1,5,-230,8);hearts(t,c+4.3,5,-560,7)","burst(t,c+1.35,0,-130,8);hearts(t,c+1.4,5,-820,7)")
+# lesson
+s("setCam(mix(30,0,ss(t,st,a)),mix(-345,-385,ss(t,st,a)),mix(1.14,1.36,ss(t,st,a))+.06*ss(t,a,e)-.12*ss(t,e,TL.total))","setCam(0,mix(-400,-430,ss(t,st,a)),mix(1.05,1.15,ss(t,st,a))+.05*ss(t,a,e)-.08*ss(t,e,TL.total))")
+s("tower(430,-30,t","tower(330,-60,t")("x.translate(-430,-520);thought(0,0,150","x.translate(-240,-930);thought(0,0,165")("[.85,.5]","[.4,.84]")("speech(-430,-530","speech(-262,-930")("speech(430,-530","speech(262,-930")("speech(d*430,-530","speech(d*262,-930")("hearts(t,e+.1+(d+1)*.1,d*250,-300,6)","hearts(t,e+.05+(d+1)*.1,d*230,-560,6)")
+s("XF={1:.6,2:.8,3:.9,4:.9,5:.6,6:.8}","XF={1:.5,2:.45,3:.45,4:.5,5:.4,6:.45}")("ss(t,TL.total-1.1,TL.total-.1)","ss(t,TL.total-.8,TL.total-.05)")("1-ss(t,0,.6)","1-ss(t,0,.25)")
+s("mom(t,{x:178,","mom(t,{x:t>=c1-.22?255:178,")
+s.save()
+a=P('ep3/audio.py','v3/audio.py')
+a("k1=5.75;cut2=E('s1b')+1.3;k2=cut2+3.75;cut3=E('s2b')+1.3;cut4=E('s3c')+1.35;cut4b=E('s4b')+.75;cut5=S('s5a')-1.9","k1=3.35;cut2=E('s1b')+.6;k2=cut2+1.95;cut3=E('s2b')+.5;cut4=E('s3c')+.5;cut4b=E('s4b')+.35;cut5=S('s5a')-.95")
+a("(k1+.9,cut2,76","(k1+.5,cut2,76")
+a("enumerate((.55,.7,.85,1.0,1.15,1.35,1.6)):tock(d+.36","enumerate((.15,.25,.35,.45,.55,.7,.85)):tock(d+.36")("spark(1.95,.10)","spark(1.2,.10)")("for k in range(4):step(3.75+k*.476,.12)","for k in range(2):step(2.45+k*.476,.12)")
+a("enumerate((-.9,-.7,-.5,.35,.8,1.3,1.95))","enumerate((-.9,-.8,-.7,-.5,-.3,.1,.5))")("spark(cut2+2.4,.10)","spark(cut2+.95,.10)")("for k in range(9):step(cut2+1.7+k*.22,.12)","for k in range(6):step(cut2+.75+k*.2,.12)")
+a("for k in range(11):step(cut4+.3+k*.2,.11)","for k in range(9):step(cut4-.05+k*.19,.11)")("enumerate((.55,1.0,1.45,2.0,2.5,3.1,3.8)):tock(cut4b","enumerate((-.2,0,.2,.4,.6,.85,1.1)):tock(cut4b")("spark(cut4b+4.1,.12)","spark(cut4b+1.35,.12)")("for a_ in(3.4,cut2","for a_ in(2.1,cut2").save()

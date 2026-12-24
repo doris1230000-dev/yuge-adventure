@@ -1,0 +1,41 @@
+from port import *
+common(2);gaps(2,[2.9,.35,1.9,.75,.25,1.0,.35,.3,.3,.4,1.45,1.2,.3,.3],1.8)
+s=P('ep2/story.js','v2/story.js')
+s('-1400,-1050','(key=="bed"?-1100:-1400),-1500')
+s("T={s1:3.5,cut2:E('s1b')+2.6,cut3:E('s2c')+1.1,cut4:E('s3e')+1.4,cut4b:E('s3e')+6.3,cut5:E('s4a')+1.6}","T={s1:2,cut2:E('s1b')+.95,cut3:E('s2c')+.45,cut4b:E('s3e')+.5,cut5:E('s4a')+.35}")
+# title
+s("setCam(mix(60,20,ss(t,0,4)),-330,1.06)","setCam(mix(30,0,ss(t,0,3)),-360,1.0)")("u=cl((t-.5)/2.9),X=mix(-1150,1150,u)","u=cl((t-.2)/2.1),X=mix(-900,950,u)")("A=mix(-1150,1150,q)","A=mix(-900,950,q)")
+s("k=bk((t-.45)/.6),im=IM.bg_title,o=1-ss(t,3.2,3.8);if(t>.45)","k=bk((t-.12)/.5),im=IM.bg_title,o=1-ss(t,2.0,2.5);if(t>.12)")("x.translate(W/2,330+Math.sin(t*1.6)*5);x.scale(k*1.12,k*1.12);x.drawImage(im,-750,-150)","x.translate(W/2,620+Math.sin(t*1.6)*5);x.scale(k,k);x.drawImage(im,-540,-300)")
+# car path
+s("u=out((t-a+.9)/2.1),X=mix(-1250,-10,u);return{X,Y:44","u=out((t-a+.6)/1.7),X=mix(-900,-10,u);return{X,Y:150")("return{X:-10,Y:44","return{X:-10,Y:150")("X=-10+Math.sin(q)*330","X=-10+Math.sin(q)*270")("return{X,Y:62-Math.cos(q)*20","return{X,Y:170-Math.cos(q)*20")
+s.cut(" if(cu)setCam(mix(215,235"," scene(t,cu?4:0"," if(cu)setCam(mix(215,225,ss(t,b,e)),-370,mix(1.42,1.56,ss(t,b-.2,e)));else if(t<b)setCam(mix(-60,-30,ss(t,a-1,E('s1a'))),-350,mix(1.02,1.1,ss(t,a-1,E('s1a'))));else setCam(0,-340,mix(1.06,1.02,ss(t,e,e+1.2)));\n")
+s("go(t,2.4,a-.1,900,330,2.6)","go(t,1.7,a+.35,760,255,2.6)")("x:-345,k:K,hop:jq","x:-255,k:K,hop:jq")("sparkle(330+[-215,-175,190,215,-10][i],-[560,300,500,330,660][i]","sparkle(225+[-205,-190,190,205,-10][i],-[720,300,690,330,800][i]")
+s("aft=ss(t,e+.5,e+1.2)","aft=ss(t,e+.2,e+.6)")
+# sofa, sad
+s("setCam(mix(-120,-250,k),mix(-355,-395,k),mix(1.12,1.52,k))","setCam(mix(-150,-215,k),mix(-390,-400,k),mix(1.08,1.42,k))")("setCam(mix(-60,10,ss(t,c1,E('s2c'))),mix(-395,-400,k),mix(1.12,1.18,ss(t,b,E('s2c'))))","setCam(mix(-20,10,ss(t,c1,E('s2c'))),-410,mix(1.06,1.12,ss(t,b,E('s2c'))))")
+s("sg=win(t,st+.9,st+2.2,.4)","sg=win(t,st+.1,st+.95,.3)")("go(t,en,b-.25,1180,285,1.9)","go(t,en-.2,b-.08,860,250,2.4)")("if(t>en-.1){","if(t>en-.3){")("kid(t,{x:-300,y:SITY,sit:1,turn:mix(mix(0","kid(t,{x:-225,y:SITY,sit:1,turn:mix(mix(0")
+# talk on the sofa
+s.cut(" if(t<b-.3)setCam(0,-400"," room(t,'living',2.5,()=>{const th=ss"," if(t<b-.3)setCam(-10,-420,mix(1.12,1.2,ss(t,st,E('s3a'))));else if(t<c1-.25)setCam(-10,-470,mix(1.2,1.06,ss(t,b-.3,b+.4)));\n else if(t<d-.2)setCam(-295,-430,mix(1.46,1.53,ss(t,c1,d)));else if(t<f-.35)setCam(mix(0,-10,ss(t,d,f)),-420,mix(1.22,1.18,ss(t,d,f)));else setCam(-10,-470,mix(1.12,1.06,ss(t,f-.35,f+.5)));\n")
+s("thought(-590,-560,190,","thought(-255,-960,172,")("thought(600,-560,190,","thought(245,-960,172,")("thought(-590,-560,195,","thought(-255,-960,176,")("thought(600,-560,195,","thought(245,-960,176,")
+s("[.75,.55]","[.2,.88]",2)("[-.75,.6]","[-.2,.88]",2)("hearts(t,d+.5,-20,-640,8)","hearts(t,d+.4,-20,-780,8)")
+# act 4 : straight to playing, the piggy bank stands behind
+s.cut("function s4(t){","const BL=","")
+s("function s4b(t){const st=T.cut4b,a=S('s4a'),k=ss(t,a-.5,a+.1);setCam(mix(0,150,k),mix(-250,-300,k),mix(1.18,1.5,k));","const BT=d=>(d-2.0)*.5;\nfunction s4b(t){const st=T.cut4b,a=S('s4a'),k=ss(t,a-.2,a+.3);setCam(mix(-5,15,k),mix(-300,-310,k),mix(1.0,1.09,k));")
+s("st+q[4]-.45,st+q[4]+.25,.2","st+BT(q[4])-.3,st+BT(q[4])+.25,.2")("(t-st-q[4])/.38","(t-st-BT(q[4]))/.34")("yay=ss(t,st+3.75,st+4)","yay=ss(t,st+1.05,st+1.25)")("(t-st-3.7-i*.07)","(t-st-1.05-i*.07)")
+s("()=>{toys(t);const ph=","()=>{x.save();x.translate(300,0);toys(t);x.restore();x.save();x.translate(250,-150);x.scale(.8,.8);table(0,0,300);piggy({X:0,Y:-156,k:1.05});x.restore();const ph=")
+s("x:-285,y:14,k:K,kneel:1","x:-262,y:-10,k:K,kneel:1")("kid(t,{x:290,y:26,sit:1,flip:1","kid(t,{x:255,y:10,sit:1,flip:1")("x.translate(0,52);x.save();x.translate(0,2);shadow(150)","x.translate(-10,150);x.save();x.translate(0,2);shadow(150)")("block(-120,150,64,5,0,.1);block(150,150,60,1,1);ball(560,120,54,t*.2);","block(-190,230,64,5,0,.1);block(170,225,60,1,1);ball(330,235,54,t*.2);")
+s("happy:yay>.5||win(t,st+1,st+2.4,.05)>.5?1:0","happy:yay>.5?1:0")
+# lesson
+s("setCam(mix(20,0,ss(t,st,a)),mix(-345,-385,ss(t,st,a)),mix(1.16,1.42,ss(t,st,a))+.10*ss(t,a,e)-.16*ss(t,e,TL.total))","setCam(0,mix(-370,-385,ss(t,st,a)),mix(1.1,1.36,ss(t,st,a))+.08*ss(t,a,e)-.14*ss(t,e,TL.total))")
+s("soft(3,()=>{toys(t);table(430,-40,300);piggy({X:430,Y:-196,k:1.05})})","soft(3,()=>{x.save();x.translate(300,0);toys(t);x.restore();x.save();x.translate(265,-90);x.scale(.95,.95);table(0,0,300);piggy({X:0,Y:-156,k:1.05});x.restore()})")
+s("hearts(t,e+.1+(d+1)*.1,d*300,-420,7)","hearts(t,e+.05+(d+1)*.1,d*200,-620,7)")
+s("[T.cut4,s4],[T.cut4b,s4b]","[T.cut4b,s4b]")("XF={1:.6,2:.9,3:.6,4:.9,5:.7,6:.8}","XF={1:.5,2:.5,3:.35,4:.5,5:.5}")
+s("ss(t,TL.total-1.1,TL.total-.1)","ss(t,TL.total-.8,TL.total-.05)")("1-ss(t,0,.6)","1-ss(t,0,.25)")
+s("pair(t,{pat:","pair(t,{mx:t>=c1-.25&&t<d-.2?255:178,pat:")
+s.save()
+a=P('ep2/audio.py','v2/audio.py')
+a("cut2=E('s1b')+2.6;cut3=E('s2c')+1.1;cut4=E('s3e')+1.4;cut4b=cut4+4.9;cut5=E('s4a')+1.6","cut2=E('s1b')+.95;cut3=E('s2c')+.45;cut4=cut4b=E('s3e')+.5;cut5=E('s4a')+.35")
+a("motor(.5,3.5,.045);honk(1.9);spark(.6,.09)","motor(.2,2.2,.045);honk(1.2);spark(.2,.09)")("motor(a1-.9,a1+1.1,.04);honk(a1+1.15)","motor(a1-.6,a1+1.0,.04)")("motor(E('s1b')+.2,cut2+.3,.05);honk(E('s1b')+1.3)","motor(E('s1b')+.2,cut2+.2,.05);honk(E('s1b')+.4)")
+a("for k in range(9):step(2.6+k/5.2,.10)","for k in range(7):step(1.9+k/5.2,.10)")("for k in range(9):step(en+k/3.8,.13)","for k in range(5):step(en-.2+k/4.8,.13)")
+a("for h in(1.35,2.55,3.75):clink(cut4+h+.4);spark(cut4+h+.46,.05)\n","")("for k in range(3):step(cut4+4.58+k*.385,.2)\n","")
+a("for k,(d,m) in enumerate(((.5,72),(.9,74),(1.3,76),(1.8,77),(2.25,79),(2.8,81),(3.6,84))):tock(cut4b+d+.38,m)","for k,(d,m) in enumerate(((1.8,77),(2.25,79),(2.8,81),(3.6,84))):tock(cut4b+(d-2)*.5+.34,m)")("spark(cut4b+4.05,.12)","spark(cut4b+1.1,.10)")("for a in(3.5,cut2,cut3,cut4,cut4b,cut5)","for a in(2,cut2,cut3,cut4b,cut5)").save()

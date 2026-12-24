@@ -1,0 +1,13 @@
+const{chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>console.log(String(e)));
+fs.writeFileSync('p.html','<canvas id=c width=1920 height=1080></canvas><script>const SRC={},RIG={};'+fs.readFileSync('engine.js')+fs.readFileSync('bg.js')+fs.readFileSync('rooms.js')+'</script>');await p.goto('file://'+__dirname+'/p.html');
+await p.evaluate(()=>buildRooms());for(const k of['living','bed','class','party']){const d=await p.evaluate(k=>LAY[k].toDataURL('image/webp',.93),k);fs.writeFileSync('bg/bg_'+k+'.webp',Buffer.from(d.split(',')[1],'base64'))}
+const css=fs.readFileSync('font/package/400.css','utf8').replace(/url\(\.\/files/g,'url(file://'+__dirname+'/font/package/files');
+
+
+const J=[['2','',['為什麼他有，','我沒有？'],150],['3','咪搭喵生活小教室 EP02',['他是','故意的嗎？'],178],['4','咪搭喵生活小教室 EP03',['不能告訴','爸爸媽媽的秘密'],136]];
+fs.writeFileSync('ti.html','<meta charset=utf-8><style>'+css+'</style><body style="font:120px Huninn">'+J.map(j=>j[1]+j[2].join('')).join('')+'</body><canvas id=k width=1080 height=640></canvas>');await p.goto('file://'+__dirname+'/ti.html');
+for(const j of J){const u=await p.evaluate(async([n,A,L,F])=>{for(const s of['62px Huninn',F+'px Huninn'])await document.fonts.load(s,A+L.join(''));await document.fonts.ready;const g=k.getContext('2d'),col=['#e9635f','#f0934c','#e8ab2e','#5fb074','#4f9fd6','#9f78d0'];g.clearRect(0,0,1080,640);g.textBaseline='middle';g.lineJoin='round';
+ if(A){g.font='62px Huninn';const aw=g.measureText(A).width;g.save();g.shadowColor='rgba(90,60,40,.3)';g.shadowBlur=14;g.shadowOffsetY=6;g.fillStyle='#fffdf6';g.beginPath();g.roundRect(540-aw/2-50,20,aw+100,108,54);g.fill();g.restore();g.fillStyle='#5aa9dc';g.beginPath();g.roundRect(540-aw/2-40,30,aw+80,88,44);g.fill();g.fillStyle='#fffdf6';g.fillText(A,540-aw/2,76)}
+ g.font=F+'px Huninn';const P=[];let ci=0;L.forEach((l,li)=>{const w=[...l].map(c=>c=='，'?F*.55:g.measureText(c).width+3),tot=w.reduce((a,b)=>a+b);let X=540-tot/2;[...l].forEach((c,i)=>{P.push([c,X,w[i],(A?250:200)+li*F*1.24,ci]);if(c!='，')ci++;X+=w[i]})});
+ for(const pass of[0,1,2])for(const[c,X,w,Y,i]of P){g.save();g.translate(X+w/2,Y+Math.sin(i*1.3)*7);g.rotate(Math.sin(i*2.1)*.045);g.translate(-w/2,0);if(pass==0){g.shadowColor='rgba(90,60,40,.35)';g.shadowBlur=14;g.shadowOffsetY=7;g.strokeStyle='#fffdf6';g.lineWidth=F*.25;g.strokeText(c,0,0)}else if(pass==1){g.strokeStyle='#5b3b26';g.lineWidth=F*.075;g.strokeText(c,0,0)}else{g.fillStyle=col[i%6];g.fillText(c,0,0)}g.restore()}
+ return[k.toDataURL(),document.fonts.check('62px Huninn',A+L.join(''))]},j);console.log(j[0],u[1]);fs.writeFileSync('bg/title'+j[0]+'.png',Buffer.from(u[0].split(',')[1],'base64'))}await b.close()})()
