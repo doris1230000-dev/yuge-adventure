@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>勇者大陸</title>
-<meta name="claude:search" content="單機 2D 動作角色扮演遊戲，中文介面、像素風格。點地面移動、點怪物攻擊，打史萊姆、灰狼、野豬與野豬王，升級配點、撿素材、精煉裝備、解任務。A single-player 2D pixel-art action RPG in Traditional Chinese, similar to classic click-to-move online RPGs.">
+<meta name="claude:search" content="單機 2D 動作角色扮演遊戲，中文介面、像素風格。點地面移動、點怪物攻擊，打史萊姆、狼、野豬與頭目，升級轉職成劍士、法師、弓箭手或服事，點技能樹、收集卡片、精煉裝備、解任務。A single-player 2D pixel-art action RPG in Traditional Chinese, similar to classic click-to-move online RPGs.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,11 +24,12 @@
   <nav>
     <button id="bBag">背包</button>
     <button id="bStat">能力<em id="ptDot"></em></button>
+    <button id="bSkill">技能<em id="skDot"></em></button>
     <button id="bSnd">音效</button>
   </nav>
 </div>
 
-<div id="boss"><b>野豬王</b><div class="bar hp"><i id="bossB"></i></div></div>
+<div id="boss"><b id="bossN"></b><div class="bar hp"><i id="bossB"></i></div></div>
 <div id="log" aria-live="polite"></div>
 <div id="skills"></div>
 <div id="banner"></div>
