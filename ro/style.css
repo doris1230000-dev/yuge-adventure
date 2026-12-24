@@ -9,6 +9,7 @@ button:active{transform:translateY(1px);background:#d3e3f8}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid #f2a93b;outline-offset:1px}
 
+button.sel{outline:4px solid #f2952b;outline-offset:1px;position:relative;z-index:1}
 /* 視窗：白底、淡藍標題列 */
 .win{background:#fffffff2;border:1px solid var(--line);border-radius:9px;box-shadow:0 3px 10px #1b2b4640;overflow:hidden}
 .win header{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(#eaf3ff,var(--head));border-bottom:1px solid var(--line);padding:3px 9px;font-size:14px}
@@ -73,3 +74,26 @@ button:focus-visible{outline:3px solid #f2a93b;outline-offset:1px}
 body.pre #status,body.pre #quest,body.pre #corner,body.pre #skills,body.pre #log{display:none}
 @media(max-height:480px){#title p{margin-bottom:4vh}#boss{top:8px}#log{display:none}#corner nav{margin-top:4px}#corner{width:112px}#mini{width:112px;height:84px}}
 @media(prefers-reduced-motion:reduce){.bar i,#banner{transition:none}}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 10px;border-bottom:1px solid #dde7f4}.two button{padding:0 6px}
+.meter{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;font-variant-numeric:tabular-nums}.meter span:empty{display:none}
+.meter i{flex:1;height:10px;border-radius:5px;background:#d9e0ea;overflow:hidden}.meter b{display:block;height:100%;background:linear-gradient(#ffb0c4,#f0688c)}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.grid button{min-height:58px;padding:0 4px;position:relative}
+.grid em{position:absolute;right:-4px;top:-6px;min-width:20px;padding:0 4px;border-radius:10px;background:#e2483f;color:#fff;font:700 12px/20px system-ui}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.keys{display:grid;gap:3px;font-size:14px}.keys b{margin-top:6px}
+#anvil{display:grid;place-items:center;gap:4px;padding:12px 0 6px;background:radial-gradient(#fff3cf,#eef5ff 70%);border-radius:10px;margin-bottom:10px}
+#anvil .ic{width:92px;height:92px;background-color:transparent}#anvil p{margin:0;font-size:17px;min-height:26px}#anvil .ok{color:#b06a00}#anvil .no{color:#a33a34}
+#anvil.hit .ic{animation:hit .3s}@keyframes hit{20%{transform:translateY(7px) rotate(-7deg) scale(1.12);filter:brightness(1.8)}60%{transform:rotate(4deg)}}
+#anvil.win1 .ic{animation:win .8s}@keyframes win{30%{transform:scale(1.35);filter:brightness(1.7) drop-shadow(0 0 14px #ffc93d)}}
+#anvil.lose1 .ic{animation:lose .5s}@keyframes lose{25%{transform:translateX(-8px)}50%{transform:translateX(8px);filter:grayscale(1)}75%{transform:translateX(-5px)}}
+/* 手把：技能格顯示按鍵 */
+#skills button::before{display:none;position:absolute;left:2px;top:1px;z-index:2;padding:0 4px;border-radius:4px;background:#1d2c48;color:#fff;font:700 11px/15px system-ui}
+.pad #skills button::before{display:block}
+#skills [data-s="0"]::before{content:"X"}#skills [data-s="1"]::before{content:"Y"}#skills [data-s="2"]::before{content:"RB"}#skills [data-s="3"]::before{content:"LB"}#skills [data-s="4"]::before{content:"RT"}
+#skills [data-i=potion]::before{content:"B"}#skills [data-i=mana]::before{content:"LT"}.pad #skills [data-i=snack]::before{display:none}
+/* 電視大字模式，四周多留一點邊，避免被電視裁掉 */
+.big #status,.big #quest,.big #corner,.big #log,.big #skills,.big #boss,.big #panel,.big #banner{zoom:1.6}
+.big #status,.big #quest,.big #log{left:20px}.big #corner{right:20px}.big #status,.big #corner{top:16px}.big #quest{top:114px}.big #skills{bottom:18px}.big #boss{top:24px}
+.big #title{zoom:1.35}.big #title p{margin-bottom:12vh}
+@media(prefers-reduced-motion:reduce){#anvil .ic{animation:none!important}}

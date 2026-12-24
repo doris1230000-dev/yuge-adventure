@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>勇者大陸</title>
-<meta name="claude:search" content="單機 2D 動作角色扮演遊戲，中文介面、像素風格。點地面移動、點怪物攻擊，打史萊姆、狼、野豬與頭目，升級轉職成劍士、法師、弓箭手或服事，點技能樹、收集卡片、精煉裝備、解任務。A single-player 2D pixel-art action RPG in Traditional Chinese, similar to classic click-to-move online RPGs.">
+<meta name="claude:search" content="單機 2D 動作角色扮演遊戲，中文介面、像素風格。點地面移動、點怪物攻擊，打史萊姆、狼、野豬與頭目，升級轉職成劍士、法師、弓箭手或服事，點技能樹、收集卡片、養寵物、精煉裝備、解每日任務和成就，可用手把在電視上玩。A single-player 2D pixel-art action RPG in Traditional Chinese, similar to classic click-to-move online RPGs.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,7 +25,7 @@
     <button id="bBag">背包</button>
     <button id="bStat">能力<em id="ptDot"></em></button>
     <button id="bSkill">技能<em id="skDot"></em></button>
-    <button id="bSnd">音效</button>
+    <button id="bMenu">選單<em id="menuDot"></em></button>
   </nav>
 </div>
 
@@ -41,10 +41,12 @@
   <p>單機冒險 RPG</p>
   <button id="bStart" disabled>載入中…</button>
   <button id="bNew" class="sub" hidden>重新開始新角色</button>
-  <small>點地面移動，點怪物攻擊。電腦可用 WASD、1～5 技能、Q／E 喝藥水。</small>
+  <small>點地面移動，點怪物攻擊。接手把、鍵盤或電視遙控器也能玩，按鍵說明在選單裡。</small>
 </div>
 
 <script src="atlas.js"></script>
+<script src="systems.js"></script>
+<script src="pad.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
