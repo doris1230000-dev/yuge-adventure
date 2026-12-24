@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>勇者大陸</title>
+<meta name="claude:search" content="單機 2D 動作角色扮演遊戲，中文介面、像素風格。點地面移動、點怪物攻擊，打史萊姆、灰狼、野豬與野豬王，升級配點、撿素材、精煉裝備、解任務。A single-player 2D pixel-art action RPG in Traditional Chinese, similar to classic click-to-move online RPGs.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<section id="status" class="win">
+  <header><b id="lvName"></b><span id="zeny"></span></header>
+  <div class="bar hp"><i id="hpB"></i><span id="hpT"></span></div>
+  <div class="bar sp"><i id="spB"></i><span id="spT"></span></div>
+  <div class="bar xp"><i id="xpB"></i><span id="xpT"></span></div>
+</section>
+<div id="quest"></div>
+
+<div id="corner">
+  <canvas id="mini" width="192" height="144"></canvas>
+  <div id="zone"></div>
+  <nav>
+    <button id="bBag">背包</button>
+    <button id="bStat">能力<em id="ptDot"></em></button>
+    <button id="bSnd">音效</button>
+  </nav>
+</div>
+
+<div id="boss"><b>野豬王</b><div class="bar hp"><i id="bossB"></i></div></div>
+<div id="log" aria-live="polite"></div>
+<div id="skills"></div>
+<div id="banner"></div>
+
+<div id="shade" hidden><section id="panel" class="win" role="dialog" aria-modal="true"></section></div>
+
+<div id="title">
+  <h1>勇者大陸</h1>
+  <p>單機冒險 RPG</p>
+  <button id="bStart" disabled>載入中…</button>
+  <button id="bNew" class="sub" hidden>重新開始新角色</button>
+  <small>點地面移動，點怪物攻擊。電腦可用 WASD、1～5 技能、Q／E 喝藥水。</small>
+</div>
+
+<script src="atlas.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
