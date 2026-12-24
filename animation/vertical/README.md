@@ -15,4 +15,6 @@
 3. `python3 port4.py`：由橫式分鏡產生直式分鏡、時間軸與配樂。
 4. `bash v4/fin.sh 檔名.mp4`：輸出與檢查。
 
+5. 字幕：`python3 captions.py 4 v4`（依配音時間切句，並核對與劇本逐字相同）→ `node capdraw.js v4`（畫成圖）→ `python3 burn.py v4 檔名.mp4`（疊到 `v4/out.mp4`）。
+
 `v2`–`v4` 內是產生後的結果，方便直接查看。角色配音與媽媽的錄音不放在專案裡。
