@@ -1,9 +1,9 @@
-/* 生活用語：每天和夥伴打招呼、進關卡／過關／寶箱／餵食／收服時說一句、說再見
+/* 生活用語：每天和夥伴打招呼、過關／寶箱／餵食／收服時說一句、說再見
  * 不改題目、獎勵、經濟；只多一個記錄 bpmf-greet-v1（今天打過招呼了沒）
  * 全部由夥伴說，語音只用 Lauren（audio/life/lauren/）；勇者不回話 */
 (function () {
   var KEY = 'bpmf-greet-v1';
-  var L = { good_morning: 'Good morning!', good_afternoon: 'Good afternoon!', good_evening: 'Good evening!', good_night: 'Good night!', hello: 'Hello!', how_are_you: 'How are you?', nice_to_meet_you: 'Nice to meet you!', thank_you: 'Thank you!', lets_go: "Let's go!", i_did_it: 'I did it!', yummy: 'Yummy!', goodbye: 'Goodbye!' };
+  var L = { good_morning: 'Good morning!', good_afternoon: 'Good afternoon!', good_evening: 'Good evening!', good_night: 'Good night!', hello: 'Hello!', how_are_you: 'How are you?', nice_to_meet_you: 'Nice to meet you!', thank_you: 'Thank you!', i_did_it: 'I did it!', yummy: 'Yummy!', goodbye: 'Goodbye!' };
   var A = function () { return window.__braveApi; }, SH = function () { return window.BraveShared; }, g = function () { return A() && A().get(); };
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var play0, stop0, busy = null, cur = null, tok = 0, box = null, bub = null, bt = 0;
@@ -31,19 +31,13 @@
   // 等正在唸的語音說完再說（過關、寶箱、收服）
   function later(id) { return Promise.race([cur || Promise.resolve(), wait(2500)]).then(function () { return say(id); }); }
 
-  /* ---------- 進關卡：Let's go! ---------- */
-  var GO = '.s5-node,.s6-node,.s7-node,.s8-node,.s9-node,#s4-st-go,#s4-rest-go,#s5-r-next,#s6-r-next,#s7-r-next,#s9-r-next,#dn-r-next,#s4-r-again,#s9-again,#dn-again,#s9-how-go,#dn-how-go,#s9-go';
+  /* ---------- 餵食 ---------- */
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('button'); if (!t || !play0 || !g()) return;
     if (/^(餵食|使用（餵食夥伴）)$/.test(t.textContent.trim())) { var f = g().food, m = g().mons, a = Object.assign({}, m); setTimeout(function () { // 真的吃到才說
       var n = g(); if (n.food >= f) return; var id = Object.keys(n.mons).filter(function (k) { return n.mons[k] !== a[k]; })[0]; say('yummy', id); }, 0); return; }
-    if (!t.matches(GO) || t.disabled || /locked/.test(t.className) || busy) return;
-    var open, gate = new Promise(function (r) { open = r; }); busy = gate; // 先把題目語音擋住，看是不是真的進關卡了
-    setTimeout(function () {
-      busy = null; if (!document.querySelector('#s9-how.s5-show,#dn-how.s5-show,#s9-intro.s5-show,#dn-intro.s5-show') && document.documentElement.classList.contains('brave-overlay')) say('lets_go').then(open); else open();
-    }, 0);
   }, true);
-  function go(cb) { if (!play0 || A().muted()) return cb(); say('lets_go').then(cb); } // 森林一般戰鬥（主程式呼叫）
+  function go(cb) { cb(); } // 森林一般戰鬥（主程式呼叫）：不說話，直接開始
 
   /* ---------- 過關、寶箱、收服：每 0.25 秒看一次畫面，剛出現時說一句 ---------- */
   var seen = {};
@@ -74,7 +68,7 @@
   function greet(id) {
     id = id || hi(); card();
     var me = box; return (touched ? Promise.resolve() : ask('👋 和夥伴打招呼')).then(function () { return talk(id); }).then(function () { return talk('how_are_you'); })
-      .then(function () { me.classList.add('gr-dance'); return wait(1800); }).then(function () { if (me === box) return talk('lets_go').then(shut); }); // 停一下，讓孩子自己開口回答
+      .then(function () { me.classList.add('gr-dance'); return wait(1800); }).then(function () { if (me === box) shut(); }); // 停一下，讓孩子自己開口回答
   }
   function bye(id) {
     var h = new Date().getHours(); id = id || (h >= 19 || h < 5 ? 'good_night' : 'goodbye'); card(id === 'good_night' ? 'gr-night' : ''); var s = box.querySelector('#gr-skip'); s.textContent = '再玩一下';
