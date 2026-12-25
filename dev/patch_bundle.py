@@ -182,7 +182,7 @@ def main():
             s = s.replace(o, n)
             print('ok', name)
         INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css">'
-        INJECT_BODY5 += '<script src="bpmf/bpmf.js?v=2"></script>'
+        INJECT_BODY5 += '<script src="bpmf/bpmf.js?v=3"></script>'
     if '--keep' in sys.argv:
         for name, old, new in KEEP_PATCHES:
             o, n = esc(old), esc(new)
