@@ -1,11 +1,17 @@
 /* 勇者的單字魔法卡（第四階段起）— 樣式。只用 transform / opacity 動畫，電視與手機較順 */
 #wc-root{position:fixed;inset:0;z-index:99990;display:none;align-items:center;justify-content:center;background:rgba(20,28,60,.78);font-family:"PingFang TC","Microsoft JhengHei","Heiti TC","Noto Sans CJK TC","Noto Sans TC",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #wc-root.wc-open{display:flex}
-.wc-card{position:absolute;left:50%;top:50%;width:1000px;height:660px;margin:-330px 0 0 -500px;transform-origin:center center;border-radius:36px;background:linear-gradient(180deg,#fff7d6 0,#ffe9a8 100%);border:8px solid #ff9b2f;overflow:hidden}
+.wc-card{position:absolute;left:50%;top:50%;width:1000px;height:660px;margin:-330px 0 0 -500px;transform-origin:center center;border-radius:36px;background:linear-gradient(180deg,#fff7d6 0,#ffe9a8 100%);border:8px solid #ff9b2f}
 .wc-head{position:absolute;left:0;right:0;top:10px;text-align:center}
 .wc-title{font-size:44px;font-weight:900;color:#7a3f00;letter-spacing:4px;line-height:50px}
 .wc-sub{font-size:24px;font-weight:700;color:#b25b00;margin-top:2px;line-height:30px;white-space:nowrap}
-.wc-scene{position:absolute;left:60px;top:104px;width:880px;height:290px;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#9fe0ff 0,#d8f4ff 70%,#9bdc72 70%,#7cc255 100%);border:5px solid #fff;}
+/* LG 電視：圓角＋裁切＋動畫圖要用遮罩圖層，容易畫成黑色 → 圓角由外框 .wc-frame 畫，裁切用直角的 .wc-scene */
+.wc-frame{position:absolute;left:60px;top:104px;width:880px;height:290px;box-sizing:border-box;border-radius:26px;background:linear-gradient(180deg,#9fe0ff 0,#d8f4ff 70%,#9bdc72 70%,#7cc255 100%);border:5px solid #fff}
+.wc-scene{position:absolute;left:65px;top:109px;width:870px;height:280px;overflow:hidden}
+/* 字卡開著時，後面的遊戲畫面完全不畫（省下好幾張全螢幕的顯示記憶體） */
+html.wc-on body>*:not(#wc-root):not(#wc-menu),html.wc-on body>*:not(#wc-root):not(#wc-menu) *{visibility:hidden!important}
+html.wc-on #wc-root{background:#1c2850}
+
 .wc-scene .wc-i{position:absolute;opacity:0;transform-origin:50% 100%;pointer-events:none}
 .wc-scene .wc-i img{display:block;width:100%;height:auto}
 .wc-en{position:absolute;left:0;right:0;top:394px;text-align:center;font-size:100px;line-height:108px;font-weight:900;color:#1f6fd1;letter-spacing:6px}
