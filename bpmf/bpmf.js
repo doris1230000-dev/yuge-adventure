@@ -66,7 +66,6 @@
     w('飛船', 'stage9/img/ship.webp', DIR + 'audio/ship_zh.mp3', 2, ['ㄈ', 'ㄟ', 1], ['ㄔ', 'ㄨㄢ', 2]),
     w('小貓', EN + 'en-cat.png', DIR + 'audio/cat_zh.mp3', 2, ['ㄒ', 'ㄧㄠ', 3], ['ㄇ', 'ㄠ', 1]),
     w('小魚', EN + 'en-fish.png', DIR + 'audio/fish_zh.mp3', 2, ['ㄒ', 'ㄧㄠ', 3], ['', 'ㄩ', 2]),
-    w('星星', 'words/img/star.webp', DIR + 'audio/star_zh.mp3', 3, ['ㄒ', 'ㄧㄥ', 1], ['ㄒ', 'ㄧㄥ', 0]),
     w('柳橙', EN + 'en-orange.png', DIR + 'audio/orange_zh.mp3', 3, ['ㄌ', 'ㄧㄡ', 3], ['ㄔ', 'ㄥ', 2]),
     w('恐龍', EN + 'dino.png', DIR + 'audio/dino_zh.mp3', 3, ['ㄎ', 'ㄨㄥ', 3], ['ㄌ', 'ㄨㄥ', 2]),
     w('星球', 'stage9/img/planet.webp', DIR + 'audio/planet_zh.mp3', 3, ['ㄒ', 'ㄧㄥ', 1], ['ㄑ', 'ㄧㄡ', 2]),
