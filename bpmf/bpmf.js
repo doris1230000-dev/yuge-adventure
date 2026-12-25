@@ -42,15 +42,45 @@
     w('月亮', 'words/img/moon.webp', W0 + 'moon_zh.mp3', 3, ['', 'ㄩㄝ', 4], ['ㄌ', 'ㄧㄤ', 4]),
     w('眼睛', EN + 'en2-eye.png', DIR + 'audio/eyes_zh.mp3', 3, ['', 'ㄧㄢ', 3], ['ㄐ', 'ㄧㄥ', 1]),
     w('香蕉', EN + 'en-banana.png', DIR + 'audio/banana_zh.mp3', 3, ['ㄒ', 'ㄧㄤ', 1], ['ㄐ', 'ㄧㄠ', 1]),
-    w('果汁', EN + 'en-juice.png', DIR + 'audio/juice_zh.mp3', 3, ['ㄍ', 'ㄨㄛ', 3], ['ㄓ', '', 1])
+    w('果汁', EN + 'en-juice.png', DIR + 'audio/juice_zh.mp3', 3, ['ㄍ', 'ㄨㄛ', 3], ['ㄓ', '', 1]),
+    // 第二批（2026-12-25）：遊戲裡原有的圖片；兩個三聲相連的詞（小狗、小鳥）會變調，不放
+    w('書本', EN + 'en-book.png', DIR + 'audio/book_zh.mp3', 1, ['ㄕ', 'ㄨ', 1], ['ㄅ', 'ㄣ', 3]),
+    w('刀子', EN + 'en2-knife.png', DIR + 'audio/knife_zh.mp3', 1, ['ㄉ', 'ㄠ', 1], ZI),
+    w('蜜蜂', EN + 'bee.png', DIR + 'audio/bee_zh.mp3', 1, ['ㄇ', 'ㄧ', 4], ['ㄈ', 'ㄥ', 1]),
+    w('岩石', EN + 'rock.png', DIR + 'audio/rock_zh.mp3', 2, ['', 'ㄧㄢ', 2], ['ㄕ', '', 2]),
+    w('企鵝', EN + 'icepenguin.png', DIR + 'audio/penguin_zh.mp3', 1, ['ㄑ', 'ㄧ', 4], ['', 'ㄜ', 2]),
+    w('大樹', 'stage10/img/tree.webp', DIR + 'audio/tree_zh.mp3', 1, ['ㄉ', 'ㄚ', 4], ['ㄕ', 'ㄨ', 4]),
+    w('男孩', EN + 'boy.png', DIR + 'audio/boy_zh.mp3', 1, ['ㄋ', 'ㄢ', 2], ['ㄏ', 'ㄞ', 2]),
+    w('女孩', EN + 'girl.png', DIR + 'audio/girl_zh.mp3', 1, ['ㄋ', 'ㄩ', 3], ['ㄏ', 'ㄞ', 2]),
+    w('地鼠', 'stage9/img/mole.webp', DIR + 'audio/mole_zh.mp3', 1, ['ㄉ', 'ㄧ', 4], ['ㄕ', 'ㄨ', 3]),
+    w('草帽', 'stage5/img/hat.webp', DIR + 'audio/strawhat_zh.mp3', 1, ['ㄘ', 'ㄠ', 3], ['ㄇ', 'ㄠ', 4]),
+    w('耳朵', EN + 'en2-ear.png', DIR + 'audio/ear_zh.mp3', 2, ['', 'ㄦ', 3], ['ㄉ', 'ㄨㄛ', 0]),
+    w('皮球', EN + 'en-ball.png', DIR + 'audio/ball_zh.mp3', 2, ['ㄆ', 'ㄧ', 2], ['ㄑ', 'ㄧㄡ', 2]),
+    w('大碗', EN + 'en2-bowl.png', DIR + 'audio/bowl_zh.mp3', 2, ['ㄉ', 'ㄚ', 4], ['', 'ㄨㄢ', 3]),
+    w('大床', EN + 'en2-bed.png', DIR + 'audio/bed_zh.mp3', 2, ['ㄉ', 'ㄚ', 4], ['ㄔ', 'ㄨㄤ', 2]),
+    w('開水', EN + 'en-water.png', DIR + 'audio/water_zh.mp3', 2, ['ㄎ', 'ㄞ', 1], ['ㄕ', 'ㄨㄟ', 3]),
+    w('章魚', EN + 'octopus.png', DIR + 'audio/octopus_zh.mp3', 2, ['ㄓ', 'ㄤ', 1], ['', 'ㄩ', 2]),
+    w('烏龜', EN + 'turtle.png', DIR + 'audio/turtle_zh.mp3', 2, ['', 'ㄨ', 1], ['ㄍ', 'ㄨㄟ', 1]),
+    w('火山', 'stage10/img/volcano.webp', DIR + 'audio/volcano_zh.mp3', 2, ['ㄏ', 'ㄨㄛ', 3], ['ㄕ', 'ㄢ', 1]),
+    w('怪獸', EN + 'cyclops.png', DIR + 'audio/monster_zh.mp3', 2, ['ㄍ', 'ㄨㄞ', 4], ['ㄕ', 'ㄡ', 4]),
+    w('飛船', 'stage9/img/ship.webp', DIR + 'audio/ship_zh.mp3', 2, ['ㄈ', 'ㄟ', 1], ['ㄔ', 'ㄨㄢ', 2]),
+    w('小貓', EN + 'en-cat.png', DIR + 'audio/cat_zh.mp3', 2, ['ㄒ', 'ㄧㄠ', 3], ['ㄇ', 'ㄠ', 1]),
+    w('小魚', EN + 'en-fish.png', DIR + 'audio/fish_zh.mp3', 2, ['ㄒ', 'ㄧㄠ', 3], ['', 'ㄩ', 2]),
+    w('柳橙', EN + 'en-orange.png', DIR + 'audio/orange_zh.mp3', 3, ['ㄌ', 'ㄧㄡ', 3], ['ㄔ', 'ㄥ', 2]),
+    w('恐龍', EN + 'dino.png', DIR + 'audio/dino_zh.mp3', 3, ['ㄎ', 'ㄨㄥ', 3], ['ㄌ', 'ㄨㄥ', 2]),
+    w('星球', 'stage9/img/planet.webp', DIR + 'audio/planet_zh.mp3', 3, ['ㄒ', 'ㄧㄥ', 1], ['ㄑ', 'ㄧㄡ', 2]),
+    w('寶箱', 'bpmf/chest.webp', DIR + 'audio/chest_zh.mp3', 3, ['ㄅ', 'ㄠ', 3], ['ㄒ', 'ㄧㄤ', 1]),
+    w('藥水', 'stage4/img/potion_red.webp', DIR + 'audio/potion_zh.mp3', 3, ['', 'ㄧㄠ', 4], ['ㄕ', 'ㄨㄟ', 3]),
+    w('水晶', 'stage8/img/crystal_blue.webp', DIR + 'audio/crystal_zh.mp3', 3, ['ㄕ', 'ㄨㄟ', 3], ['ㄐ', 'ㄧㄥ', 1]),
+    w('果凍', EN + 'jelly.png', DIR + 'audio/jelly_zh.mp3', 3, ['ㄍ', 'ㄨㄛ', 3], ['ㄉ', 'ㄨㄥ', 4])
   ];
   var POOL = {
     a: 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ'.split(''),
-    b: 'ㄚㄛㄜㄞㄟㄠㄡㄢㄣㄤㄥㄧㄨㄩ'.split(''),
-    bb: ['ㄧㄥ', 'ㄨㄛ', 'ㄧㄠ', 'ㄧㄚ', 'ㄨㄞ', 'ㄨㄢ', 'ㄧㄡ', 'ㄧㄝ', 'ㄨㄟ', 'ㄨㄚ', 'ㄧㄤ', 'ㄧㄢ', 'ㄩㄝ']
+    b: 'ㄚㄛㄜㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩ'.split(''),
+    bb: ['ㄧㄥ', 'ㄨㄛ', 'ㄧㄠ', 'ㄧㄚ', 'ㄨㄞ', 'ㄨㄢ', 'ㄧㄡ', 'ㄧㄝ', 'ㄨㄟ', 'ㄨㄚ', 'ㄧㄤ', 'ㄧㄢ', 'ㄩㄝ', 'ㄨㄥ', 'ㄨㄤ']
   };
   // 聽起來太像的不會同時出現
-  var ALIKE = [['ㄓ', 'ㄗ'], ['ㄔ', 'ㄘ'], ['ㄕ', 'ㄙ'], ['ㄋ', 'ㄌ'], ['ㄌ', 'ㄖ'], ['ㄈ', 'ㄏ'], ['ㄢ', 'ㄤ'], ['ㄣ', 'ㄥ'], ['ㄛ', 'ㄜ'], ['ㄧㄢ', 'ㄧㄤ'], ['ㄧㄝ', 'ㄩㄝ']];
+  var ALIKE = [['ㄓ', 'ㄗ'], ['ㄔ', 'ㄘ'], ['ㄕ', 'ㄙ'], ['ㄋ', 'ㄌ'], ['ㄌ', 'ㄖ'], ['ㄈ', 'ㄏ'], ['ㄢ', 'ㄤ'], ['ㄣ', 'ㄥ'], ['ㄛ', 'ㄜ'], ['ㄧㄢ', 'ㄧㄤ'], ['ㄨㄢ', 'ㄨㄤ'], ['ㄜ', 'ㄦ'], ['ㄧㄝ', 'ㄩㄝ']];
   // 完成後三選一：八種獎品每次隨機放三種（怪獸：遊戲裡原有的基本型；宇宙怪獸只會在宇宙世界的寶箱抽到）
   var PRIZES = [
     { id: 'gold_food', gold: 200, food: 10, text: '200 金幣 ＋ 10 份怪獸食物' },
@@ -67,12 +97,12 @@
   function load() { var d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} if (!d || typeof d.opened !== 'object' || !d.opened) d = { v: 1, opened: {} }; if (!Array.isArray(d.recent)) d.recent = []; return d; }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function opened(id) { return !!load().opened[id]; }
-  // 依地圖選 5 個詞：森林＝第 1～2 級、其他世界＝全部；沒玩過的先出，再來是最久沒玩到的，全部輪完才會重複；「某子」一次最多 3 個，其他詞森林 2 個、其他世界最多 3 個（才不會太快用完）
+  // 依地圖選 5 個詞：森林＝第 1～2 級、其他世界＝全部；沒玩過的先出，再來是最久沒玩到的，全部輪完才會重複；「某子」一次最多 2 個
   function pick(id) {
-    var lv = /^(sky|space|dino)/.test(id) ? 3 : 2, rec = load().recent, zi = 0, etc = 0, out = [];
+    var lv = /^(sky|space|dino)/.test(id) ? 3 : 2, rec = load().recent, zi = 0, out = [];
     function age(x) { var i = rec.indexOf(x.zh); return i < 0 ? 999 : i; } // 越大＝越久沒玩
     var l = SH().shuffle(WORDS.filter(function (x) { return x.lv <= lv; })).sort(function (x, y) { return age(y) - age(x); });
-    l.forEach(function (x) { var z = x.zh[1] === '子'; if (out.length < COUNT && (z ? zi < 3 : etc < lv)) { out.push(x); if (z) zi++; else etc++; } });
+    l.forEach(function (x) { var z = x.zh[1] === '子'; if (out.length < COUNT && (!z || zi < 2)) { out.push(x); if (z) zi++; } });
     return SH().shuffle(out);
   }
   var TONE = { 1: ['一聲', 'M8 50H92'], 2: ['二聲', 'M18 84L82 16'], 3: ['三聲', 'M10 22L50 80L90 22'], 4: ['四聲', 'M18 16L82 84'], 0: ['輕聲', ''] };
