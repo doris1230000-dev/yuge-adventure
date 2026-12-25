@@ -9,7 +9,7 @@ python3 - "$B" "$d/index.html" "$line" <<'PY'
 import sys;s=open(sys.argv[1],encoding='utf-8').read();l=sys.argv[3];k='<script src="stage4/preview.js">'
 assert l and s.count(k)==1;open(sys.argv[2],'w',encoding='utf-8').write(s.replace(k,l+k))
 PY
-for m in stage4 stage5 stage6 stage7 stage8 stage9 stage10 skychest words wordcard bpmf savekeep greet; do rm -rf "/home/user/brave/${d:?}/${m:?}"; cp -r integrated/$m $d/$m; done; done
+for m in stage4 stage5 stage6 stage7 stage8 stage9 stage10 skychest words wordcard bpmf savekeep greet evobig; do rm -rf "/home/user/brave/${d:?}/${m:?}"; cp -r integrated/$m $d/$m; done; done
 # 語音也同步（preview 的 audio 是獨立資料夾時）
 for d in preview-*; do [ -L $d/audio ] || cp -ru integrated/audio/. $d/audio/; done
 # 測試網址「關卡全開放」專用：送宇宙怪獸（正式版不會載入）

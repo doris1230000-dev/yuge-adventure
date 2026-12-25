@@ -182,7 +182,7 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css">'
+        INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css"><link rel="stylesheet" href="evobig/evobig.css">'  # evobig 要排最後
         INJECT_BODY5 += '<script src="bpmf/bpmf.js?v=5"></script>'
     if '--keep' in sys.argv:
         for name, old, new in KEEP_PATCHES:
