@@ -35,8 +35,9 @@ PATCHES = [
      '{id:"chest",kind:"chest",x:.53,y:.58,label:"寶箱"},'
      '{id:"f5",kind:"findit",x:.61,y:.58,label:"中級2"},'
      '{id:"f6",kind:"findit",x:.71,y:.58,label:"中級3"},'
-     '{id:"f7",kind:"findit",x:.81,y:.58,label:"進階"},'
-     '{id:"f8",kind:"findit",x:.9,y:.58,label:"高級"},'
+     '{id:"f7",kind:"findit",x:.8,y:.58,label:"進階"},'
+     '{id:"f8",kind:"findit",x:.86,y:.58,label:"高級"},'
+     '{id:"f9",kind:"findit",x:.92,y:.58,label:"森林龍"},'
      '{id:"sky",kind:"skyisle",x:.98,y:.58,label:"天空之島"}]},'
      '{id:"balloon",name:"冰霜山谷・氣球廣場",line:"彩色氣球從天空飄下來",bg:s2("/game/zone-title.jpg"),spots:['
      '{id:"west",kind:"gate",x:.05,y:.58,to:"frost",label:"回冰霜山谷"}]}]'),
@@ -52,7 +53,7 @@ PATCHES = [
     # 4) 地圖圖示 / 名牌 / 按鈕文字
     ('icon',
      '(0,d.jsx)("i",{className:"signboard",children:k.kind==="sign"?"長老":',
-     '(0,d.jsx)("i",{className:"signboard"+(k.kind==="findit"?" s4-sign":""),children:k.kind==="skyisle"?"☁️":k.kind==="findit"?(window.BraveStage4&&window.BraveStage4.isLocked(k.label)?"🔒":"🎈"):k.kind==="sign"?"長老":'),
+     '(0,d.jsx)("i",{className:"signboard"+(k.kind==="findit"?" s4-sign":""),children:k.kind==="skyisle"?"☁️":k.kind==="findit"?(window.BraveStage4&&window.BraveStage4.isLocked(k.label)?"🔒":k.label==="森林龍"?"🐉":"🎈"):k.kind==="sign"?"長老":'),
     ('nametag',
      'a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}',
      'a.kind==="skyisle"?"天空之島":a.kind==="findit"?(window.BraveStage4?window.BraveStage4.tag(a.label):"氣球・"+a.label):a.kind==="sign"?"長老":a.kind==="boss"?"魔法龍王":Aa(a.to??"dawn").name}'),
@@ -88,7 +89,7 @@ PATCHES = [
 
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css">'
 INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css"><link rel="stylesheet" href="stage6/stage6.css"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css"><link rel="stylesheet" href="skychest/skychest.css">'
-INJECT_BODY = '<script src="stage4/stage4.js"></script>'
+INJECT_BODY = '<script src="stage4/stage4.js?v=2"></script>'
 INJECT_BODY5 = '<script src="words/newwords.js"></script><script src="skychest/skychest.js"></script><script src="stage5/stage5.js"></script><script src="stage6/stage6.js"></script><script src="stage7/stage7.js"></script><script src="stage8/stage8.js"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 

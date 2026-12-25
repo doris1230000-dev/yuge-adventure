@@ -1,0 +1,54 @@
+// 森林龍魔王關：高級之後、天空之島之前；打敗後三個寶箱抽一個（同天空龍寶箱），再解鎖天空之島
+const { chromium } = require('playwright');
+const SP='/tmp/claude-0/s/760351795515/scratchpad/';
+let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:fail++};
+async function play(p,level){
+  await p.evaluate(l=>BraveStage4.open(l),level); await p.waitForTimeout(400); await p.evaluate(()=>document.getElementById('s4-st-go').click());
+  for(let i=0;i<30;i++){ await p.waitForFunction(()=>{const S=BraveStage4._debug.state(); return document.getElementById('s4-result').classList.contains('s4-show')||document.getElementById('s4-chest').classList.contains('s5-show')||(S&&!S.busy&&document.querySelectorAll('#s4-choices .s4-balloon').length)},null,{timeout:60000}).catch(async e=>{console.log('STUCK',await p.evaluate(()=>{const S=BraveStage4._debug.state();return JSON.stringify({start:document.getElementById('s4-start').className,res:document.getElementById('s4-result').className,chest:document.getElementById('s4-chest').className,S:S&&{q:S.q,busy:S.busy,lvl:S.level,dead:S.dead}})}));await p.screenshot({path:SP+'stuck.png'});throw e;});
+    if(await p.evaluate(()=>document.getElementById('s4-result').classList.contains('s4-show')||document.getElementById('s4-chest').classList.contains('s5-show'))) break; const q=await p.evaluate(()=>BraveStage4._debug.state().q);
+    await p.evaluate(()=>{const S=BraveStage4._debug.state(); [...document.querySelectorAll('#s4-choices .s4-balloon')].find(x=>x.dataset.key===S.qs[S.q].key).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));});
+    await p.waitForFunction(q=>{const S=BraveStage4._debug.state(); return S.q>q||document.getElementById('s4-result').classList.contains('s4-show')||document.getElementById('s4-chest').classList.contains('s5-show')},q,{timeout:60000}); }
+}
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1600,height:900}}); const errs=[],miss=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('response',r=>{if(r.status()>=400)miss.push(r.url())});
+  await p.goto('http://localhost:8766/integrated/index.html'); await p.waitForTimeout(800); await p.evaluate(()=>{localStorage.clear(); localStorage.setItem('bpmf-hero-v2',JSON.stringify({v:2,hero:'girl',lead:'fox',mons:{fox:120},seen:{fox:1},gold:77,balls:6,food:9,correct:5,wins:7,crown:false,done:{},coach:true,zoneWins:{},items:{},bossDefeated:{dawn:true,creek:true,castle:true},zone:'frost',x:.86,y:.58,areas:{}})); localStorage.setItem('bpmf-stage4-v1',JSON.stringify({v:1,cleared:{'初級1':1,'初級2':1,'初級3':1,'中級1':1,'中級2':1,'中級3':1,'進階':1}}));}); await p.reload(); await p.waitForTimeout(4500);
+  ok(await p.evaluate(()=>BraveStage4.isLocked('森林龍')),'還沒打贏高級：森林龍關卡鎖住');
+  await play(p,'高級'); await p.waitForTimeout(2500);
+  const r1=await p.evaluate(()=>({sky:BraveStage4.world.has('sky'),msg:document.getElementById('s4-r-catch').textContent,lock:BraveStage4.isLocked('森林龍')}));
+  ok(!r1.sky&&/森林龍/.test(r1.msg)&&!r1.lock,'打贏高級：開通森林龍，天空之島還沒解鎖 '+JSON.stringify(r1));
+  await p.evaluate(()=>{[...document.querySelectorAll('button')].filter(b=>/太棒了/.test(b.textContent)).forEach(b=>b.click());});
+  await p.evaluate(()=>BraveStage4.open('森林龍')); await p.waitForTimeout(600);
+  const st=await p.evaluate(()=>({tag:document.getElementById('s4-st-tag').textContent,img:document.getElementById('s4-st-foe').src,btn:[...document.querySelectorAll('#s4-diff button')].map(b=>b.textContent).pop(),hp:document.getElementById('s4-foe-max').textContent,q:document.getElementById('s4-q-total').textContent}));
+  ok(/森林龍/.test(st.tag)&&/forest_dragon\.webp/.test(st.img)&&/森林龍/.test(st.btn),'開始畫面：森林龍圖片、名字、關卡按鈕 '+st.btn);
+  ok(+st.hp===600&&+st.q===8,'森林龍血量 600（一般怪獸較少）、8 題 hp='+st.hp+' q='+st.q);
+  await p.screenshot({path:SP+'fd_start.png'});
+  const g0=await p.evaluate(()=>({g:__braveApi.get().gold,b:__braveApi.get().balls}));
+  await p.evaluate(()=>document.getElementById('s4-st-go').click()); await p.waitForTimeout(1500); await p.screenshot({path:SP+'fd_battle.png'});
+  const normalHp=await p.evaluate(()=>{const A=__braveApi;return A.Vc(A.kt.frostghost,0)});
+  ok(600>normalHp*2,'森林龍血量比一般怪獸多（一般約 '+normalHp+'）');
+  await p.reload(); await p.waitForTimeout(4500);
+  await play(p,'森林龍');
+  await p.waitForFunction(()=>document.getElementById('s4-chest').classList.contains('s5-show'),null,{timeout:15000});
+  ok(await p.evaluate(()=>document.querySelectorAll('#s4-chest .s8-chest').length===3&&/打倒森林龍了/.test(document.getElementById('s4-chest').textContent)),'打敗森林龍：出現三個寶箱「打倒森林龍了！」');
+  await p.screenshot({path:SP+'fd_chest.png'});
+  ok(!(await p.evaluate(()=>BraveStage4.world.has('sky'))),'抽寶箱前天空之島還沒解鎖');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  ok(await p.evaluate(()=>document.getElementById('s4-chest').classList.contains('s5-show')),'抽寶箱時按返回不會跳過');
+  await p.click('#s4-chest .s8-chest >> nth=1'); await p.waitForSelector('.s8-prize',{timeout:5000}); await p.waitForTimeout(400);
+  await p.screenshot({path:SP+'fd_prize.png'});
+  ok(await p.evaluate(()=>document.querySelectorAll('.s8-prize .reward-row').length>0),'彈出「打開寶箱！」視窗（有圖示）');
+  await p.click('.s8-prize .reward-btn'); await p.waitForSelector('#s8-draw-ok',{timeout:5000}); await p.click('#s8-draw-ok'); await p.waitForTimeout(800);
+  const r2=await p.evaluate(()=>({res:document.getElementById('s4-result').classList.contains('s4-show'),note:document.getElementById('s4-r-note').textContent,sky:BraveStage4.world.has('sky'),draw:JSON.parse(localStorage.getItem('bpmf-stage4-v1')).dragonDraw,g:__braveApi.get().gold,b:__braveApi.get().balls}));
+  ok(r2.res&&/寶箱禮物/.test(r2.note)&&r2.sky&&r2.draw,'抽完：顯示結果與寶箱禮物、天空之島解鎖、記錄已抽過');
+  const P=await p.evaluate(()=>BraveSky4.prizes.find(x=>x.id===JSON.parse(localStorage.getItem('bpmf-stage4-v1')).dragonDraw.prize));
+  ok(r2.g-g0.g===30+P.gold&&r2.b-g0.b>=P.balls,'獎品有加到存檔 '+P.text+' 金幣 '+g0.g+'→'+r2.g);
+  ok(await p.evaluate(()=>getComputedStyle(document.getElementById('s4-r-ball')).display==='none'),'森林龍不能用衝擊球收服');
+  await p.screenshot({path:SP+'fd_result.png'});
+  await p.evaluate(()=>{[...document.querySelectorAll('button')].filter(b=>/太棒了/.test(b.textContent)).forEach(b=>b.click());});
+  await p.evaluate(()=>document.getElementById('s4-r-map').click()); await p.waitForTimeout(800);
+  ok(await p.evaluate(()=>/天空浮島王國 解鎖了/.test(document.getElementById('s4-world').textContent)),'接著出現「天空浮島王國 解鎖了！」');
+  await p.screenshot({path:SP+'fd_world.png'});
+  await p.evaluate(()=>{document.getElementById('s4-world').className='s4-overlay'; BraveStage4.close();}); await p.waitForTimeout(400);
+  await play(p,'森林龍'); await p.waitForTimeout(2600);
+  ok(await p.evaluate(()=>!document.getElementById('s4-chest').classList.contains('s5-show')&&document.getElementById('s4-result').classList.contains('s4-show')),'再打一次森林龍：不會再抽寶箱');
+  ok(errs.length===0,'無錯誤 '+errs); ok(miss.length===0,'無缺檔 '+miss);
+  console.log(`\n${pass} pass, ${fail} fail`); await b.close(); process.exit(fail?1:0);})();

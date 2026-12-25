@@ -1154,7 +1154,7 @@
   window.BraveShared = { Stats: Stats, words: words, Voice: Voice, sfx: sfx, sfxUnlock: sfxUnlock, img: img, shuffle: shuffle, wait: wait, HP: HP, World: World, isLocked4: isLocked };
   window.BraveStage4 = {
     open: open, close: close, battle: battle, isExt: function () { return !!EXT; }, isLocked: isLocked, catchCount: function (id) { return Catch.count(id); }, canEvolve: function (id) { return Catch.canEvolve(id); },
-    tag: function (t) { return (isLocked(t) ? '🔒' : Prog.isCleared(t) ? '⭐' : '') + '氣球・' + t; },
+    tag: function (t) { return (isLocked(t) ? '🔒' : Prog.isCleared(t) ? '⭐' : '') + (t === DRAGON.n ? '魔王・' : '氣球・') + t; },
     // 測試 / 整合報告用（不影響遊戲）
     hp: HP, world: World,
     _debug: { words: words, learned: learned, pickRound: pickRound, score: score, stats: function () { return Stats.load(); }, voiceFailed: Voice.failed, state: function () { return S; } }
