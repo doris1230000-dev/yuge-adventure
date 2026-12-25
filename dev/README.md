@@ -18,3 +18,4 @@
 - 改 stage10 檔案時把 patch_bundle.py 裡 stage10 的 `?v=` 加 1。
 - 開場配音 `stage10/audio/boss_zh.mp3`（2026-12-24 上線）：使用者自己的 ElevenLabs 聲音「龍哈哈」ObpPgWlRp9Q2RAZWPVUV、eleven_v4。測試 `t73_boss_voice10.js`。
 - 使用者要求全部移除 Let's go!（2026-12-24 上線）：進關卡、森林戰鬥、每日招呼都不再說；音檔 `audio/life/lauren/lets_go.mp3` 保留但沒有使用。
+- 使用者說單一注音錄音播放有延遲，先移除（尚未上線）：`bpmf.js` 的 `ZY_ON = false`，`bpmf/audio/zy/` 錄音檔保留，恢復改成 true。

@@ -117,8 +117,9 @@
   // 單一注音的真人錄音（bpmf/audio/zy/）；還沒錄的注音不會出現在這裡，改唸中文詞
   var ZY = { 'ㄅ': 'b', 'ㄆ': 'p', 'ㄇ': 'm', 'ㄈ': 'f', 'ㄉ': 'd', 'ㄊ': 't', 'ㄋ': 'n', 'ㄌ': 'l', 'ㄍ': 'g', 'ㄎ': 'k', 'ㄏ': 'h', 'ㄐ': 'j',
     'ㄑ': 'q', 'ㄒ': 'x', 'ㄓ': 'zh', 'ㄔ': 'ch', 'ㄕ': 'sh', 'ㄖ': 'r', 'ㄗ': 'z', 'ㄘ': 'c', 'ㄙ': 's', 'ㄚ': 'a', 'ㄛ': 'o', 'ㄜ': 'e' };
-  function zySrc(z) { return ZY[z] ? DIR + 'audio/zy/' + ZY[z] + '.mp3' : ''; }
-  // 選錯的提示：先唸正確的注音，再唸一次中文詞
+  var ZY_ON = false; // 使用者說播放起來有延遲，先不播（錄音檔保留；要恢復改成 true）
+  function zySrc(z) { return ZY_ON && ZY[z] ? DIR + 'audio/zy/' + ZY[z] + '.mp3' : ''; }
+  // 選錯的提示：唸一次中文詞（ZY_ON 時先唸正確的注音）
   function sayHint(z) {
     var me = S, src = zySrc(z), t; if (!src) return say();
     t = S.vt = (S.vt || 0) + 1;
@@ -193,7 +194,7 @@
       S.blocks.forEach(function (x) { if (x._v === answer()) { x.classList.remove('bp-hint'); void x.offsetWidth; x.classList.add('bp-hint'); } });
       return;
     }
-    S.vt = (S.vt || 0) + 1; S.busy = true; SH().sfx('pop'); var hs = zySrc(b._v); if (hs) SH().Voice.play(hs); // 答對：唸出打中的注音
+    S.vt = (S.vt || 0) + 1; S.busy = true; SH().sfx('pop'); var hs = zySrc(b._v); if (hs) SH().Voice.play(hs); // 答對：pop 音效（ZY_ON 時唸出打中的注音）
     b.classList.add('bp-pop'); S.blocks.forEach(function (x) { if (x !== b) x.classList.add('bp-off'); });
     var st = steps(S.w.s[S.ci]), i = st.indexOf(S.step);
     if (i < st.length - 1) S.step = st[i + 1];
