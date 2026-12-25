@@ -67,11 +67,12 @@
   function load() { var d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} if (!d || typeof d.opened !== 'object' || !d.opened) d = { v: 1, opened: {} }; if (!Array.isArray(d.recent)) d.recent = []; return d; }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function opened(id) { return !!load().opened[id]; }
-  // 依地圖選 5 個詞：森林＝第 1 級、天空之島＝1～2 級、宇宙世界＝2～3 級；最近玩過的往後排，「某子」不會太多
+  // 依地圖選 5 個詞：森林＝第 1～2 級、其他世界＝全部；沒玩過的先出，再來是最久沒玩到的，全部輪完才會重複；「某子」一次最多 3 個，其他詞森林 2 個、其他世界最多 3 個（才不會太快用完）
   function pick(id) {
-    var lv = /^sky/.test(id) ? [1, 2] : /^(space|dino)/.test(id) ? [2, 3] : [1], maxZi = lv.length === 1 ? 3 : 2, rec = load().recent, zi = 0, out = [];
-    var l = SH().shuffle(WORDS.filter(function (x) { return lv.indexOf(x.lv) >= 0; })); l = l.filter(function (x) { return rec.indexOf(x.zh) < 0; }).concat(l.filter(function (x) { return rec.indexOf(x.zh) >= 0; }));
-    l.forEach(function (x) { var z = x.zh[1] === '子'; if (out.length < COUNT && (!z || zi < maxZi)) { out.push(x); if (z) zi++; } });
+    var lv = /^(sky|space|dino)/.test(id) ? 3 : 2, rec = load().recent, zi = 0, etc = 0, out = [];
+    function age(x) { var i = rec.indexOf(x.zh); return i < 0 ? 999 : i; } // 越大＝越久沒玩
+    var l = SH().shuffle(WORDS.filter(function (x) { return x.lv <= lv; })).sort(function (x, y) { return age(y) - age(x); });
+    l.forEach(function (x) { var z = x.zh[1] === '子'; if (out.length < COUNT && (z ? zi < 3 : etc < lv)) { out.push(x); if (z) zi++; else etc++; } });
     return SH().shuffle(out);
   }
   var TONE = { 1: ['一聲', 'M8 50H92'], 2: ['二聲', 'M18 84L82 16'], 3: ['三聲', 'M10 22L50 80L90 22'], 4: ['四聲', 'M18 16L82 84'], 0: ['輕聲', ''] };
@@ -118,7 +119,7 @@
   var ZY = { 'ㄅ': 'b', 'ㄆ': 'p', 'ㄇ': 'm', 'ㄈ': 'f', 'ㄉ': 'd', 'ㄊ': 't', 'ㄋ': 'n', 'ㄌ': 'l', 'ㄍ': 'g', 'ㄎ': 'k', 'ㄏ': 'h', 'ㄐ': 'j',
     'ㄑ': 'q', 'ㄒ': 'x', 'ㄓ': 'zh', 'ㄔ': 'ch', 'ㄕ': 'sh', 'ㄖ': 'r', 'ㄗ': 'z', 'ㄘ': 'c', 'ㄙ': 's', 'ㄚ': 'a', 'ㄛ': 'o', 'ㄜ': 'e' };
   function zySrc(z) { return ZY[z] ? DIR + 'audio/zy/' + ZY[z] + '.mp3' : ''; }
-  // 選錯的提示：先唸正確的注音，再唸一次中文詞
+  // 只有選錯才唸注音：先唸正確的注音，再唸一次中文詞
   function sayHint(z) {
     var me = S, src = zySrc(z), t; if (!src) return say();
     t = S.vt = (S.vt || 0) + 1;
@@ -193,7 +194,7 @@
       S.blocks.forEach(function (x) { if (x._v === answer()) { x.classList.remove('bp-hint'); void x.offsetWidth; x.classList.add('bp-hint'); } });
       return;
     }
-    S.vt = (S.vt || 0) + 1; S.busy = true; SH().sfx('pop'); var hs = zySrc(b._v); if (hs) SH().Voice.play(hs); // 答對：唸出打中的注音
+    S.vt = (S.vt || 0) + 1; S.busy = true; SH().sfx('pop'); SH().Voice.stop(); // 答對：只有音效，不唸注音（使用者說連續打會覺得延遲）
     b.classList.add('bp-pop'); S.blocks.forEach(function (x) { if (x !== b) x.classList.add('bp-off'); });
     var st = steps(S.w.s[S.ci]), i = st.indexOf(S.step);
     if (i < st.length - 1) S.step = st[i + 1];
@@ -228,7 +229,7 @@
       var l = p.buddy ? buddies() : pool(S.id); mon = l[Math.floor(Math.random() * l.length)]; first = v.mons[mon] == null;
       n.mons = Object.assign({}, v.mons); if (first) n.mons[mon] = 0; n.seen = Object.assign({}, v.seen); n.seen[mon] = 1;
     }
-    var d = load(); d.opened[S.id] = { prize: p.id, mon: mon || undefined, at: Date.now() }; d.recent = S.list.map(function (x) { return x.zh; }).concat(d.recent).slice(0, 8); save(d);
+    var d = load(); d.opened[S.id] = { prize: p.id, mon: mon || undefined, at: Date.now() }; d.recent = S.list.map(function (x) { return x.zh; }).concat(d.recent).filter(function (x, i, l) { return l.indexOf(x) === i; }).slice(0, WORDS.length); save(d);
     if (p.potion) SH().HP.addItem('potion_red', p.potion);
     a.set(n); if (mon && window.__braveCatch) window.__braveCatch(mon);
     var E = window.BraveEvolve, have = mon && E ? E.have(mon) : 0;
