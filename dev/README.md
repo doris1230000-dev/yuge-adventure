@@ -19,3 +19,4 @@
 - 開場配音 `stage10/audio/boss_zh.mp3`（2026-12-24 上線）：使用者自己的 ElevenLabs 聲音「龍哈哈」ObpPgWlRp9Q2RAZWPVUV、eleven_v4。測試 `t73_boss_voice10.js`。
 - 使用者要求全部移除 Let's go!（2026-12-24 上線）：進關卡、森林戰鬥、每日招呼都不再說；音檔 `audio/life/lauren/lets_go.mp3` 保留但沒有使用。
 - 注音寶箱（2026-12-25 上線）：答錯才唸單一注音錄音、答對只有音效（使用者覺得有延遲）；抽題改成最久沒玩到的先出，森林用 1～2 級、其他世界用全部 22 個詞，`recent` 記到 22 個。
+- 注音寶箱第二批 30 個新詞（尚未上線，共 52 詞）：用遊戲原有圖片；中文語音 ErikaZ `P8J2nPqu63YHpuwiyZv8`（原本中文詞也是這個聲音）、eleven_v4。連續兩個三聲的詞（小狗、小鳥、水果）會變調，不要加。測試 `t74_bpmf_words.js`。
