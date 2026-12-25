@@ -12,6 +12,19 @@
     3: [['3a', 240, 600]],
     4: [['4a', 560, 385]]
   };
+  // 2026-12-25 家長要求：天空之島第二層的寶箱（1 個金幣、2 個注音）重新開啟一次；每份存檔只做一次，其他紀錄都不動
+  (function () {
+    var ONCE = 'bpmf-reopen-sky2-v1';
+    try {
+      if (localStorage.getItem(ONCE) || !localStorage.getItem('bpmf-hero-v2')) return;
+      [[KEY, /^2a$/], ['bpmf-special-v1', /^sky2-/]].forEach(function (x) {
+        var d = JSON.parse(localStorage.getItem(x[0]) || 'null'); if (!d || !d.opened) return;
+        var ids = Object.keys(d.opened).filter(function (id) { return x[1].test(id); }); if (!ids.length) return;
+        ids.forEach(function (id) { delete d.opened[id]; }); localStorage.setItem(x[0], JSON.stringify(d));
+      });
+      localStorage.setItem(ONCE, '1');
+    } catch (e) {}
+  })();
   function load() { var d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} if (!d || typeof d.opened !== 'object' || !d.opened) d = { v: 1, opened: {} }; return d; }
   function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
   function api() { return window.__braveApi || null; }
