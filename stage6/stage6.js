@@ -82,7 +82,7 @@
           '<img class="s5-bg" src="' + DIR + 'sky2-map.webp" alt="">' +
           '<div class="s6-title">天空之島 第二層<small>字母方塊大作戰</small></div>' +
           '<button class="s6-back1" id="s6-back1" type="button" aria-label="回第一層">⬅ 第一層</button>' +
-          '<button class="s6-next" id="s6-next" type="button" aria-label="第三層"><span>未開放</span></button>' +
+          '<button class="s6-next" id="s6-next" type="button" aria-label="第三層"><i class="s6-gate" aria-hidden="true"><b></b></i><span>未開放</span></button>' +
           '<div id="s6-nodes"></div>' +
           '<div class="s6-tip" id="s6-tip"></div>' +
           '<div class="s5-dock" role="toolbar" aria-label="功能列">' + DOCK.map(function (d) {
@@ -117,7 +117,7 @@
     document.body.appendChild(root);
     stage = $('s6-stage');
     $('s6-back1').addEventListener('click', function () { tap(); close(); if (window.BraveSky) window.BraveSky.open(); });
-    $('s6-next').addEventListener('click', function () { tap(); if (Prog.allDone() && window.BraveSky3) { close(); window.BraveSky3.open(); } else toast(Prog.allDone() ? '天空之島第三層還在準備中，敬請期待！' : '先完成第二層的七個關卡喔！'); });
+    $('s6-next').addEventListener('click', function () { tap(); if (Prog.allDone() && window.BraveSky3) { close(); window.BraveSky3.open(); } else toast(Prog.allDone() ? '天空之島第三層還在準備中，敬請期待！' : '還差第 ' + LEVELS.filter(function (l) { return !Prog.isCleared(l.n); }).map(function (l) { return l.n; }).join('、') + ' 關，全部完成就能去第三層！'); });
     $('s6-back').addEventListener('click', function () { tap(); showMap(); });
     $('s6-say').addEventListener('click', function () { if (S && S.w) { SH().Stats.replay(S.w.key); say(); } });
     $('s6-hint').addEventListener('click', hint);
@@ -150,7 +150,7 @@
     var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
     $('s6-tip').textContent = '第二層進度 ' + n + ' / 7　拼出單字打倒怪獸！';
     $('s6-next').classList.toggle('s6-show', n === 7); $('s6-next').querySelector('span').textContent = n === 7 && window.BraveSky3 ? '第三層 ➜' : '未開放';
-    var cur = box.querySelector('.s6-open') || box.querySelector('.s6-node');
+    var cur = box.querySelector('.s6-open') || (n === 7 && window.BraveSky3 && $('s6-next')) || box.querySelector('.s6-node');
     setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
   }
 
@@ -377,15 +377,16 @@
       '<div class="s5-r-t">拼出 ' + S.done + ' 個單字，打敗了野生 ' + a.kt[S.foe].n + '！</div>' +
       '<div class="s5-r-words">' + spelled + '</div>' +
       '<div class="s5-r-note">金幣 +30　怪獸食物 +1　經驗值 +15' + (items.length === 4 ? '　衝擊球 +1' : '') + '　射錯 ' + S.wrongs + ' 次</div>' +
-      '<div class="s5-r-msg" id="s6-r-msg">' + (S.unlocked ? '🔓 第 ' + S.unlocked + ' 關開通了！' : S.l.n === 7 ? '🎉 天空之島第二層全部完成！' : '') + '</div>' +
+      '<div class="s5-r-msg" id="s6-r-msg">' + (S.unlocked ? '🔓 第 ' + S.unlocked + ' 關開通了！' : S.l.n === 7 && Prog.allDone() ? '🎉 天空之島第二層全部完成！第三層開通了！' : '') + '</div>' +
       '<div class="s5-row"><button class="s5-btn s5-sub" id="s6-r-map" type="button">回地圖</button>' +
       '<button class="s5-btn s5-ball" id="s6-r-ball" type="button"' + (v.balls > 0 ? '' : ' disabled') + '><img class="s5-ball-ico" src="' + img('/game/ball-shock.png') + '" alt="">丟衝擊球捕捉 ' + a.kt[S.foe].n + '（剩 ' + v.balls + ' 顆）</button>' +
-      (S.l.n < 7 ? '<button class="s5-btn s5-go" id="s6-r-next" type="button">下一關</button>' : '') + '</div></div>';
+      (S.l.n < 7 ? '<button class="s5-btn s5-go" id="s6-r-next" type="button">下一關</button>' : Prog.allDone() && window.BraveSky3 ? '<button class="s5-btn s5-go" id="s6-r-sky3" type="button">第三層 ➜</button>' : '') + '</div></div>';
     box.className = 's5-overlay s5-show';
     $('s6-r-map').addEventListener('click', function () { tap(); showMap(); });
     var nb = $('s6-r-next'); if (nb) nb.addEventListener('click', function () { tap(); begin(LEVELS[S.l.n]); });
+    var gb = $('s6-r-sky3'); if (gb) gb.addEventListener('click', function () { tap(); close(); window.BraveSky3.open(); });
     var bb = $('s6-r-ball'); bb.addEventListener('click', throwBall);
-    setTimeout(function () { try { (!bb.disabled ? bb : nb || $('s6-r-map')).focus(); } catch (e) {} }, 60);
+    setTimeout(function () { try { (!bb.disabled ? bb : nb || gb || $('s6-r-map')).focus(); } catch (e) {} }, 60);
   }
   function throwBall() {
     dismissReward();

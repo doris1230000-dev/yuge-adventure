@@ -95,3 +95,10 @@
 #s6-big.s6-show{display:flex;animation:s5k-letter .4s}
 #s6-big img{width:220px;height:220px;object-fit:contain}
 #s6-big b{font-size:72px;color:#2a5aa0;letter-spacing:6px}
+
+/* 第三層的門：底圖上畫的是鎖住的門，七關完成後用發光的傳送門蓋住鎖（只動 opacity / transform） */
+.s6-gate{display:none;position:absolute;left:41px;top:20px;width:93px;height:109px;border-radius:46px 46px 4px 4px;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#fff 0,#c9f3ff 18%,#6cc4ff 42%,#5a6df0 70%,#5a3fc0 100%);box-shadow:0 0 0 3px #ffe48a,0 0 22px 6px #9fe6ff}
+.s6-next.s6-show .s6-gate{display:block}
+.s6-gate b{position:absolute;left:50%;top:55%;width:70px;height:70px;margin:-35px 0 0 -35px;border-radius:50%;border:5px solid transparent;border-top-color:#fff;border-bottom-color:#e6d4ff;box-sizing:border-box;animation:s6k-gate 3s linear infinite}
+@keyframes s6k-gate{to{transform:rotate(360deg)}}
+#s6-result .s5-row .s5-btn{white-space:nowrap}
