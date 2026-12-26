@@ -67,7 +67,7 @@ PATCHES = [
     # 6) 對外介面：第四階段模組沿用正式存檔、怪獸資料、公式、獎勵彈窗、音效
     ('api',
      'function Rg(k){let v=ht.current;',
-     'window.__braveApi={get:()=>ht.current,set:k=>Bt(k),toast:k=>J(k),reward:(k,v)=>ui(k,v),sfx:k=>at(k),attack:()=>Ag(),unlock:()=>di(),muted:()=>!!wn,toMap:()=>gt("map"),screen:()=>Nr.current,goZone:k=>Rg(k),'
+     'window.__braveApi={get:()=>ht.current,set:k=>Bt(k),toast:k=>{window.__braveToast&&window.__braveToast(k)||J(k)},reward:(k,v)=>ui(k,v),sfx:k=>at(k),attack:()=>Ag(),unlock:()=>di(),muted:()=>!!wn,toMap:()=>gt("map"),screen:()=>Nr.current,goZone:k=>Rg(k),'
      'kt,Kt,k2,gg,Vc,pg,Pa,hg,img:wt,banks:{stage1:rg.map(t=>({id:t.id,en:t.en,zh:t.zh,img:eg(t.img)})),stage2:vn,stage3:c2}};'
      'function Rg(k){let v=ht.current;'),
     # 7) 英文第 1–3 階段每次作答 → 同步寫入個人化錯題紀錄（不改變原本流程）
@@ -87,10 +87,10 @@ PATCHES = [
      'window.__braveCatch&&window.__braveCatch(S.foe),at("catch"),na({...S,phase:"caught"'),
 ]
 
-INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css">'
-INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css"><link rel="stylesheet" href="stage6/stage6.css"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css?v=2"><link rel="stylesheet" href="skychest/skychest.css">'
-INJECT_BODY = '<script src="stage4/stage4.js?v=2"></script>'
-INJECT_BODY5 = '<script src="words/newwords.js"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js"></script><script src="stage6/stage6.js"></script><script src="stage7/stage7.js"></script><script src="stage8/stage8.js"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=2"></script>'
+INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css?v=2">'
+INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css"><link rel="stylesheet" href="stage6/stage6.css?v=2"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css?v=2"><link rel="stylesheet" href="skychest/skychest.css">'
+INJECT_BODY = '<script src="stage4/stage4.js?v=3"></script>'
+INJECT_BODY5 = '<script src="words/newwords.js"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js"></script><script src="stage6/stage6.js?v=2"></script><script src="stage7/stage7.js"></script><script src="stage8/stage8.js"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=2"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
 # 家長測試專區（網址 /parent/）：地圖關卡全開放。

@@ -356,3 +356,7 @@ html.brave-overlay #app .play>.stage{display:none!important}
 #s4.s4-forest-boss .s4-monster.s4-enemy{left:1000px;width:480px;height:440px;bottom:40px}
 #s4.s4-forest-boss .s4-monster.s4-enemy img{transform:none}
 #s4 #s4-chest{z-index:40}
+
+/* 全螢幕關卡裡的提示訊息 */
+#brave-toast{position:fixed;left:50%;top:16%;z-index:2147483000;max-width:80vw;padding:.5em 1.1em;border-radius:1em;background:#2a2350;color:#fff;border:3px solid #ffe04a;font-size:clamp(17px,2.3vmax,40px);font-weight:900;line-height:1.4;text-align:center;pointer-events:none;visibility:hidden;opacity:0;transform:translate(-50%,-14px);transition:opacity .2s,transform .2s,visibility 0s .2s}
+#brave-toast.on{visibility:visible;opacity:1;transform:translate(-50%,0);transition:opacity .2s,transform .2s}

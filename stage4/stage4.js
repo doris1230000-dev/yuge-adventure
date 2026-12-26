@@ -1,3 +1,13 @@
+// 全螢幕關卡開著時，遊戲原本的提示訊息在被藏起來的地圖裡（看不到）→ 改由這裡顯示在最上層；其他時候用原本的
+(function () {
+  var el = null, t = 0;
+  window.__braveToast = function (x) {
+    if (!document.documentElement.classList.contains('brave-overlay') || !document.body) return false;
+    if (!el) { el = document.createElement('div'); el.id = 'brave-toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = x; el.className = ''; void el.offsetWidth; el.className = 'on'; clearTimeout(t); t = setTimeout(function () { el.className = ''; }, 2600);
+    return true;
+  };
+})();
 /* =========================================================
  * 勇者大冒險 第四階段：氣球尋物挑戰（整合版）
  * - 題目：直接讀取原遊戲英文第 1～3 階段題庫（window.__braveApi.banks），不另建題庫
