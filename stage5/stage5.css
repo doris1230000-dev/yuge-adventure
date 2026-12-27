@@ -232,3 +232,37 @@
 #s5-resident.s5-asking img#s5-res-img,#s5-foe img,#s6-foe img,#s7-foe img,.s5-bed img,.s5-ball-ico,.s8-bob,.cast img{animation-iteration-count:3!important}
 @keyframes s5k-pglow{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 .s5-potion.s5-glow{box-shadow:0 0 22px 6px #ff5a6a}
+/* 手機橫放（Safari 網址列佔掉高度時只剩 270px 左右）：地圖佔滿整個畫面，按鈕縮小浮在下緣，不再擠掉地圖 */
+@media (orientation:landscape) and (max-height:430px){
+  .controls{position:absolute!important;left:0;right:0;bottom:0;background:none!important;pointer-events:none;flex-wrap:nowrap!important;padding:0 calc(12px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))!important}
+  .controls>*>*,.controls>.btn{pointer-events:auto}
+  .dock-btn{width:62px!important;height:62px!important}
+  .controls .act{min-width:96px;min-height:54px;height:58px;padding:2px 12px;font-size:1.15rem}
+  .controls .act .act-img{height:52px;width:auto}
+  .hud{padding-left:calc(10px + env(safe-area-inset-left))!important;padding-right:calc(10px + env(safe-area-inset-right))!important}
+  .hud .chip{min-height:34px;padding:3px 12px}
+  .actor,.spot{bottom:calc(68px + env(safe-area-inset-bottom))!important}
+  .spot.bp-raise{bottom:calc(74px + env(safe-area-inset-bottom))!important}
+  .spot .chest-art,.spot img.chest-art{background:none!important;box-shadow:none!important;border-radius:0!important}
+  #wm-btn:not(.wm-sky){top:auto;bottom:calc(8px + env(safe-area-inset-bottom));right:calc(128px + env(safe-area-inset-right));padding:4px 14px 4px 10px;border-width:3px;font-size:20px}
+  /* 功能選單、對話：浮在地圖中間，不把地圖推走 */
+  .play>.sheet{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;margin:0!important;max-height:calc(100% - 12px)}
+  /* 一般戰鬥：左邊怪獸、右邊題目，都留在畫面內 */
+  .battle{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;grid-template-rows:minmax(0,1fr)!important}
+  .battle .fighters{grid-column:1;grid-row:1;align-items:center!important;padding:6px 0 6px calc(8px + env(safe-area-inset-left))!important}
+  .battle .fighter{width:49%}
+  .battle .fighter img{max-height:38vh}
+  .battle .qcard{grid-column:2;grid-row:1;align-self:center;width:auto;max-height:calc(100% - 12px);overflow:auto;margin:6px calc(8px + env(safe-area-inset-right)) 6px 8px;padding:6px 10px;box-sizing:border-box}
+  .battle .qcard p{margin-bottom:4px;font-size:1.05rem}
+  .battle .qbtn.pic{min-height:0;height:26vh;padding:4px}
+  .battle .qbtn.pic img{height:100%!important;width:100%!important;object-fit:contain}
+  /* 大地圖選單：字放大，用手指上下滑 */
+  #wm.wm-open .wm-card{width:calc(96vw - env(safe-area-inset-left) - env(safe-area-inset-right));max-height:96dvh;padding:8px 14px 12px;border-width:4px;border-radius:20px;box-sizing:border-box}
+  #wm.wm-open .wm-card h1{font-size:22px}#wm.wm-open .wm-sec{margin-top:8px}#wm.wm-open .wm-sec h2{font-size:17px;margin-bottom:5px}#wm.wm-open .wm-row{gap:8px}
+  #wm.wm-open .wm-item{flex:1 1 0;min-width:0;min-height:54px;padding:5px 6px;font-size:16px;border-width:3px;border-radius:14px}#wm.wm-open .wm-item.wm-lock{font-size:15px}#wm.wm-open .wm-item small{font-size:12px}
+  #wm.wm-open #wm-close{position:fixed;top:calc(2vh + 10px);right:calc(3vw + env(safe-area-inset-right));z-index:2;margin:0;padding:5px 20px;font-size:17px;border-width:3px}
+}
+/* 首頁：高度不夠時先收起角色，標題和按鈕才不會疊在一起 */
+@media (orientation:landscape) and (max-height:340px){
+  .cast{visibility:hidden}
+}
