@@ -136,7 +136,7 @@
           var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, c.width, c.height);
           // 每張圖的左上角都是透明的；變成實心就是電視解圖失敗，等一下再試一次
           if (x.getImageData(0, 0, 1, 1).data[3] > 200 && again--) return setTimeout(make, 250);
-          small[src] = c;
+          small[src] = c; if (late) late(); // 動畫開始後圖才到：補畫上去
         } catch (e) {}
         clearTimeout(t); res();
       }
@@ -149,18 +149,20 @@
   function pic(cls, css, src) { var c = small[src]; return '<i class="' + cls + '" data-s="' + src + '" style="' + css + (c ? c.height / c.width * 100 : 100) + '%"></i>'; }
   function im(cls, src) { return '<div class="wc-i ' + cls + '">' + pic('wc-s', 'padding-top:', src) + '</div>'; }
   function em(cls, ch) { return '<div class="wc-i ' + cls + '"><i class="wc-e" data-s="wordcard/e_' + EMO[ch] + '.webp"></i></div>'; }
-  var raf = 0, cv = null;
+  var raf = 0, cv = null, late = null;
   function paint(until) {
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(raf); late = null;
     var x = cv.getContext('2d'), W0 = 870, H0 = 280, k = Math.max(1, Math.min(2, fit() * (window.devicePixelRatio || 1)));
     if (cv.width !== Math.round(W0 * k)) { cv.width = Math.round(W0 * k); cv.height = Math.round(H0 * k); }
     // 版面只量一次；每一格只讀動作（transform／opacity）
     var items = [].map.call(scene.querySelectorAll('.wc-s,.wc-e,.glow'), function (e) {
       var ch = [], n = e;
       while (n && n !== scene) { ch.unshift({ cs: getComputedStyle(n), x: n.offsetLeft, y: n.offsetTop, o: getComputedStyle(n).transformOrigin.split(' ').map(parseFloat) }); n = n.offsetParent; }
-      return { ch: ch, w: e.offsetWidth, h: e.offsetHeight, s: small[e.getAttribute('data-s')], glow: e.classList.contains('glow') };
+      return { ch: ch, w: e.offsetWidth, h: e.offsetHeight, k: e.getAttribute('data-s'), glow: e.classList.contains('glow') };
     });
-    (function frame() {
+    late = function () { cancelAnimationFrame(raf); frame(); };
+    frame();
+    function frame() {
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
       items.forEach(function (it) {
         var a = 1; x.setTransform(cv.width / W0, 0, 0, cv.height / H0, 0, 0);
@@ -170,10 +172,10 @@
         });
         if (a < .01) return; x.globalAlpha = a;
         if (it.glow) { x.fillStyle = 'rgba(255,240,130,.55)'; x.save(); x.translate(it.w / 2, it.h / 2); x.scale(it.w / 2, it.h / 2); x.beginPath(); x.arc(0, 0, 1, 0, 7); x.restore(); x.fill(); }
-        else if (it.s) x.drawImage(it.s, 0, 0, it.w, it.h);
+        else if (it.k && small[it.k]) { var s = small[it.k], h = it.w * s.height / s.width; x.drawImage(s, 0, it.h - h, it.w, h); } // 對齊底部
       });
       x.globalAlpha = 1; if (Date.now() < until) raf = requestAnimationFrame(frame);
-    })();
+    }
   }
   function sceneHtml(w) {
     var me = wordImg(w.id), hero = heroSrc(), snack = '';
@@ -253,7 +255,7 @@
     if (!cur) return;
     token++; try { if (audio) audio.pause(); } catch (e) {}
     var c = cur; cur = null; busy = false; goReady = false; clearTimeout(goTimer);
-    root.classList.remove('wc-open', 'wc-playing', 'wc-go-ready'); scene.innerHTML = ''; cancelAnimationFrame(raf); cv.width = cv.width; // 清空畫布
+    root.classList.remove('wc-open', 'wc-playing', 'wc-go-ready'); scene.innerHTML = ''; cancelAnimationFrame(raf); late = null; cv.width = cv.width; // 清空畫布
     document.documentElement.classList.remove('wc-on');
     if (!hadOverlay) document.documentElement.classList.remove('brave-overlay');
     var r = resolver; resolver = null;
