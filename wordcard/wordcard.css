@@ -28,7 +28,7 @@ html.wc-on #wc-root{background:#1c2850}
 .wc-btn.wc-go:focus{outline:6px solid #fff}
 .wc-speak{position:absolute;right:26px;top:26px;font-size:40px;opacity:0}
 .wc-playing .wc-speak{opacity:1}
-.wc-tap{position:absolute;left:60px;top:104px;width:880px;height:290px;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);border-radius:26px;z-index:5}
+.wc-tap{position:absolute;left:60px;top:104px;width:880px;height:290px;display:none;align-items:center;justify-content:center;background:none;z-index:5}
 .wc-tap.wc-on{display:flex}
 .wc-tap button{border-bottom:8px solid #c4600a;font:inherit;font-size:44px;font-weight:900;color:#fff;background:#ff8a1f;border:0;border-radius:40px;padding:20px 50px;cursor:pointer}
 /* ---- 預覽模式選單 ---- */
