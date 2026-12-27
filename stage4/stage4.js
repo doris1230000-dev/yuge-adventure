@@ -1072,7 +1072,7 @@
     var zk = EXT && EXT.zone || 'balloon';
     var zw = {}; for (var k in (v.zoneWins || {})) zw[k] = v.zoneWins[k]; zw[zk] = (zw[zk] || 0) + 1;
     var mons = {}; for (var m in v.mons) mons[m] = v.mons[m]; mons[v.lead] = (mons[v.lead] || 0) + 15;
-    A.set(Object.assign({}, v, { zoneWins: zw, wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: mons }));
+    A.set(Object.assign({}, v, { zoneWins: zw, wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: mons })); if (window.BraveGear) window.BraveGear.win(EXT && EXT.noCatch ? null : S.foe);
     var items = [{ kind: 'coin', n: 30 }];
     if (ball) items.push({ kind: 'ball', n: 1 });
     items.push({ kind: 'food', n: 1 }, { kind: 'xp', n: 15 });
