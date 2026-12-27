@@ -15,3 +15,5 @@
     } catch (e) {}
   });
 })();
+/* 測試網址專用：送 12000 金幣一次，讓家長試買皇冠和寶劍 */
+(function () { try { var K = 'bpmf-hero-v2', G = 'bpmf-preview-gear-gold', s = JSON.parse(localStorage.getItem(K) || 'null'); if (!s || localStorage.getItem(G)) return; s.gold = Math.max(s.gold || 0, 12000); localStorage.setItem(K, JSON.stringify(s)); localStorage.setItem(G, '1'); } catch (e) {} })();

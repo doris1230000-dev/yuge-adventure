@@ -202,7 +202,7 @@
   var HOPS = 3;
   function hopNow() { return S && S.rows ? S.rows[S.at] || [] : []; }
   function askHop(n) {
-    var box = $('s9-planets'), d = A().get(), used = [S.w]; box.innerHTML = ''; S.at = 0; S.rows = []; $('s9-jumper-img').src = img('/game/' + (d.hero || 'boy') + '.png');
+    var box = $('s9-planets'), d = A().get(), used = [S.w]; box.innerHTML = ''; S.at = 0; S.rows = []; $('s9-jumper-img').src = img(window.BraveGear ? window.BraveGear.hero() : '/game/' + (d.hero || 'boy') + '.png');
     while (used.length < HOPS) { var w = draw(); if (!used.some(function (x) { return x.key === w.key; })) used.push(w); }
     S.seq = used;
     used.forEach(function (w, c) {

@@ -90,7 +90,7 @@ PATCHES = [
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css?v=2">'
 INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css"><link rel="stylesheet" href="stage6/stage6.css?v=2"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css?v=2"><link rel="stylesheet" href="skychest/skychest.css">'
 INJECT_BODY = '<script src="stage4/stage4.js?v=3"></script>'
-INJECT_BODY5 = '<script src="words/newwords.js"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js"></script><script src="stage6/stage6.js?v=2"></script><script src="stage7/stage7.js"></script><script src="stage8/stage8.js"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=2"></script>'
+INJECT_BODY5 = '<script src="words/newwords.js"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js"></script><script src="stage6/stage6.js?v=2"></script><script src="stage7/stage7.js"></script><script src="stage8/stage8.js"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=3"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
 # 家長測試專區（網址 /parent/）：地圖關卡全開放。
@@ -133,6 +133,19 @@ KEEP_PATCHES = [
 ]
 
 
+# 勇者皇冠・勇者寶劍（商店、背包、主角圖）
+GEAR_PATCHES = [
+    ('gear-crown-owned', '(0,d.jsx)("p",{className:"shop-note",children:"勇者皇冠已經戴上了"})', '(0,d.jsxs)("button",{className:"shop-cell gear-own",type:"button",onClick:()=>J("勇者皇冠已經戴上了"),children:[(0,d.jsx)("img",{className:"pack-ico",src:"gear/crown.webp",alt:""}),(0,d.jsx)("span",{className:"pack-name",children:"勇者皇冠"}),(0,d.jsx)("b",{className:"shop-price",children:"✔ 已經有了"})]})'),
+    ('gear-crown-img', '(0,d.jsx)("span",{className:"pack-ico pack-emoji","aria-hidden":!0,children:"👑"})', '(0,d.jsx)("img",{className:"pack-ico",src:"gear/crown.webp",alt:""})'),
+    ('gear-sword', 'children:"5000 金幣"})]})]})]})})})}', 'children:"5000 金幣"})]}),window.BraveGear&&window.BraveGear.cell(r,d.jsx,d.jsxs)]})]})})})}'),
+    ('gear-bag', 'src:qc(),alt:""})}],W=C.find(', 'src:qc(),alt:""})}].concat(window.BraveGear?window.BraveGear.bag(r,d.jsx):[]),W=C.find('),
+    ('gear-hero-card', 'src:wt(`/game/${r.hero==="girl"?"girl":"boy"}.png`)', 'src:wt(window.BraveGear?window.BraveGear.hero(r):`/game/${r.hero==="girl"?"girl":"boy"}.png`)'),
+    ('gear-hero-text', 'r.crown?"勇者皇冠":"尚無裝備"', 'window.BraveGear?window.BraveGear.text(r):r.crown?"勇者皇冠":"尚無裝備"'),
+    ('gear-map-crown', 'r.crown&&(0,d.jsx)("svg",{className:"crown"', '!window.BraveGear&&r.crown&&(0,d.jsx)("svg",{className:"crown"'),
+    ('gear-map-hero', 'src:wt(`/game/${r.hero}.png`)', 'src:wt(window.BraveGear?window.BraveGear.hero(r):`/game/${r.hero}.png`)'),
+]
+
+
 def main():
     global INJECT_HEAD5, INJECT_BODY5
     src, dst = sys.argv[1], sys.argv[2]
@@ -145,6 +158,15 @@ def main():
             sys.exit('patch %s: expected 1 match, found %d' % (name, c))
         s = s.replace(o, n)
         print('ok', name)
+    for name, old, new in GEAR_PATCHES:
+        o, n = esc(old), esc(new)
+        if '👑' in old: o = o.replace(esc('👑'), '\\u{1F451}')
+        if s.count(o) != 1:
+            sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
+        s = s.replace(o, n)
+        print('ok', name)
+    INJECT_HEAD5 += '<link rel="stylesheet" href="gear/gear.css">'
+    INJECT_BODY5 = '<script src="gear/gear.js"></script>' + INJECT_BODY5
     sky = '--sky' in sys.argv  # 第五階段天空之島（測試版才加入）
     if sky:
         for name, old, new in MONS_PATCHES:
@@ -163,7 +185,7 @@ def main():
         k5 = '<link rel="stylesheet" href="stage8/stage8.css">'; b5 = '<script src="stage8/stage8.js"></script>'
         assert k5 in INJECT_HEAD5 and b5 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k5, k5 + '<link rel="stylesheet" href="stage9/stage9.css">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js"></script>')
+        INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js?v=2"></script>')
     if '--dino' in sys.argv:  # 恐龍世界
         for name, old, new in DINO_PATCHES:
             o, n = esc(old), esc(new)
@@ -171,10 +193,10 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        k6 = '<link rel="stylesheet" href="stage9/stage9.css">'; b6 = '<script src="stage9/stage9.js"></script>'
+        k6 = '<link rel="stylesheet" href="stage9/stage9.css">'; b6 = '<script src="stage9/stage9.js?v=2"></script>'
         assert k6 in INJECT_HEAD5 and b6 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css?v=3">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=4"></script>')
+        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=5"></script>')
     if '--bpmf' in sys.argv:
         for name, old, new in BPMF_PATCHES:
             o, n = esc(old), esc(new)

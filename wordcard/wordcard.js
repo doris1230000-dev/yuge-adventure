@@ -73,7 +73,7 @@
   function SH() { return window.BraveShared || null; }
   function api() { return window.__braveApi || null; }
   function imgSrc(path) { var h = SH(); try { return h && h.img ? h.img(path) : path; } catch (e) { return path; } }
-  function heroSrc() { var a = api(), s = a && a.get && a.get(); return imgSrc('/game/' + ((s && s.hero) || 'boy') + '.png'); }
+  function heroSrc() { var a = api(), s = a && a.get && a.get(); return imgSrc(window.BraveGear ? window.BraveGear.hero(s) : '/game/' + ((s && s.hero) || 'boy') + '.png'); }
   function wordImg(id) { var w = byId(id); return w ? imgSrc(w.img) : ''; }
   function muted() { var a = api(); return !!(a && a.muted && a.muted()); }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
