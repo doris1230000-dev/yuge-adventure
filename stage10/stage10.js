@@ -174,7 +174,7 @@
   var RUNX = 480, GAP = 430;
   function askRun(n) {
     find(draw()); S.words = 1; S.miss = 0; S.items = []; S.next = 0; S.since = 0; S.air = 0; S.lastK = '';
-    $('dn-game').innerHTML = '<div id="dn-road"></div><div id="dn-items"></div><div id="dn-runner"><div><img class="dn-rider" src="' + img('/game/' + (A().get().hero || 'boy') + '.png') + '" alt=""><img class="dn-mount" src="' + img('/game/dino.png') + '" alt=""></div></div><button id="dn-jump" class="dn-pick" type="button">⬆ 跳！</button>';
+    $('dn-game').innerHTML = '<div id="dn-road"></div><div id="dn-items"></div><div id="dn-runner"><div><img class="dn-rider" src="' + img(window.BraveGear ? window.BraveGear.hero() : '/game/' + (A().get().hero || 'boy') + '.png') + '" alt=""><img class="dn-mount" src="' + img('/game/dino.png') + '" alt=""></div></div><button id="dn-jump" class="dn-pick" type="button">⬆ 跳！</button>';
     $('dn-jump').addEventListener('click', function (e) { if (e.detail === 0) jump(); }); // 遙控器確認鍵；手指點畫面任何地方都能跳
     S.speed = 215 + 12 * n; ready(); runLoop();
   }
@@ -211,7 +211,7 @@
   var PLANKS = 3, LIKE = ['ck', 'cs', 'iy', 'bd', 'pq', 'mn', 'uv', 'ae']; // 聲音或長相太像的字母不同時出現
   function askBridge(n) {
     S.at = 0; S.words = PLANKS;
-    $('dn-game').innerHTML = '<div id="dn-word"></div><div id="dn-abc"></div><div id="dn-bridge"><i></i><i></i><i></i></div><img id="dn-walker" src="' + img('/game/' + (A().get().hero || 'boy') + '.png') + '" alt="">'; bridgeQ(n);
+    $('dn-game').innerHTML = '<div id="dn-word"></div><div id="dn-abc"></div><div id="dn-bridge"><i></i><i></i><i></i></div><img id="dn-walker" src="' + img(window.BraveGear ? window.BraveGear.hero() : '/game/' + (A().get().hero || 'boy') + '.png') + '" alt="">'; bridgeQ(n);
   }
   function bridgeQ(n) {
     var w = draw(), t, at, out; while (!/^[a-z]+$/.test(w.label)) w = draw(); S.w = w; t = w.label; at = Math.floor(Math.random() * t.length); S.ans = t[at]; out = [S.ans];
@@ -332,7 +332,7 @@
   function win() {
     var sh = SH(), a = A(), me = S, v = a.get(), ball = (v.wins + 1) % 2 === 0, m = Object.assign({}, v.mons), d = EXT ? { stars: {} } : read(key(LAYER)), stars = S.wrongs === 0 ? 3 : S.wrongs <= 2 ? 2 : 1, first1 = !d.stars[S.l.n]; S.over = true;
     d.stars[S.l.n] = Math.max(d.stars[S.l.n] || 0, stars); if (!EXT) save(d); foeCls('s9-down'); sh.Stats.endRound(S.results); m[v.lead] = (m[v.lead] || 0) + 15;
-    a.set(Object.assign({}, v, { wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: m })); sh.sfx('win'); msg('VICTORY!');
+    a.set(Object.assign({}, v, { wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: m })); if (window.BraveGear) window.BraveGear.win(S.l.boss || EXT && EXT.noCatch ? null : S.foe); sh.sfx('win'); msg('VICTORY!');
     wait(1200).then(function () {
       if (me !== S) return; dismissReward(); if (EXT) return extWin(me, ball); var n = a.get().balls, boss = S.l.boss, name = boss ? '大魔王 ' + BOSS.name : '野生 ' + a.kt[S.foe].n, last = S.l.n === 7;
       // 第一次打倒大魔王：和其他魔王一樣，三個寶箱抽一個

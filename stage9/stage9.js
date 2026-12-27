@@ -202,7 +202,7 @@
   var HOPS = 3;
   function hopNow() { return S && S.rows ? S.rows[S.at] || [] : []; }
   function askHop(n) {
-    var box = $('s9-planets'), d = A().get(), used = [S.w]; box.innerHTML = ''; S.at = 0; S.rows = []; $('s9-jumper-img').src = img('/game/' + (d.hero || 'boy') + '.png');
+    var box = $('s9-planets'), d = A().get(), used = [S.w]; box.innerHTML = ''; S.at = 0; S.rows = []; $('s9-jumper-img').src = img(window.BraveGear ? window.BraveGear.hero() : '/game/' + (d.hero || 'boy') + '.png');
     while (used.length < HOPS) { var w = draw(); if (!used.some(function (x) { return x.key === w.key; })) used.push(w); }
     S.seq = used;
     used.forEach(function (w, c) {
@@ -276,7 +276,7 @@
     var sh = SH(), a = A(), me = S, v = a.get(), ball = (v.wins + 1) % 2 === 0, m = Object.assign({}, v.mons); S.over = true;
     var d = prog(), stars = S.wrongs === 0 ? 3 : S.wrongs <= 2 ? 2 : 1, first1 = !d.stars[S.l.n]; d.stars[S.l.n] = Math.max(d.stars[S.l.n] || 0, stars); try { localStorage.setItem(key(LAYER), JSON.stringify(d)); } catch (e) {}
     foeCls('s9-down'); sh.Stats.endRound(S.results); m[v.lead] = (m[v.lead] || 0) + 15;
-    a.set(Object.assign({}, v, { wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: m }));
+    a.set(Object.assign({}, v, { wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: m })); if (window.BraveGear) window.BraveGear.win(S.l.boss ? null : S.foe);
     sh.sfx('win'); msg('VICTORY!');
     wait(1200).then(function () {
       if (me !== S) return; dismissReward(); var boss = S.l.boss, n = a.get().balls, name = boss ? '大魔王 ' + BOSS.name : '野生 ' + a.kt[S.foe].n;
