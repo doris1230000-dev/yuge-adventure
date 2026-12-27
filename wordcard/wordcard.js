@@ -92,15 +92,15 @@
     if (root) return;
     root = document.createElement('div'); root.id = 'wc-root';
     root.innerHTML = '<div class="wc-card" id="wc-card">' +
-      '<div class="wc-head"><div class="wc-title">✨ 勇者的單字魔法卡 ✨</div><div class="wc-sub">出發冒險前，認識一個新單字！</div></div>' +
-      '<div class="wc-speak">🔊</div>' +
-      '<div class="wc-frame"></div><div class="wc-scene" id="wc-scene"></div>' +
+      '<div class="wc-head"><div class="wc-title"><img src="wordcard/e_spark.webp" alt=""> 勇者的單字魔法卡 <img src="wordcard/e_spark.webp" alt=""></div><div class="wc-sub">出發冒險前，認識一個新單字！</div></div>' +
+      '<div class="wc-speak"><img src="wordcard/e_speak.webp" alt=""></div>' +
+      '<div class="wc-frame"></div><div class="wc-scene" id="wc-scene"></div><canvas id="wc-cv" width="870" height="280"></canvas>' +
       '<div class="wc-tap" id="wc-tap"><button type="button" id="wc-tapbtn">👆 點一下開始聽單字</button></div>' +
       '<div class="wc-en" id="wc-en"></div><div class="wc-zh" id="wc-zh"></div>' +
       '<div class="wc-btns"><button class="wc-btn" id="wc-replay" type="button">🔁 再聽一次</button><button class="wc-btn wc-go" id="wc-go" type="button">Go ⚔️</button></div>' +
       '</div>';
     document.body.appendChild(root);
-    card = $('wc-card'); scene = $('wc-scene');
+    card = $('wc-card'); scene = $('wc-scene'); cv = $('wc-cv');
     $('wc-replay').addEventListener('click', function () { if (cur) play(); });
     $('wc-go').addEventListener('click', function () { if (goReady) finish(false); });
     $('wc-tapbtn').addEventListener('click', function () { $('wc-tap').classList.remove('wc-on'); if (cur) play(); });
@@ -118,33 +118,63 @@
   function fit() {
     if (!card) return;
     var s = Math.min(window.innerWidth / 1040, window.innerHeight / 690, 1.5);
-    card.style.transform = 'scale(' + s + ')';
+    card.style.transform = 'scale(' + s + ')'; return s;
   }
 
   /* 每個單字的場景（用既有圖片 + 勇者） */
-  // 圖片先解開、縮成實際需要的大小再拿來動（電視顯示記憶體小，512×512 的圖邊動邊解容易變黑）；做不到就用原圖
-  var small = {};
+  // LG 電視會把「各自在動的圖」畫成黑色 → 圖先解開縮小，全部畫在同一張畫布上；表情符號也用圖檔，不靠電視的字型。
+  // 位置和動作仍寫在 CSS：.wc-scene 只負責算（看不見），paint() 每一格照算出來的位置畫到 #wc-cv。
+  var small = {}, EMO = { '⭐': 'star', '✨': 'spark', '🍎': 'apple', '💧': 'drop', '🍚': 'rice' };
   function shrink(src) {
-    if (!src || small[src] || /^data:image\/png/.test(src)) return Promise.resolve();
+    if (!src || small[src]) return Promise.resolve();
     return new Promise(function (res) {
-      var i = new Image(), t = setTimeout(res, 1500);
-      i.onload = function () {
+      var i = new Image(), again = 1, t = setTimeout(res, 2500);
+      function make() {
         try {
-          var k = Math.min(1, 380 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
+          var k = Math.min(1, 420 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
           c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
-          c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
-          var u = c.toDataURL('image/png'), o = new Image(); o.src = u; c.width = c.height = 0;
-          var ok = function () { small[src] = u; clearTimeout(t); res(); };
-          if (o.decode) o.decode().then(ok, function () { clearTimeout(t); res(); }); else o.onload = ok;
-        } catch (e) { clearTimeout(t); res(); }
-      };
+          var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0, c.width, c.height);
+          // 每張圖的左上角都是透明的；變成實心就是電視解圖失敗，等一下再試一次
+          if (x.getImageData(0, 0, 1, 1).data[3] > 200 && again--) return setTimeout(make, 250);
+          small[src] = c;
+        } catch (e) {}
+        clearTimeout(t); res();
+      }
+      i.onload = make;
       i.onerror = function () { clearTimeout(t); res(); };
       i.src = src;
     });
   }
-  function ready(w) { return Promise.all((sceneHtml(w).match(/src="[^"]+"/g) || []).map(function (x) { return shrink(x.slice(5, -1)); })); }
-  function im(cls, src) { src = small[src] || src; return '<div class="wc-i ' + cls + '"><img alt="" src="' + src + '"></div>'; }
-  function em(cls, ch) { return '<div class="wc-i ' + cls + '">' + ch + '</div>'; }
+  function ready(w) { return Promise.all((sceneHtml(w).match(/data-s="[^"]+"/g) || []).map(function (x) { return shrink(x.slice(8, -1)); })); }
+  function pic(cls, css, src) { var c = small[src]; return '<i class="' + cls + '" data-s="' + src + '" style="' + css + (c ? c.height / c.width * 100 : 100) + '%"></i>'; }
+  function im(cls, src) { return '<div class="wc-i ' + cls + '">' + pic('wc-s', 'padding-top:', src) + '</div>'; }
+  function em(cls, ch) { return '<div class="wc-i ' + cls + '"><i class="wc-e" data-s="wordcard/e_' + EMO[ch] + '.webp"></i></div>'; }
+  var raf = 0, cv = null;
+  function paint(until) {
+    cancelAnimationFrame(raf);
+    var x = cv.getContext('2d'), W0 = 870, H0 = 280, k = Math.max(1, Math.min(2, fit() * (window.devicePixelRatio || 1)));
+    if (cv.width !== Math.round(W0 * k)) { cv.width = Math.round(W0 * k); cv.height = Math.round(H0 * k); }
+    // 版面只量一次；每一格只讀動作（transform／opacity）
+    var items = [].map.call(scene.querySelectorAll('.wc-s,.wc-e,.glow'), function (e) {
+      var ch = [], n = e;
+      while (n && n !== scene) { ch.unshift({ cs: getComputedStyle(n), x: n.offsetLeft, y: n.offsetTop, o: getComputedStyle(n).transformOrigin.split(' ').map(parseFloat) }); n = n.offsetParent; }
+      return { ch: ch, w: e.offsetWidth, h: e.offsetHeight, s: small[e.getAttribute('data-s')], glow: e.classList.contains('glow') };
+    });
+    (function frame() {
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
+      items.forEach(function (it) {
+        var a = 1; x.setTransform(cv.width / W0, 0, 0, cv.height / H0, 0, 0);
+        it.ch.forEach(function (c) {
+          a *= +c.cs.opacity; x.translate(c.x, c.y); var m = c.cs.transform, v = /^matrix\(([^)]+)\)/.exec(m);
+          if (v) { v = v[1].split(',').map(Number); x.translate(c.o[0], c.o[1]); x.transform(v[0], v[1], v[2], v[3], v[4], v[5]); x.translate(-c.o[0], -c.o[1]); }
+        });
+        if (a < .01) return; x.globalAlpha = a;
+        if (it.glow) { x.fillStyle = 'rgba(255,240,130,.55)'; x.save(); x.translate(it.w / 2, it.h / 2); x.scale(it.w / 2, it.h / 2); x.beginPath(); x.arc(0, 0, 1, 0, 7); x.restore(); x.fill(); }
+        else if (it.s) x.drawImage(it.s, 0, 0, it.w, it.h);
+      });
+      x.globalAlpha = 1; if (Date.now() < until) raf = requestAnimationFrame(frame);
+    })();
+  }
   function sceneHtml(w) {
     var me = wordImg(w.id), hero = heroSrc(), snack = '';
     switch (w.anim) {
@@ -170,6 +200,7 @@
     scene.innerHTML = sceneHtml(w);
     void scene.offsetWidth;
     scene.className = 'wc-scene wc-play wc-a-' + w.anim;
+    paint(Date.now() + 9000); // 最長的動作約 7.2 秒
   }
 
   /* ---------- 播放：英文 → 0.5 秒 → 中文 → 0.5 秒 → 英文（不重疊；失敗就跳過） ---------- */
@@ -222,7 +253,7 @@
     if (!cur) return;
     token++; try { if (audio) audio.pause(); } catch (e) {}
     var c = cur; cur = null; busy = false; goReady = false; clearTimeout(goTimer);
-    root.classList.remove('wc-open', 'wc-playing', 'wc-go-ready'); scene.innerHTML = '';
+    root.classList.remove('wc-open', 'wc-playing', 'wc-go-ready'); scene.innerHTML = ''; cancelAnimationFrame(raf); cv.width = cv.width; // 清空畫布
     document.documentElement.classList.remove('wc-on');
     if (!hadOverlay) document.documentElement.classList.remove('brave-overlay');
     var r = resolver; resolver = null;
