@@ -106,3 +106,21 @@
 #dn-balls button.dn-back{transition:transform .24s ease-out}#dn-balls button:focus-visible{outline:7px solid #ffe04a;outline-offset:4px}
 #dn-mouth{position:absolute;left:575px;top:432px;width:250px;height:110px;border-radius:50%;border:7px dashed #ffe04a;opacity:0;transition:opacity .15s;pointer-events:none;z-index:2}#dn-mouth.dn-on{opacity:1}
 #dn-balls.dn-off{opacity:0;transition:opacity .2s;pointer-events:none}
+
+/* 海底世界：地圖原尺寸放在上方，固定選單在下方的空白帶；關卡牌以地圖上的數字圓牌為中心 */
+#dn.dn-sea{background:#0b3a5c}
+#dn.dn-sea .s9-node{width:140px;height:150px;transform:translate(-50%,-50%)}
+#dn.dn-sea .s9-tag{top:136px;font-size:20px;line-height:22px;padding:0 8px}
+#dn.dn-sea .s5-dock{bottom:2px}#dn.dn-sea .s5-dock-btn{width:132px;height:132px}
+#dn.dn-sea .s9-tip{bottom:78px;padding:4px 24px;color:#125a86}#dn.dn-sea .s9-back4{bottom:14px}
+#dn.dn-sea .wm-inmap{top:16px}
+#dn.dn-sea .sc-chest{width:96px;height:78px}#dn.dn-sea .sc-chest img{width:96px;height:72px}
+#dn.dn-sea .bp-mapbox{width:112px;height:94px}#dn.dn-sea .bp-mapbox img{width:112px;height:94px}
+#dn.dn-sea .bp-mapbox span,#dn.dn-sea .sc-chest .sc-tag{font-size:17px;padding:0 10px;border-width:2px}
+#dn.dn-sea #dn-foe.dn-boss{left:1150px;top:300px}#dn.dn-sea #dn-foe.dn-boss img{width:430px;height:411px}#dn.dn-sea #dn-foe.dn-boss.dn-up{top:230px}
+#dn.dn-sea #dn-intro{background:#062a48ee}#dn.dn-sea #dn-intro img{width:660px}
+#wm .wm-item.wm-sea:not(.wm-lock){background:linear-gradient(#2ab8d8,#1272a8);box-shadow:0 6px 0 #0a4668}
+#dn-enter-sea{position:fixed;left:50%;top:122px;transform:translateX(-50%);z-index:45;background:linear-gradient(#2ab8d8,#1272a8);color:#fff;border:4px solid #fff;border-radius:999px;padding:8px 22px;font-size:20px;font-weight:900;cursor:pointer}
+.brave-overlay #dn-enter-sea{display:none}
+/* 五個世界一頁放得下：森林四個排同一排；海底五層字小一點 */
+@media (min-width:900px){#wm .wm-row .wm-item{flex:1 1 0;min-width:0}#wm .wm-card{width:min(1180px,94vw)}#wm .wm-row .wm-item.wm-sea,#wm .wm-row .wm-item.wm-sea.wm-lock{font-size:min(23px,2.6vh)}#wm .wm-row .wm-item.wm-lock small{font-size:min(16px,1.8vh)}#wm .wm-item{padding:min(6px,.7vh) 4px;line-height:1.25}#wm .wm-item small{margin-top:0}#wm .wm-sec{margin-top:min(6px,.6vh)}#wm .wm-sec h2{font-size:min(24px,2.6vh);margin-bottom:min(4px,.4vh)}#wm .wm-card{padding:min(10px,1vh) 30px min(12px,1.2vh)}#wm .wm-card h1{font-size:min(32px,3.5vh)}#wm #wm-close{margin-top:min(12px,1.3vh)}}

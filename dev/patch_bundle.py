@@ -141,6 +141,7 @@ BOSS_MONS = [
  ('sky_dragon','天空龍','風',170,31,'雲海旋風','天空咆哮','最愛吃爆米花的天空龍，揮動翅膀就能吹開雲海。'),
  ('space_dragon','宇宙龍','電',175,32,'星光射線','銀河風暴','在星星之間飛行的宇宙龍，身上閃著銀河的光。'),
  ('dino_boss','紫金龍帝','岩石',180,33,'紫金巨爪','龍帝之怒','恐龍世界的王者，紫金色的鎧甲比岩石還要硬。'),
+ ('sea_boss','深海龍王','水',185,34,'深海巨浪','龍王海嘯','海底世界的王者，最愛吃甜甜圈和海鮮大餐。'),
 ]
 GEAR_PATCHES = [
     ('gear-crown-owned', '(0,d.jsx)("p",{className:"shop-note",children:"勇者皇冠已經戴上了"})', '(0,d.jsxs)("button",{className:"shop-cell gear-own",type:"button",onClick:()=>J("勇者皇冠已經戴上了"),children:[(0,d.jsx)("img",{className:"pack-ico",src:"gear/crown.webp",alt:""}),(0,d.jsx)("span",{className:"pack-name",children:"勇者皇冠"}),(0,d.jsx)("small",{className:"gear-tip",children:"地圖多一個寶箱"}),(0,d.jsx)("b",{className:"shop-price",children:"✔ 已經有了"})]})'),
@@ -151,7 +152,7 @@ GEAR_PATCHES = [
     ('boss-reward', 'if(k==="boss"){zc("bank"),', 'if(k==="boss"&&v.bossDefeated?.[v.zone]){let C=(v.wins+1)%2===0;zc("bank"),Bt({...v,wins:v.wins+1,gold:v.gold+30,food:v.food+1,balls:v.balls+(C?1:0),mons:{...v.mons,[v.lead]:(v.mons[v.lead]??0)+15}}),ui([{kind:"coin",n:30},...C?[{kind:"ball",n:1}]:[],{kind:"food",n:1},{kind:"xp",n:15}],"又打敗魔法龍王了！");return}if(k==="boss"){zc("bank"),'),
     ('boss-ball', 'k.foe==="magicdragon"||k.phase!=="won"', 'k.foe==="magicdragon"&&!(v.items?.sword&&k.phase==="won")||k.phase!=="won"'),
     ('boss-ballbtn', 'w.foe!=="magicdragon"&&(w.phase', '(w.foe!=="magicdragon"||!!r.items?.sword&&w.phase==="won")&&(w.phase'),
-    ('boss-dex', 'mn.filter(S=>S!=="magicdragon")', 'mn.filter(S=>!/^(magicdragon|forest_dragon|sky_dragon|space_dragon|dino_boss)$/.test(S)||r.mons[S]!=null)'),
+    ('boss-dex', 'mn.filter(S=>S!=="magicdragon")', 'mn.filter(S=>!/^(magicdragon|forest_dragon|sky_dragon|space_dragon|dino_boss|sea_boss)$/.test(S)||r.mons[S]!=null)'),
     ('boss-list', '"horndino","magicdragon"', ''.join('"%s",' % m[0] for m in BOSS_MONS) + '"horndino","magicdragon"'),
     ('boss-data', 'magicdragon:{id:"magicdragon"', ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in BOSS_MONS) + 'magicdragon:{id:"magicdragon"'),
     # 魔法卷：攻擊時放魔法（各世界都呼叫 attack）、夥伴畫面的「學魔法」
@@ -192,7 +193,7 @@ def main():
         print('ok', name)
     INJECT_HEAD5 += '<link rel="stylesheet" href="gear/gear.css?v=2"><link rel="stylesheet" href="magic/magic.css?v=1">'
     if preview: INJECT_HEAD5 += '<link rel="stylesheet" href="hunger/hunger.css?v=1">' # 飢餓制度保留中：只有測試版載入
-    INJECT_BODY5 = ('<script src="hunger/hunger.js?v=1"></script>' if preview else '') + '<script src="gear/gear.js?v=4"></script><script src="magic/magic.js?v=1"></script>' + INJECT_BODY5
+    INJECT_BODY5 = ('<script src="hunger/hunger.js?v=1"></script>' if preview else '') + '<script src="gear/gear.js?v=5"></script><script src="magic/magic.js?v=1"></script>' + INJECT_BODY5
     sky = '--sky' in sys.argv  # 第五階段天空之島（測試版才加入）
     if sky:
         for name, old, new in MONS_PATCHES:
@@ -221,8 +222,8 @@ def main():
             print('ok', name)
         k6 = '<link rel="stylesheet" href="stage9/stage9.css?v=2">'; b6 = '<script src="stage9/stage9.js?v=5"></script>'
         assert k6 in INJECT_HEAD5 and b6 in INJECT_BODY5
-        INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css?v=4">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=8"></script>')
+        INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css?v=5">')
+        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=9"></script>')
     if '--bpmf' in sys.argv:
         for name, old, new in BPMF_PATCHES:
             o, n = esc(old), esc(new)
@@ -231,7 +232,7 @@ def main():
             s = s.replace(o, n)
             print('ok', name)
         INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css?v=2"><link rel="stylesheet" href="evobig/evobig.css">'  # evobig 要排最後
-        INJECT_BODY5 += '<script src="bpmf/bpmf.js?v=6"></script>'
+        INJECT_BODY5 += '<script src="bpmf/bpmf.js?v=7"></script>'
     if '--keep' in sys.argv:
         for name, old, new in KEEP_PATCHES:
             o, n = esc(old), esc(new)

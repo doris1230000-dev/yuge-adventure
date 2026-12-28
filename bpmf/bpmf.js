@@ -18,7 +18,8 @@
   };
   // 有勇者皇冠時，每張地圖多一個（第 3 個）：皇冠寶箱
   var CROWN = { 1: [1270, 560], 2: [1290, 680], 3: [605, 600], 4: [1370, 650], space1: [1090, 590], space2: [1070, 640], space3: [1200, 640], space4: [980, 175],
-    dino1: [1100, 660], dino2: [620, 580], dino3: [1035, 712], dino4: [1030, 705] };
+    dino1: [1100, 660], dino2: [620, 580], dino3: [1035, 712], dino4: [1030, 705],
+    sea1: [1113, 308], sea2: [458, 98], sea3: [458, 538], sea4: [463, 118], sea5: [458, 128] };
   // c：國字、a：子音（ㄧㄨㄩ開頭的字沒有）、b：韻母（兩個符號是結合韻；ㄕㄗㄔ 等自己成音，沒有）、t：聲調 1～4，0＝輕聲
   // lv 1：兩音組合　2：混合　3：結合韻較多。全部是遊戲裡原有的單字與圖片
   function w(zh, img, voice, lv, x, y) { function c(ch, z) { return { c: ch, a: z[0], b: z[1], t: z[2] }; } return { zh: zh, img: img, voice: voice, lv: lv, s: [c(zh[0], x), c(zh[1], y)] }; }
@@ -102,7 +103,7 @@
   function opened(id) { return !!load().opened[id]; }
   // 依地圖選 5 個詞：森林＝第 1～2 級、其他世界＝全部；沒玩過的先出，再來是最久沒玩到的，全部輪完才會重複；「某子」一次最多 2 個
   function pick(id) {
-    var lv = /^(sky|space|dino)/.test(id) ? 3 : 2, rec = load().recent, zi = 0, out = [];
+    var lv = /^(sky|space|dino|sea)/.test(id) ? 3 : 2, rec = load().recent, zi = 0, out = [];
     function age(x) { var i = rec.indexOf(x.zh); return i < 0 ? 999 : i; } // 越大＝越久沒玩
     var l = SH().shuffle(WORDS.filter(function (x) { return x.lv <= lv; })).sort(function (x, y) { return age(y) - age(x); });
     l.forEach(function (x) { var z = x.zh[1] === '子'; if (out.length < COUNT && (!z || zi < 2)) { out.push(x); if (z) zi++; } });
