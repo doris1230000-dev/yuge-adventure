@@ -90,7 +90,7 @@ PATCHES = [
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css?v=2">'
 INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css?v=2"><link rel="stylesheet" href="stage6/stage6.css?v=2"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css?v=4"><link rel="stylesheet" href="skychest/skychest.css">'
 INJECT_BODY = '<script src="stage4/stage4.js?v=6"></script>'
-INJECT_BODY5 = '<script src="words/newwords.js?v=2"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js?v=3"></script><script src="stage6/stage6.js?v=4"></script><script src="stage7/stage7.js?v=5"></script><script src="stage8/stage8.js?v=3"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=6"></script>'
+INJECT_BODY5 = '<script src="words/newwords.js?v=2"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js?v=3"></script><script src="stage6/stage6.js?v=5"></script><script src="stage7/stage7.js?v=5"></script><script src="stage8/stage8.js?v=3"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=6"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
 # 家長測試專區（網址 /parent/）：地圖關卡全開放。
@@ -210,8 +210,8 @@ def main():
             print('ok', name)
         k5 = '<link rel="stylesheet" href="stage8/stage8.css">'; b5 = '<script src="stage8/stage8.js?v=3"></script>'
         assert k5 in INJECT_HEAD5 and b5 in INJECT_BODY5
-        INJECT_HEAD5 = INJECT_HEAD5.replace(k5, k5 + '<link rel="stylesheet" href="stage9/stage9.css">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js?v=4"></script>')
+        INJECT_HEAD5 = INJECT_HEAD5.replace(k5, k5 + '<link rel="stylesheet" href="stage9/stage9.css?v=2">')
+        INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js?v=5"></script>')
     if '--dino' in sys.argv:  # 恐龍世界
         for name, old, new in DINO_PATCHES:
             o, n = esc(old), esc(new)
@@ -219,7 +219,7 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        k6 = '<link rel="stylesheet" href="stage9/stage9.css">'; b6 = '<script src="stage9/stage9.js?v=4"></script>'
+        k6 = '<link rel="stylesheet" href="stage9/stage9.css?v=2">'; b6 = '<script src="stage9/stage9.js?v=5"></script>'
         assert k6 in INJECT_HEAD5 and b6 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css?v=4">')
         INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=8"></script>')

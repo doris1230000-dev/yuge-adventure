@@ -1,5 +1,5 @@
 /* 宇宙世界第一～四層（每層七關、2 個寶箱；存檔 bpmf-space1-v1～space4-v1；打倒天空龍後開放）
- * 第一層 打地鼠｜第二層 太空船裝貨（依聽到的順序點貨物）｜第三層 星球跳跳（聽一個英文跳一顆星球，跳三顆就攻擊）｜第四層 三種混合，第 7 關魔王「宇宙龍」
+ * 第一層 打地鼠｜第二層 太空船裝貨（依聽到的順序點貨物）｜第三層 星球跳跳（聽一個英文跳一顆星球，跳三顆就攻擊）｜第四層 字母方塊（和天空之島第二層同一種玩法），第 7 關魔王「宇宙龍」
  * 答對 → 攻擊怪獸；答錯 → 怪獸反擊、再唸一次；連錯兩次正確答案會發光
  * 單字、圖片、Lauren 語音都用遊戲現有的（audio/lauren/find_*.mp3）；HP 用 BraveHP(9)；學習紀錄 src: stage9
  * 電視效能：不用 filter／模糊／遮罩，動畫只動 transform、opacity 且不無限播放；沒用到的玩法 display:none */
@@ -8,9 +8,9 @@
   var SH = function () { return window.BraveShared; }, A = function () { return window.__braveApi; };
   var STAGE = 9, DMG = 50, FOE_HIT = 10, BOSS_HIT = 15, BOSS_HP = 800, DIR = 'stage9/img/';
   var LAYER = 1, CN = ['', '第一層', '第二層', '第三層', '第四層'];
-  var BOSS = { id: 'space_dragon', name: '宇宙龍', img: DIR + 'boss.webp' }, MODES = ['mole', 'ship', 'hop'];
-  var GAME = ['', '打地鼠', '太空船裝貨', '星球跳跳', '混合挑戰・魔王宇宙龍'], TIP = ['', '聽英文，打地鼠！', '聽順序，裝上太空船！', '聽英文，跳上正確的星球！', '三種玩法大集合！'];
-  var HOW = { mole: '聽英文，打中舉著正確圖片的地鼠！', ship: '聽順序，把貨物一個一個裝上太空船！', hop: '聽英文，跳上正確圖片的星球！' };
+  var BOSS = { id: 'space_dragon', name: '宇宙龍', img: DIR + 'boss.webp' }, MODES = ['mole', 'ship', 'hop', 'spell'];
+  var GAME = ['', '打地鼠', '太空船裝貨', '星球跳跳', '字母方塊・魔王宇宙龍'], TIP = ['', '聽英文，打地鼠！', '聽順序，裝上太空船！', '聽英文，跳上正確的星球！', '拼出單字打倒怪獸！'];
+  var HOW = { mole: '聽英文，打中舉著正確圖片的地鼠！', ship: '聽順序，把貨物一個一個裝上太空船！', hop: '聽英文，跳上正確圖片的星球！', spell: '照順序射中字母，拼出單字！' };
   function key(L) { return 'bpmf-space' + L + '-v1'; }
   // 七關：怪獸 HP、一開始／打中一半後同時冒出幾隻、停留毫秒
   var BASE = [{ hp: 250, a: 2, b: 2, stay: 4000 }, { hp: 300, a: 2, b: 3, stay: 3800 }, { hp: 300, a: 3, b: 3, stay: 3500 }, { hp: 350, a: 3, b: 3, stay: 3200 }, { hp: 400, a: 3, b: 4, stay: 3000 }, { hp: 400, a: 3, b: 4, stay: 2800 }, { hp: 500, a: 4, b: 4, stay: 2700 }];
@@ -68,12 +68,15 @@
       '<div id="s9-hero"><img id="s9-hero-img" alt=""></div><div id="s9-foe"><img id="s9-foe-img" alt=""></div><div id="s9-holes" class="s9-game">' + holes + '</div>' +
       '<div id="s9-ship" class="s9-game"><div id="s9-cargo"></div><div id="s9-craft"><img src="' + DIR + 'ship.webp" alt=""></div><div id="s9-beam"></div><div id="s9-slots"></div></div>' +
       '<div id="s9-hop" class="s9-game"><div id="s9-planets"></div><div id="s9-jumper"><img id="s9-jumper-img" alt=""></div></div>' +
+      '<div id="s9-spell" class="s9-game"><div id="s9-letters"></div><div class="s6-bottom"><button class="s6-say" id="s9-say2" type="button" aria-label="再聽一次">🔊</button><img class="s6-pic" id="s9-pic" alt=""><div class="s6-target"><div id="s9-word" class="s6-word"></div><div id="s9-wslots" class="s6-slots"></div></div><button class="s6-hint" id="s9-hint" type="button" aria-label="提示">💡<small>提示</small></button></div><div id="s9-big"></div></div>' +
       '<div class="s9-stars" id="s9-stars"></div><button class="s5-back" id="s9-back" type="button">← 回地圖</button><div id="s9-msg"></div><div id="s9-fx"></div></div><div id="s9-how" class="s5-overlay"><div class="s9-howcard"><h2 id="s9-how-t"></h2><div class="s9-demo" id="s9-how-d"></div><div class="s9-howrow"><button class="s5-btn s5-sub" id="s9-how-say" type="button">🔊 再聽一次</button><button class="s5-btn s5-go" id="s9-how-go" type="button">我會了，開始！</button></div></div></div><div id="s9-intro" class="s5-overlay"><img src="' + BOSS.img + '" alt=""><div><div class="s9-bubble">我是大魔王宇宙龍！<br>想吃我的甜甜圈？<br>先打贏我再說！</div><button class="s5-btn s5-go" id="s9-go" type="button">開始戰鬥 ⚔️</button></div></div><div id="s9-result" class="s5-overlay"></div></div>';
     document.body.appendChild(root); stage = $('s9-stage');
     [].forEach.call(root.querySelectorAll('.s9-hole'), function (h) {
       h.addEventListener('pointerdown', function (e) { e.preventDefault(); if (S) S.keys = false; hit(h); });
       h.addEventListener('click', function (e) { if (e.detail === 0) hit(h); }); // 遙控器確認鍵
     });
+    $('s9-hint').addEventListener('click', spellHint);
+    $('s9-say2').addEventListener('click', function () { if (S && S.w && !S.busy) { SH().Stats.replay(S.w.key); say(); } });
     $('s9-say').addEventListener('click', function () { if (S && S.w && !(S.mode === 'ship' && S.busy)) { SH().Stats.replay(S.w.key); say(); } });
     $('s9-potion').addEventListener('click', drink);
     $('s9-back').addEventListener('click', function () { SH().sfx('tap'); showMap(); });
@@ -89,14 +92,14 @@
   function fit() { if (stage) stage.style.transform = 'scale(' + Math.min(window.innerWidth / 1600, window.innerHeight / 900) + ')'; }
   function holes() { return [].slice.call(root.querySelectorAll('.s9-hole')); }
   function msg(t, bad) { var m = $('s9-msg'); m.textContent = t; m.className = ''; void m.offsetWidth; m.className = 's9-show' + (bad ? ' s9-bad' : ''); }
-  function say() { return SH().Voice.play('audio/lauren/find_' + S.w.key + '.mp3'); }
+  function say() { return SH().Voice.play(S.mode === 'spell' ? 'audio/english/words/' + S.w.key + '.mp3' : 'audio/lauren/find_' + S.w.key + '.mp3'); }
   function floatText(t, el, bad) { var f = document.createElement('div'); f.className = 's5-float' + (bad ? ' s5-bad' : ''); f.textContent = t; f.style.left = (el.offsetLeft + el.offsetWidth / 2 - 120) + 'px'; f.style.top = (el.offsetTop - 10) + 'px'; $('s9-fx').appendChild(f); setTimeout(function () { f.remove(); }, 1400); }
   function hud() {
-    var h = SH().HP.get(STAGE), r = h.hp / h.max, f = $('s9-hpfill'), pn = window.BravePotion ? window.BravePotion.count() : 0, pb = $('s9-potion'), t = '';
+    var h = SH().HP.get(STAGE), r = h.hp / h.max, f = $('s9-hpfill'), unit = LAYER === 4 ? 2 * DMG : DMG, pn = window.BravePotion ? window.BravePotion.count() : 0, pb = $('s9-potion'), t = '';
     $('s9-hp').textContent = h.hp; $('s9-hpmax').textContent = h.max; f.style.width = 100 * r + '%'; f.className = r > .5 ? 's5-good' : r > .25 ? 's5-mid' : 's5-low';
     $('s9-potion-n').textContent = pn; pb.classList.toggle('s5-empty', !pn); pb.classList.toggle('s5-glow', pn > 0 && r <= .4);
     $('s9-foefill').style.width = 100 * S.foeHp / S.l.hp + '%'; $('s9-foehp').textContent = S.foeHp + ' / ' + S.l.hp;
-    for (var i = 0; i < S.l.hp / DMG; i++) t += '<i class="' + (i < (S.l.hp - S.foeHp) / DMG ? 's9-on' : '') + '">★</i>'; $('s9-stars').innerHTML = t;
+    for (var i = 0; i < S.l.hp / unit; i++) t += '<i class="' + (i < (S.l.hp - S.foeHp) / unit ? 's9-on' : '') + '">★</i>'; $('s9-stars').innerHTML = t;
   }
   function drink() {
     var sh = SH(), h = sh.HP.get(STAGE); if (!S || S.over || h.hp <= 0) return;
@@ -142,8 +145,8 @@
     g.onclick = function () { SH().Voice.stop(); SH().sfxUnlock(); SH().sfx('tap'); $('s9-how').className = 's5-overlay'; begin(l); }; setTimeout(function () { try { g.focus(); } catch (e) {} }, 60);
     wait(300).then(function () { if (isOpen && $('s9-how').classList.contains('s5-show')) talk(); });
   }
-  function mode(m) { ['s9-holes', 's9-ship', 's9-hop'].forEach(function (id, i) { $(id).classList.toggle('s9-on', MODES[i] === m); }); if (S) S.mode = m; }
-  function modeOf(l, q) { return LAYER < 4 ? MODES[LAYER - 1] : MODES[(l.boss ? q : l.n - 1) % 3]; }
+  function mode(m) { ['s9-holes', 's9-ship', 's9-hop', 's9-spell'].forEach(function (id, i) { $(id).classList.toggle('s9-on', MODES[i] === m); }); $('s9-play').classList.toggle('s9-spelling', LAYER === 4); if (S) S.mode = m; }
+  function modeOf() { return MODES[LAYER - 1]; }
   function begin0(l) { begin(l); }
   function begin(l) { if (window.BraveHunger && window.BraveHunger.block(function () { begin(l); })) return; // 夥伴餓了先餵飽
     var a = A(), s = a.get(); if (SH().HP.get(STAGE).hp <= 0) SH().HP.restart(STAGE);
@@ -153,7 +156,7 @@
     if (!l.boss) { var seen = Object.assign({}, s.seen); seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen })); }
     $('s9-me-img').src = $('s9-hero-img').src = img('/game/' + s.lead + '.png'); $('s9-me-name').textContent = a.kt[s.lead].n + '  Lv.' + a.Kt(s.mons[s.lead] || 0);
     $('s9-foe-img').src = l.boss ? BOSS.img : img('/game/' + foe + '.png'); $('s9-foe-name').textContent = LAYER + '-' + l.n + (l.boss ? '　👑 大魔王 ' + BOSS.name : '　野生 ' + a.kt[foe].n); foeCls(''); $('s9-hero').className = '';
-    $('s9-text').textContent = '準備好了嗎？'; down(); hud(); msg(HOW[modeOf(l, 0)]);
+    $('s9-text').textContent = '準備好了嗎？'; down(); hud(); msg(HOW[modeOf()]);
     var me = S; wait(1900).then(function () { if (me === S) ask(); });
   }
   function foeCls(c) { $('s9-foe').className = c + (S && S.l.boss ? ' s9-boss' : ''); }
@@ -162,10 +165,10 @@
   function fill(ws, n) { SH().shuffle(wordList()).forEach(function (w) { if (ws.length < n && !ws.some(function (x) { return x.key === w.key || alike(x.key, w.key); })) ws.push(w); }); return ws; }
   function em(w) { return '<em>' + w.label + '</em>'; }
   function ask() {
-    var me = S, m = modeOf(S.l, S.q++), n = S.l.n; S.wrongNow = 0; S.miss = 0; S.busy = true; S.w = draw(); mode(m);
-    if (LAYER === 4 && S.l.boss) msg(HOW[m]);
-    if (m === 'ship') return askShip(LAYER === 4 ? (n === 5 ? 3 : 2) : n < 4 ? 2 : n < 7 ? (S.q % 2 ? 2 : 3) : 3, LAYER === 4 || n < 4 ? 4 : n < 7 ? 5 : 6);
-    $('s9-text').innerHTML = 'Find the ' + em(S.w); if (m === 'hop') askHop(LAYER === 4 ? (n < 5 ? 2 : 3) : n < 4 ? 2 : 3);
+    var me = S, m = modeOf(), n = S.l.n; S.q++; S.wrongNow = 0; S.miss = 0; S.busy = true; mode(m);
+    if (m === 'spell') return askSpell();
+    S.w = draw(); if (m === 'ship') return askShip(n < 4 ? 2 : n < 7 ? (S.q % 2 ? 2 : 3) : 3, n < 4 ? 4 : n < 7 ? 5 : 6);
+    $('s9-text').innerHTML = 'Find the ' + em(S.w); if (m === 'hop') askHop(n < 4 ? 2 : 3);
     say(); wait(900).then(function () { if (me !== S) return; if (m === 'mole') wave(); else S.busy = false; });
   }
   function retry() { var me = S; if (S.mode === 'ship') return saySeq(); say(); return wait(800).then(function () { if (me !== S) return; if (S.mode === 'mole') return wave(); S.busy = false; if (S.wrongNow >= 2) hopNow().forEach(function (b) { b.classList.toggle('s9-hint', b._k === S.w.key); }); }); }
@@ -229,7 +232,71 @@
     wait(700).then(function () { if (me !== S) return; S.wrongNow = 0; S.w = S.seq[S.at]; $('s9-text').innerHTML = 'Find the ' + em(S.w); openRow(); say(); return wait(700).then(function () { if (me === S) S.busy = false; }); });
   }
 
-  /* ---------- 三種玩法共用：計分、攻擊、反擊 ---------- */
+  /* ---------- 第四層 字母方塊（和天空之島第二層同一種玩法）：字母從天空掉下來，照順序射中拼出單字；拼完一個單字攻擊一次 ---------- */
+  var SPELL = [0, { len: [3, 4], max: 4, v: 46 }, { len: [3, 4], max: 4, v: 48 }, { len: [3, 4], max: 5, v: 50 }, { len: [4, 5], max: 5, v: 52 }, { len: [4, 5], max: 6, v: 54 }, { len: [5, 9], max: 6, v: 56 }, { len: [3, 9], max: 7, v: 58 }];
+  var SKY = { x0: 400, x1: 1200, top: 150, bottom: 640, size: 96 }, SPELL_WRONG = 3, raf = 0;
+  function spellWords() { return window.BraveSky2._words().map(function (w) { return { key: w.key, img: w.img, label: w.key }; }); }
+  function askSpell() {
+    if (!S.list.length) { var c = SPELL[S.l.n].len, last = S.w && S.w.key; S.list = window.BraveWordRule.deck(spellWords().filter(function (w) { return w.key.length >= c[0] && w.key.length <= c[1] && w.key !== last; }), SH().shuffle); }
+    S.w = S.list.pop(); S.idx = 0; S.blocks = []; S.spawnT = S.t0 = 0; $('s9-letters').innerHTML = ''; $('s9-big').className = '';
+    var up = S.w.key.toUpperCase().split(''); $('s9-pic').src = img(S.w.img);
+    $('s9-word').innerHTML = up.map(function (c) { return '<b>' + c + '</b>'; }).join(''); $('s9-wslots').innerHTML = up.map(function () { return '<i></i>'; }).join('');
+    markSpell(); S.busy = false; say(); fall();
+  }
+  function need() { return S.w.key.toUpperCase().charAt(S.idx); }
+  function markSpell() {
+    var a = $('s9-wslots').children, b = $('s9-word').children, up = S.w.key.toUpperCase();
+    for (var i = 0; i < a.length; i++) { a[i].textContent = i < S.idx ? up.charAt(i) : ''; a[i].className = i < S.idx ? 's6-fill' : i === S.idx ? 's6-cur' : ''; b[i].className = i < S.idx ? 's6-got' : i === S.idx ? 's6-cur' : ''; }
+  }
+  function fall() {
+    cancelAnimationFrame(raf); var me = S;
+    (function f(t) {
+      if (me !== S || S.busy || S.over || !isOpen) return;
+      var dt = S.t0 && t ? Math.min(.12, (t - S.t0) / 1000) : 0, c = SPELL[S.l.n]; S.t0 = t; S.spawnT -= dt;
+      if (S.spawnT <= 0 && S.blocks.length < c.max) { drop(); S.spawnT = 1.1 + Math.random() * .6; }
+      S.blocks.slice().forEach(function (b) { b.y += c.v * b.v * dt; b.el.style.transform = 'translate3d(' + b.x.toFixed(0) + 'px,' + b.y.toFixed(0) + 'px,0)'; if (b.y > SKY.bottom) gone(b, 's6-fade'); });
+      raf = requestAnimationFrame(f);
+    })();
+  }
+  function drop(want) { // 畫面上一定有下一個需要的字母
+    var K = window.BraveSky2, nd = need(), has = S.blocks.some(function (b) { return b.ch === nd && b.y < SKY.bottom - 180; }), others = K.abc.split('').filter(function (c) { return c !== nd; });
+    var ch = want || (!has || Math.random() < .3 ? nd : others[Math.floor(Math.random() * others.length)]), x, n = 0;
+    do { x = SKY.x0 + Math.random() * (SKY.x1 - SKY.x0 - SKY.size); n++; } while (n < 12 && S.blocks.some(function (b) { return Math.abs(b.x - x) < SKY.size + 16 && b.y < SKY.top + 160; }));
+    var col = K.colors[Math.floor(Math.random() * K.colors.length)], el = document.createElement('button'), b = { el: el, ch: ch, x: x, y: SKY.top - 40, v: .85 + Math.random() * .3 };
+    el.type = 'button'; el.className = 's6-block'; el.setAttribute('aria-label', '字母 ' + ch); el.style.setProperty('--c1', col[0]); el.style.setProperty('--c2', col[1]); el.innerHTML = '<span>' + ch + '</span>';
+    el.style.transform = 'translate(' + b.x + 'px,' + b.y + 'px)';
+    el.addEventListener('pointerdown', function (e) { e.preventDefault(); if (S) S.keys = false; zap(b); });
+    el.addEventListener('click', function (e) { if (e.detail === 0) zap(b); }); // 遙控器確認鍵
+    $('s9-letters').appendChild(el); S.blocks.push(b); return b;
+  }
+  function gone(b, c) {
+    var i = S.blocks.indexOf(b), foc = document.activeElement === b.el; if (i >= 0) S.blocks.splice(i, 1); b.dead = true; b.el.classList.add(c); b.el.disabled = true; setTimeout(function () { b.el.remove(); }, 450);
+    if (foc && S.keys && S.blocks.length) S.blocks.slice().sort(function (p, q) { return Math.abs(p.x - b.x) - Math.abs(q.x - b.x); })[0].el.focus(); // 遙控器：自動移到最近的方塊
+  }
+  function zap(b) {
+    if (!S || S.mode !== 'spell' || S.busy || S.over || b.dead) return; var me = S, ok = b.ch === need(), hero = $('s9-hero'); SH().sfxUnlock(); window.BraveSky2.laser(ok);
+    var hx = 210, hy = 590, tx = b.x + 48, ty = b.y + 48, e = document.createElement('div'); e.className = 's6-beam'; e.style.left = hx + 'px'; e.style.top = hy + 'px'; e.style.width = Math.hypot(tx - hx, ty - hy) + 'px'; e.style.transform = 'rotate(' + Math.atan2(ty - hy, tx - hx) + 'rad)'; $('s9-fx').appendChild(e); setTimeout(function () { e.remove(); }, 380);
+    hero.className = ''; void hero.offsetWidth; hero.className = 's9-shoot';
+    if (ok) { SH().sfx('ok'); S.idx++; gone(b, 's6-pop'); markSpell(); if (S.idx >= S.w.key.length) spelled(); return; }
+    // 射錯：和天空之島第二層一樣，只扣一點點體力、提示要找的字母
+    S.wrongs++; S.wrongNow++; S.combo = 0; SH().sfx('bad'); b.el.classList.remove('s6-no'); void b.el.offsetWidth; b.el.classList.add('s6-no');
+    var r = SH().HP.damage(STAGE, SPELL_WRONG), w = $('s9-word').children[S.idx]; hud(); floatText('-' + r.dealt, hero, true); msg('不是 ' + b.ch + ' 喔！要找「' + need() + '」', true);
+    w.classList.remove('s6-flash'); void w.offsetWidth; w.classList.add('s6-flash');
+    if (r.hp <= 0) { S.busy = true; wait(800).then(function () { if (me === S) rest(); }); }
+  }
+  function spellHint() {
+    if (!S || S.mode !== 'spell' || S.busy || S.over) return; SH().sfxUnlock(); SH().sfx('tap'); SH().Stats.hint(S.w.key);
+    var nd = need(), b = S.blocks.filter(function (x) { return x.ch === nd; })[0] || drop(nd); S.blocks.forEach(function (x) { x.el.classList.toggle('s6-glow', x === b); });
+    if (S.keys) b.el.focus(); msg('找找看發光的「' + nd + '」！'); say();
+  }
+  function spelled() {
+    var me = S, big = $('s9-big'), w = S.w; S.busy = true; cancelAnimationFrame(raf); S.blocks.slice().forEach(function (b) { gone(b, 's6-fade'); });
+    SH().Stats.answer(w.key, !S.wrongNow, 'stage9'); S.results[w.key] = S.wrongNow ? 'retry' : 'first'; combo('拼對了！');
+    big.innerHTML = '<img src="' + img(w.img) + '" alt=""><b>' + w.key.toUpperCase() + '</b>'; big.className = ''; void big.offsetWidth; big.className = 's9-show'; SH().sfx('win'); say();
+    wait(1100).then(function () { if (me === S) strike(2, function () { big.className = ''; }); }); // 一個單字 100 傷害
+  }
+
+  /* ---------- 各種玩法共用：計分、攻擊、反擊 ---------- */
   function grade(ok) { SH().Stats.answer(S.w.key, ok, 'stage9'); if (!ok) S.results[S.w.key] = 'retry'; else if (!S.results[S.w.key]) S.results[S.w.key] = 'first'; }
   function combo(t) { S.combo = S.wrongNow ? 0 : S.combo + 1; S.maxCombo = Math.max(S.maxCombo, S.combo); S.hits++; msg(S.combo >= 2 ? S.combo + ' COMBO！' : t); }
   function strike(n, after) { var me = S; $('s9-hero').className = 's9-attack'; A().attack(); return wait(320).then(function () { if (me === S) return damage(n, after); }); }
@@ -285,7 +352,7 @@
       // 第一次打倒宇宙龍：和天空龍、森林龍一樣，三個寶箱抽一個
       if (boss && !prog().draw && !S.prize) { S.prize = {}; return window.BraveSky4.chestIn($('s9-result'), BOSS.name, function (p) { var d = prog(); d.draw = { prize: p.id, at: Date.now() }; try { localStorage.setItem(key(LAYER), JSON.stringify(d)); } catch (e) {} }).then(function (p) { if (me === S) { S.prize = p; result(); } }); }
       result(); function result() {
-      var ws = wordList().filter(function (w) { return S.results[w.key]; }).map(function (w) { return '<span class="' + (S.results[w.key] === 'first' ? '' : 's5-miss') + '"><img src="' + img(w.img) + '" alt="">' + w.label.toUpperCase() + '</span>'; }).join('');
+      var ws = (LAYER === 4 ? spellWords() : wordList()).filter(function (w) { return S.results[w.key]; }).map(function (w) { return '<span class="' + (S.results[w.key] === 'first' ? '' : 's5-miss') + '"><img src="' + img(w.img) + '" alt="">' + w.label.toUpperCase() + '</span>'; }).join('');
       show('<div class="s5-ribbon">' + LAYER + '-' + S.l.n + ' 過關！</div><div class="s9-tag" style="position:static;transform:none;margin-top:16px;align-self:center;display:inline-block;font-size:44px;line-height:56px">' + starHtml(stars) + '</div><div class="s5-r-t">打敗了' + name + '！</div>' + (S.prize ? '<div class="s5-r-msg">🎁 寶箱禮物：' + S.prize.text + '</div>' : '') + '<div class="s5-r-words">' + ws + '</div><div class="s5-r-note">金幣 +30　怪獸食物 +1　經驗值 +15' + (ball ? '　衝擊球 +1' : '') + '　最高 COMBO ' + S.maxCombo + '　打錯 ' + S.wrongs + ' 次</div><div class="s5-r-msg" id="s9-r-msg">' + (S.l.n === 7 ? (layerDone(LAYER) ? '🎉 宇宙世界' + CN[LAYER] + '全部完成！' + (LAYER < 4 && first1 ? CN[LAYER + 1] + '開通了！' : '') : '') : first1 ? '🔓 ' + LAYER + '-' + (S.l.n + 1) + ' 開通了！' : '') + '</div>' +
         '<div class="s5-row">' + ROW + (nc ? '' : '<button class="s5-btn s5-ball" id="s9-ball" type="button" style="display:inline-flex;align-items:center;white-space:nowrap"' + (n > 0 ? '' : ' disabled') + '><img class="s5-ball-ico" src="' + img('/game/ball-shock.png') + '" alt="">捕捉 ' + a.kt[S.foe].n + '（剩 ' + n + ' 顆）</button>') + AGAIN + (S.l.n < 7 ? '<button class="s5-btn s5-go" id="s9-r-next" type="button">下一關</button>' : '') + '</div>', S.l.n < 7 ? 's9-r-next' : 's9-again');
       if (!nc) $('s9-ball').addEventListener('click', throwBall); }
@@ -307,6 +374,10 @@
     if ($('s9-how').classList.contains('s5-show')) return $(document.activeElement === $('s9-how-go') && INTRO[LAYER].voice ? 's9-how-say' : 's9-how-go').focus();
     if ($('s9-map').classList.contains('s5-on')) { var ml = window.BraveSky.mapButtons($('s9-map'), $('s9-nodes')), mi = ml.indexOf(document.activeElement); ml[mi < 0 ? 0 : (mi + (/Right|Down/.test(k) ? 1 : ml.length - 1)) % ml.length].focus(); return; }
     var res = $('s9-result').classList.contains('s5-show'), l = res ? [].slice.call($('s9-result').querySelectorAll('button:not(:disabled)')) : holes(), i = l.indexOf(document.activeElement), n;
+    if (!res && S && S.mode === 'spell') { // 左右：在字母方塊之間移動；上下：到「再聽一次」「提示」
+      var hp2 = [$('s9-say2'), $('s9-hint')], cur = document.activeElement, low = hp2.indexOf(cur) >= 0; l = (k === 'ArrowDown' || (low && k !== 'ArrowUp')) ? hp2 : S.blocks.slice().sort(function (a, b) { return a.x - b.x; }).map(function (b) { return b.el; });
+      if (!l.length) return; i = l.indexOf(cur); return l[i < 0 ? 0 : (i + (/Right|Down/.test(k) ? 1 : l.length - 1)) % l.length].focus();
+    }
     if (!res && S && S.mode !== 'mole') { var g = [].slice.call(S.mode === 'ship' ? $('s9-cargo').querySelectorAll('button:not(:disabled)') : S.mode === 'hop' ? hopNow() : []); if (S.mode === 'hop' && g.length) { var gi = g.indexOf(document.activeElement); return g[gi < 0 ? 0 : (gi + (/Right|Down/.test(k) ? 1 : g.length - 1)) % g.length].focus(); } return focusNear(g, g.indexOf(document.activeElement) < 0 ? null : k, document.activeElement); }
     if (i < 0) n = 0; else if (res) n = (i + (/Right|Down/.test(k) ? 1 : l.length - 1)) % l.length;
     else if (/Up|Down/.test(k)) n = (i + 3) % 6; else n = (i + (k === 'ArrowRight' ? 1 : 5)) % 6;

@@ -117,3 +117,12 @@
 .s9-demo b{position:absolute;left:14px;top:12px;width:54px;height:54px;line-height:54px;border-radius:50%;background:#2a5aa0;color:#fff;font-size:32px}
 .s9-demo span{font-size:34px;font-weight:900;color:#3a2a10}.s9-demo .s9-d2 img{width:290px;height:150px}.s9-demo .s9-d3 img{width:270px;height:162px}
 .s9-howrow{display:flex;justify-content:center;gap:30px;margin-top:26px}
+
+/* 第四層 字母方塊：方塊、題目列沿用 stage6 的 s6-* 樣式 */
+#s9-spell{position:absolute;inset:0;z-index:5;pointer-events:none}#s9-spell button{pointer-events:auto}
+#s9-letters{position:absolute;inset:0}
+#s9-play.s9-spelling .s9-ask{display:none}#s9-play.s9-spelling .s9-stars{bottom:auto;top:30px;font-size:34px}
+#s9 .s6-block.s6-pop{animation:none;transition:opacity .4s;opacity:0}#s9 .s6-block.s6-pop span{animation:s9k-pop .4s forwards}@keyframes s9k-pop{to{transform:scale(1.8)}}
+#s9-hero.s9-shoot img{animation:s6k-recoil .25s}
+#s9-big{position:absolute;left:50%;top:230px;transform:translateX(-50%);z-index:8;display:none;flex-direction:column;align-items:center;background:#fff;border:6px solid #ffd84a;border-radius:36px;padding:18px 50px}
+#s9-big.s9-show{display:flex}#s9-big img{width:220px;height:220px;object-fit:contain}#s9-big b{font-size:72px;color:#2a5aa0;letter-spacing:6px}
