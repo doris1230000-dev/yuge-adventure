@@ -14,6 +14,14 @@ for m in stage4 stage5 stage6 stage7 stage8 stage9 stage10 stage11 skychest word
 for d in preview-*; do [ -L $d/audio ] || cp -ru integrated/audio/. $d/audio/; done
 # 測試網址「關卡全開放」專用：送宇宙怪獸（正式版不會載入）
 cp trial/gift.js preview-all/stage9/gift.js
+# 測試網址一版最多 512 個檔：海底怪獸 36 張圖併進 gift.js（正式版照樣用 stage11/mon/ 的圖檔）；# 後面留檔名給 evobig.css 認
+python3 - <<'PY'
+import base64,glob,os,json
+o={'/game/'+os.path.basename(f)[:-5]+'.png':'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()+'#stage11/mon/'+os.path.basename(f) for f in sorted(glob.glob('integrated/stage11/mon/*.webp'))}
+open('preview-all/stage9/gift.js','a').write('\nwindow.BRAVE_ART='+json.dumps(o)+';\n')
+p='preview-all/index.html';s=open(p,encoding='utf-8').read();k='function __img(p){return __I[p]||'
+assert s.count(k)==1;open(p,'w',encoding='utf-8').write(s.replace(k,k+'(window.BRAVE_ART&&window.BRAVE_ART[p])||'))
+PY
 python3 - <<'PY'
 p='preview-all/index.html';s=open(p,encoding='utf-8').read();k='<script src="stage4/preview.js"></script>'
 assert s.count(k)==1;open(p,'w',encoding='utf-8').write(s.replace(k,k+'<script src="stage9/gift.js"></script>'))
