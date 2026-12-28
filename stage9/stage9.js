@@ -279,19 +279,19 @@
     a.set(Object.assign({}, v, { wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: m })); if (window.BraveGear) window.BraveGear.win(S.l.boss ? null : S.foe);
     sh.sfx('win'); msg('VICTORY!');
     wait(1200).then(function () {
-      if (me !== S) return; dismissReward(); var boss = S.l.boss, n = a.get().balls, name = boss ? '大魔王 ' + BOSS.name : '野生 ' + a.kt[S.foe].n;
+      if (me !== S) return; dismissReward(); var boss = S.l.boss, nc = boss && !(window.BraveGear && window.BraveGear.sword()), n = a.get().balls, name = boss ? '大魔王 ' + BOSS.name : '野生 ' + a.kt[S.foe].n;
       // 第一次打倒宇宙龍：和天空龍、森林龍一樣，三個寶箱抽一個
       if (boss && !prog().draw && !S.prize) { S.prize = {}; return window.BraveSky4.chestIn($('s9-result'), BOSS.name, function (p) { var d = prog(); d.draw = { prize: p.id, at: Date.now() }; try { localStorage.setItem(key(LAYER), JSON.stringify(d)); } catch (e) {} }).then(function (p) { if (me === S) { S.prize = p; result(); } }); }
       result(); function result() {
       var ws = wordList().filter(function (w) { return S.results[w.key]; }).map(function (w) { return '<span class="' + (S.results[w.key] === 'first' ? '' : 's5-miss') + '"><img src="' + img(w.img) + '" alt="">' + w.label.toUpperCase() + '</span>'; }).join('');
       show('<div class="s5-ribbon">' + LAYER + '-' + S.l.n + ' 過關！</div><div class="s9-tag" style="position:static;transform:none;margin-top:16px;align-self:center;display:inline-block;font-size:44px;line-height:56px">' + starHtml(stars) + '</div><div class="s5-r-t">打敗了' + name + '！</div>' + (S.prize ? '<div class="s5-r-msg">🎁 寶箱禮物：' + S.prize.text + '</div>' : '') + '<div class="s5-r-words">' + ws + '</div><div class="s5-r-note">金幣 +30　怪獸食物 +1　經驗值 +15' + (ball ? '　衝擊球 +1' : '') + '　最高 COMBO ' + S.maxCombo + '　打錯 ' + S.wrongs + ' 次</div><div class="s5-r-msg" id="s9-r-msg">' + (S.l.n === 7 ? (layerDone(LAYER) ? '🎉 宇宙世界' + CN[LAYER] + '全部完成！' + (LAYER < 4 && first1 ? CN[LAYER + 1] + '開通了！' : '') : '') : first1 ? '🔓 ' + LAYER + '-' + (S.l.n + 1) + ' 開通了！' : '') + '</div>' +
-        '<div class="s5-row">' + ROW + (boss ? '' : '<button class="s5-btn s5-ball" id="s9-ball" type="button" style="display:inline-flex;align-items:center;white-space:nowrap"' + (n > 0 ? '' : ' disabled') + '><img class="s5-ball-ico" src="' + img('/game/ball-shock.png') + '" alt="">捕捉 ' + (boss ? '' : a.kt[S.foe].n) + '（剩 ' + n + ' 顆）</button>') + AGAIN + (S.l.n < 7 ? '<button class="s5-btn s5-go" id="s9-r-next" type="button">下一關</button>' : '') + '</div>', S.l.n < 7 ? 's9-r-next' : 's9-again');
-      if (!boss) $('s9-ball').addEventListener('click', throwBall); }
+        '<div class="s5-row">' + ROW + (nc ? '' : '<button class="s5-btn s5-ball" id="s9-ball" type="button" style="display:inline-flex;align-items:center;white-space:nowrap"' + (n > 0 ? '' : ' disabled') + '><img class="s5-ball-ico" src="' + img('/game/ball-shock.png') + '" alt="">捕捉 ' + a.kt[S.foe].n + '（剩 ' + n + ' 顆）</button>') + AGAIN + (S.l.n < 7 ? '<button class="s5-btn s5-go" id="s9-r-next" type="button">下一關</button>' : '') + '</div>', S.l.n < 7 ? 's9-r-next' : 's9-again');
+      if (!nc) $('s9-ball').addEventListener('click', throwBall); }
     });
   }
   function throwBall() {
     var a = A(), v = a.get(), foe = S && S.foe; if (!S || S.caught || v.balls <= 0) return; S.caught = true;
-    var first = v.mons[foe] == null, m = Object.assign({}, v.mons); if (first) m[foe] = 0; a.set(Object.assign({}, v, { balls: v.balls - 1, mons: m }));
+    var first = v.mons[foe] == null, m = Object.assign({}, v.mons); if (first) m[foe] = 0; var sn = Object.assign({}, v.seen); sn[foe] = 1; a.set(Object.assign({}, v, { balls: v.balls - 1, mons: m, seen: sn }));
     if (window.__braveCatch) window.__braveCatch(foe); $('s9-ball').remove();
     window.BraveSky.catchScene(foe, a.kt[foe].n, $('s9-result')).then(function () { var e = $('s9-r-msg'); if (e) e.textContent = first ? '🎉 ' + a.kt[foe].n + ' 加入了你的隊伍！' : '🎉 又抓到一隻 ' + a.kt[foe].n + '！'; });
   }

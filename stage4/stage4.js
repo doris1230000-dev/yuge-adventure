@@ -674,7 +674,7 @@
     var qs = pickRound(EXT ? EXT.questions : isDragon(foeId) ? DRAGON.questions : 0);
     var lead = A.kt[s.lead], xp = s.mons[s.lead] || 0;
     // 與原 ad()：遇到的怪獸記入圖鑑「看過」
-    var seen = {}; for (var k in s.seen) seen[k] = s.seen[k]; if (A.kt[foeId]) seen[foeId] = 1;
+    var seen = {}; for (var k in s.seen) seen[k] = s.seen[k]; if (A.kt[foeId] && !isDragon(foeId)) seen[foeId] = 1;
     A.set(Object.assign({}, s, { seen: seen }));
     S = {
       tier: tier, level: pickedTier, baseN: qs.length, review: {}, reviewCount: 0, foe: foeId, zi: zi, qs: qs, q: 0, combo: 0, maxCombo: 0, mistakes: 0, hints: 0,
@@ -1105,7 +1105,7 @@
     var xi = S.extInfo || {};
     if (EXT) { $('s4-r-catch').textContent = xi.msg || ''; if (xi.note) $('s4-r-note').textContent += '\n' + xi.note; }
     $('s4-r-again').textContent = EXT && EXT.againLabel ? EXT.againLabel : '再玩一次';
-    var canCatch = S.foe !== 'magicdragon' && !S.caught && !(EXT && EXT.noCatch) && !!A.kt[S.foe];
+    var canCatch = S.foe !== 'magicdragon' && !S.caught && !(EXT && EXT.noCatch) && !!A.kt[S.foe] && (!isDragon(S.foe) || !!(window.BraveGear && window.BraveGear.sword()));
     var bb = $('s4-r-ball');
     bb.style.display = canCatch ? '' : 'none';
     bb.disabled = v.balls <= 0;
@@ -1130,8 +1130,9 @@
     $('s4-r-ball').style.display = 'none';
     var msg = first ? '🎉 ' + name + ' 加入了你的隊伍！' : '🎉 又抓到一隻 ' + name + '！';
     msg += '　目前 ×' + n;
-    msg += n >= EVOLVE_NEED ? '　🌟 已獲得進化資格！到「夥伴」按進化' : '（再 ' + (EVOLVE_NEED - n) + ' 隻可進化）';
-    if (n === EVOLVE_NEED) A.toast('🌟 ' + name + ' 已累積 ' + n + ' 隻，獲得進化資格！到「夥伴」按進化');
+    var evo = !!window.BraveEvolve.next(foe); // 魔王沒有進化型態
+    if (evo) msg += n >= EVOLVE_NEED ? '　🌟 已獲得進化資格！到「夥伴」按進化' : '（再 ' + (EVOLVE_NEED - n) + ' 隻可進化）';
+    if (evo && n === EVOLVE_NEED) A.toast('🌟 ' + name + ' 已累積 ' + n + ' 隻，獲得進化資格！到「夥伴」按進化');
     var me = S, ext = !!EXT;
     var done = function () { if (me !== S) return; var xi = me.extInfo || {}; $('s4-r-catch').textContent = msg + (ext ? (xi.msg ? '　' + xi.msg : '') : me.unlocked ? '　🔓 「' + me.unlocked + '」開通了！' : ''); };
     // 衝擊球捕捉小動畫（沿用天空之島的捕捉畫面）
