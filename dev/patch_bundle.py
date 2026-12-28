@@ -88,9 +88,9 @@ PATCHES = [
 ]
 
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css?v=2">'
-INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css?v=2"><link rel="stylesheet" href="stage6/stage6.css?v=2"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css?v=3"><link rel="stylesheet" href="skychest/skychest.css">'
+INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css?v=2"><link rel="stylesheet" href="stage6/stage6.css?v=2"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css?v=4"><link rel="stylesheet" href="skychest/skychest.css">'
 INJECT_BODY = '<script src="stage4/stage4.js?v=6"></script>'
-INJECT_BODY5 = '<script src="words/newwords.js"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js?v=3"></script><script src="stage6/stage6.js?v=4"></script><script src="stage7/stage7.js?v=5"></script><script src="stage8/stage8.js?v=3"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=5"></script>'
+INJECT_BODY5 = '<script src="words/newwords.js?v=2"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js?v=3"></script><script src="stage6/stage6.js?v=4"></script><script src="stage7/stage7.js?v=5"></script><script src="stage8/stage8.js?v=3"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=6"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
 # 家長測試專區（網址 /parent/）：地圖關卡全開放。
@@ -190,8 +190,9 @@ def main():
             sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
         s = s.replace(o, n)
         print('ok', name)
-    INJECT_HEAD5 += '<link rel="stylesheet" href="gear/gear.css?v=2"><link rel="stylesheet" href="magic/magic.css?v=1"><link rel="stylesheet" href="hunger/hunger.css?v=1">'
-    INJECT_BODY5 = '<script src="hunger/hunger.js?v=1"></script><script src="gear/gear.js?v=4"></script><script src="magic/magic.js?v=1"></script>' + INJECT_BODY5
+    INJECT_HEAD5 += '<link rel="stylesheet" href="gear/gear.css?v=2"><link rel="stylesheet" href="magic/magic.css?v=1">'
+    if preview: INJECT_HEAD5 += '<link rel="stylesheet" href="hunger/hunger.css?v=1">' # 飢餓制度保留中：只有測試版載入
+    INJECT_BODY5 = ('<script src="hunger/hunger.js?v=1"></script>' if preview else '') + '<script src="gear/gear.js?v=4"></script><script src="magic/magic.js?v=1"></script>' + INJECT_BODY5
     sky = '--sky' in sys.argv  # 第五階段天空之島（測試版才加入）
     if sky:
         for name, old, new in MONS_PATCHES:

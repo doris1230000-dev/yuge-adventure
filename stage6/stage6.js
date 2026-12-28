@@ -19,7 +19,7 @@
   // 有 Lauren 單字語音的已學單字（從原遊戲題庫 words() 中挑，不另建題庫）
   // （已移除 apple、banana、cat、dog、orange；新增 lion、giraffe、egg。雞腿 CHICKEN LEG 有空格、10 個字母，不適合拼字）
   var VOICED = ['ball', 'bed', 'bird', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
-  var NEW_SPELL = ['lion', 'giraffe', 'egg', 'sun', 'moon', 'star'];
+  var NEW_SPELL = ['lion', 'giraffe', 'egg', 'sun', 'moon', 'star', 'mouth', 'hair', 'leg', 'bear', 'duck', 'rice'];
 
   // 七關：怪獸 HP、單字長度、畫面上最多幾個方塊、掉落速度（px/秒，只微幅增加，難度主要在拼字）
   var LEVELS = [
@@ -65,6 +65,7 @@
     var pool = SH().Stats.pool(), sh = SH().shuffle;
     var weak = sh(fit.filter(function (w) { return pool.indexOf(w.key) >= 0; })).slice(0, Math.min(2, l.words - 1)); // 錯題池裡的單字優先複習
     var rest = sh(fit.filter(function (w) { return weak.indexOf(w) < 0; }));
+    var R = window.BraveWordRule, nw = rest.filter(R.isFresh)[0]; if (nw && !weak.some(R.isFresh)) rest = [nw].concat(rest.filter(function (w) { return w !== nw; })); // 每關至少一個新單字
     return sh(weak.concat(rest.slice(0, l.words - weak.length)));
   }
 

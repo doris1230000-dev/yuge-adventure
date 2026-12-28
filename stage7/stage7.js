@@ -61,7 +61,7 @@
   function wordList() {
     var old = SH().words().filter(function (w) { return VOICED.indexOf(w.key) >= 0 && w.img && /^[a-z]+$/.test(w.key); })
       .map(function (w) { return { key: w.key, img: w.img, label: w.key.toUpperCase() }; });
-    return old.concat((window.BraveNewWords || []).map(function (w) { return { key: w.key, img: w.img, label: w.label }; }));
+    return window.BraveWordRule.pic(old.concat((window.BraveNewWords || []).map(function (w) { return { key: w.key, img: w.img, label: w.label }; })));
   }
   function pickWords(n, avoid) {
     var sh = SH().shuffle, all = wordList();
@@ -70,6 +70,7 @@
     var pool = SH().Stats.pool();
     var weak = sh(fresh.filter(function (w) { return pool.indexOf(w.key) >= 0; })).slice(0, 1); // 錯題池裡的單字優先複習 1 個
     var rest = sh(fresh.filter(function (w) { return weak.indexOf(w) < 0; }));
+    var R = window.BraveWordRule, nw = rest.filter(R.isFresh)[0]; if (nw && !weak.some(R.isFresh)) rest = [nw].concat(rest.filter(function (w) { return w !== nw; })); // 每局至少一個新單字
     return weak.concat(rest).slice(0, n);
   }
 

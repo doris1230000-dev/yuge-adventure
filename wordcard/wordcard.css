@@ -158,3 +158,7 @@ html.wc-on #wc-root{background:#1c2850}
 .wc-a-spoon .p1{left:570px;bottom:110px;width:auto;font-size:64px;animation:wcPop .5s ease-out 1.6s}
 .wc-a-spoon .s1{left:300px;bottom:210px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 1.8s 3}
 .wc-a-spoon .s2{left:560px;bottom:220px;font-size:44px;width:auto;animation:wcStar 1.4s ease-out 2.2s 3}
+
+/* 新單字共用動畫：跳出來、開心搖一搖（只動 transform / opacity） */
+.wc-a-pop .m{left:320px;bottom:16px;width:230px;animation:wcPopUp 1s ease-out .1s}.wc-a-pop .s1,.wc-a-pop .s2{font-size:44px;width:auto}
+.wc-a-pop .s1{left:250px;bottom:190px;animation:wcStar 1.4s ease-out 1.4s 3}.wc-a-pop .s2{left:590px;bottom:200px;animation:wcStar 1.4s ease-out 1.8s 3}

@@ -37,12 +37,13 @@
   function prog() { var d = null; try { d = JSON.parse(localStorage.getItem(key(LAYER)) || 'null'); } catch (e) {} return d && d.stars ? d : { v: 1, stars: {} }; }
   function isLocked(n) { return !window.BRAVE_UNLOCK_ALL && n > 1 && !prog().stars[n - 1]; } // 測試網址：七關全開放
   var OLD = ['ball', 'bed', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
-  var NEW = ['lion', 'giraffe', 'egg', 'chickenleg', 'sun', 'moon', 'star'];
-  var ALIKE = [['cup', 'water', 'milk', 'juice'], ['shoes', 'socks']]; // 太像的圖片不同時出現
+  var NEW = ['lion', 'giraffe', 'egg', 'chickenleg', 'sun', 'moon', 'star', 'mouth', 'hair', 'leg', 'bear', 'duck', 'rice'];
+  var ALIKE = [['cup', 'water', 'milk', 'juice'], ['shoes', 'socks']].concat(window.BraveWordRule.alike); // 太像的圖片不同時出現
   function $(id) { return document.getElementById(id); }
   function img(p) { return SH().img(p); }
   function wait(ms) { return SH().wait(ms); }
-  function wordList() {
+  function wordList() { return window.BraveWordRule.pic(allWords()); } // 宇宙世界都是選圖片
+  function allWords() {
     return SH().words().filter(function (w) { return OLD.indexOf(w.key) >= 0 && w.img; }).map(function (w) { return { key: w.key, img: w.img, label: w.key }; })
       .concat((window.BraveNewWords || []).filter(function (w) { return NEW.indexOf(w.key) >= 0; }).map(function (w) { return { key: w.key, img: w.img, label: w.label.toLowerCase() }; }));
   }
@@ -156,7 +157,7 @@
     var me = S; wait(1900).then(function () { if (me === S) ask(); });
   }
   function foeCls(c) { $('s9-foe').className = c + (S && S.l.boss ? ' s9-boss' : ''); }
-  function draw() { if (!S.list.length) S.list = SH().shuffle(wordList()); return S.list.pop(); }
+  function draw() { if (!S.list.length) S.list = window.BraveWordRule.deck(wordList(), SH().shuffle); return S.list.pop(); }
   // 從題庫補滿 n 個不重複、圖片不會太像的單字
   function fill(ws, n) { SH().shuffle(wordList()).forEach(function (w) { if (ws.length < n && !ws.some(function (x) { return x.key === w.key || alike(x.key, w.key); })) ws.push(w); }); return ws; }
   function em(w) { return '<em>' + w.label + '</em>'; }
@@ -358,7 +359,7 @@
     new MutationObserver(fill).observe(sky, { childList: true });
     $('wm').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.wm-item'); if (b && isOpen && !b.classList.contains('wm-space') && !b.classList.contains('wm-lock')) close(); }, true);
   })();
-  window.BraveMole = { layer: function () { return LAYER; }, open: open, close: close, words: wordList, _state: function () { return S; } };
+  window.BraveMole = { layer: function () { return LAYER; }, open: open, close: close, words: allWords, _state: function () { return S; } };
 
   // 正式入口：天空之島第四層地圖的「宇宙世界」、大地圖選單；測試網址（關卡全開放）另有地圖上方按鈕
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#s8-next') && window.BraveSky4.allDone()) { e.preventDefault(); e.stopPropagation(); open(1); } }, true);

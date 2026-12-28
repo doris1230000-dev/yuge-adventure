@@ -132,9 +132,11 @@
     $('dn-foe-img').src = l.boss ? BOSS.img : EXT && EXT.foeImg || img('/game/' + foe + '.png'); $('dn-foe-name').textContent = EXT ? EXT.label + '　' + (EXT.foeName || '野生 ' + a.kt[foe].n) : LAYER + '-' + l.n + (l.boss ? '　👑 大魔王 ' + BOSS.name : '　野生 ' + a.kt[foe].n); $('dn-hero').className = ''; foeCls('');
     $('dn-text').textContent = '準備好了嗎？'; $('dn-game').innerHTML = ''; hud(); msg(l.boss ? '四種玩法輪流來，準備好！' : GAMES[modeOf(l, 0)].how); wait(1900).then(function () { if (me === S) ask(); });
   }
-  function draw() { if (!S.list.length) S.list = SH().shuffle(words()); return S.list.pop(); }
-  var ALIKE = [['cup', 'water', 'milk', 'juice'], ['shoes', 'socks']]; // 太像的圖片不同時出現
-  function fill(ws, n, no) { SH().shuffle(words()).forEach(function (x) { if (ws.length < n && (!no || no.indexOf(x.key) < 0) && !ws.some(function (y) { return y.key === x.key || ALIKE.some(function (g) { return g.indexOf(x.key) >= 0 && g.indexOf(y.key) >= 0; }); })) ws.push(x); }); return ws; }
+  function draw() { if (!S.list.length) S.list = window.BraveWordRule.deck(words(), SH().shuffle); return S.list.pop(); }
+  var ALIKE = [['cup', 'water', 'milk', 'juice'], ['shoes', 'socks']].concat(window.BraveWordRule.alike); // 太像的圖片不同時出現
+  function pics() { return window.BraveWordRule.pic(words()); } // 恐龍快跑是選圖片
+  function drawPic() { var ok = pics().map(function (x) { return x.key; }), w = draw(); while (ok.indexOf(w.key) < 0) w = draw(); return w; }
+  function fill(ws, n, no) { SH().shuffle(pics()).forEach(function (x) { if (ws.length < n && (!no || no.indexOf(x.key) < 0) && !ws.some(function (y) { return y.key === x.key || ALIKE.some(function (g) { return g.indexOf(x.key) >= 0 && g.indexOf(y.key) >= 0; }); })) ws.push(x); }); return ws; }
   function em(w) { return '<em>' + w.label + '</em>'; }
   function find(w) { S.w = w; $('dn-text').innerHTML = em(w); }
   // 一層一種
@@ -174,7 +176,7 @@
   /* ---------- 恐龍快跑：圖片一張張跑過來，聽到的單字就跳起來吃掉；沒跳到不扣血 ---------- */
   var RUNX = 480, GAP = 430;
   function askRun(n) {
-    find(draw()); S.words = 1; S.miss = 0; S.items = []; S.next = 0; S.since = 0; S.air = 0; S.lastK = '';
+    find(drawPic()); S.words = 1; S.miss = 0; S.items = []; S.next = 0; S.since = 0; S.air = 0; S.lastK = '';
     $('dn-game').innerHTML = '<div id="dn-road"></div><div id="dn-items"></div><div id="dn-runner"><div><img class="dn-rider" src="' + img(window.BraveGear ? window.BraveGear.hero() : '/game/' + (A().get().hero || 'boy') + '.png') + '" alt=""><img class="dn-mount" src="' + img('/game/dino.png') + '" alt=""></div></div><button id="dn-jump" class="dn-pick" type="button">⬆ 跳！</button>';
     $('dn-jump').addEventListener('click', function (e) { if (e.detail === 0) jump(); }); // 遙控器確認鍵；手指點畫面任何地方都能跳
     S.speed = 215 + 12 * n; ready(); runLoop();

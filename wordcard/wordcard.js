@@ -12,7 +12,7 @@
   /* ---------- 單字資料庫（之後加字只要加一筆） ---------- */
   function W(id, en, zh, anim, enabled) {
     return { id: id, en: en, zh: zh, enAudio: DIR + id + '_en.mp3', zhAudio: DIR + id + '_zh.mp3',
-      img: ({ egg: 1, chickenleg: 1, bicycle: 1, sun: 1, moon: 1, star: 1 })[id] ? 'words/img/' + id + '.webp' : '/game/en2-' + id + '.png', anim: anim, enabled: enabled };
+      img: ({ egg: 1, chickenleg: 1, bicycle: 1, sun: 1, moon: 1, star: 1, mouth: 1, hair: 1, leg: 1, bear: 1, duck: 1, rice: 1 })[id] ? 'words/img/' + id + '.webp' : '/game/en2-' + id + '.png', anim: anim, enabled: enabled };
   }
   var BANK = [
     W('table', 'Table', '桌子', 'table', true),
@@ -30,6 +30,13 @@
     sky(W('sun', 'Sun', '太陽', 'sun', true)),
     sky(W('moon', 'Moon', '月亮', 'moon', true)),
     sky(W('star', 'Star', '星星', 'star', true)),
+    // 2026-12-28 新單字：優先出現（見 drawNext）
+    sky(W('mouth', 'Mouth', '嘴巴', 'pop', true)),
+    sky(W('hair', 'Hair', '頭髮', 'pop', true)),
+    sky(W('leg', 'Leg', '腿', 'pop', true)),
+    sky(W('bear', 'Bear', '熊', 'pop', true)),
+    sky(W('duck', 'Duck', '鴨子', 'pop', true)),
+    sky(W('rice', 'Rice', '米飯', 'pop', true)),
     // 之後預計加入（目前「不啟用」，也尚未備音檔）
     { id: 'bed', en: 'Bed', zh: '床', enAudio: null, zhAudio: null, img: '/game/en2-bed.png', anim: 'generic', enabled: false },
     { id: 'bowl', en: 'Bowl', zh: '碗', enAudio: null, zhAudio: null, img: '/game/en2-bowl.png', anim: 'generic', enabled: false },
@@ -56,7 +63,16 @@
   function sameSet(a, b) { if (a.length !== b.length) return false; var x = a.slice().sort().join(','), y = b.slice().sort().join(','); return x === y; }
   // 取得下一張（並把位置往前推；略過也算看過）
   function drawNext() {
-    var s = load(), ids = enabledIds();
+    var s = load(), R = window.BraveWordRule, all = enabledIds(), ids = all.filter(function (i) { return !R || !R.isFresh(i); }), nw = all.filter(function (i) { return ids.indexOf(i) < 0; });
+    // 新單字優先：先連續看兩輪新單字卡，之後新舊輪流
+    if (nw.length) {
+      var f = s.nw && Array.isArray(s.nw.order) ? s.nw : { order: [], pos: 0, n: 0, t: 0 };
+      if (f.n < nw.length * 2 || (f.t = f.t ? 0 : 1)) {
+        if (!sameSet(f.order, nw) || f.pos >= f.order.length) { f.order = shuffle(nw); if (f.order[0] === s.last && nw.length > 1) f.order.push(f.order.shift()); f.pos = 0; }
+        s.last = f.order[f.pos++]; f.n++; s.nw = f; save(s); return byId(s.last);
+      }
+      s.nw = f;
+    }
     if (!ids.length) return null;
     if (!sameSet(s.order, ids) || s.pos >= s.order.length || s.pos < 0) {
       var o = shuffle(ids);
