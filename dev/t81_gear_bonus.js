@@ -7,21 +7,19 @@ const st=p=>p.evaluate(()=>{const s=__braveApi.get();return {pot:BravePotion.cou
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
 // 第二層實際打一關
 const play=async p=>{await p.evaluate(()=>{BraveSky2.open();document.querySelectorAll('#s6-nodes .s6-node')[0].click()});await p.waitForTimeout(1000);await p.evaluate(()=>{BraveSky2._state().foeHp=50});for(let i=0;i<150&&!await p.evaluate(()=>{if(document.getElementById('s6-result').classList.contains('s5-show'))return true;const c=BraveSky2._need();if(c&&!BraveSky2._shoot(c)){BraveSky2._spawn(c);BraveSky2._shoot(c)}return false});i++)await p.waitForTimeout(100);await p.waitForTimeout(500)};
-await Promise.all([(async()=>{const p=await mk(true,true);await p.evaluate(()=>{BraveGear.rate=1});let a=await st(p);await play(p);let c=await st(p);ok(c.wins===a.wins+1&&c.gold===a.gold+30&&c.pot===a.pot+1&&c.n===a.n+1&&sum(c.cat)>=sum(a.cat)+1&&c.sword,'第二層過關：藥水 '+a.pot+'→'+c.pot+'、怪獸 '+a.n+'→'+c.n+'，原本獎勵不變');
- ok(await p.evaluate(()=>/紅色藥水 \+1/.test(document.getElementById('gear-bonus').textContent)&&/多送你一隻/.test(document.getElementById('gear-bonus').textContent)&&document.getElementById('gear-bonus').className==='on'),'畫面會說送了什麼');await p.screenshot({path:O+'gb.png'});
- const foes=await p.evaluate(()=>{const before=BraveStage4.catchCount('fox');BraveGear.win(null);return [before,BraveStage4.catchCount('fox'),!!__braveApi.get().mons.magicdragon]});ok(!foes[2],'魔王關：不會送魔王，改送已經有的怪獸');
- const r=await p.evaluate(()=>{BraveGear.rate=.2;const t=()=>{const c=JSON.parse(localStorage['bpmf-catches-v1']).counts;return Object.values(c).reduce((a,b)=>a+b,0)},x=t();for(let i=0;i<1000;i++)BraveGear.win('turtle');return t()-x});ok(r>150&&r<250,'預設 20%：1000 次送了 '+r+' 隻')})(),
-(async()=>{const p=await mk(false,false);await p.evaluate(()=>{BraveGear.rate=1});const a=await st(p);await play(p);const c=await st(p);ok(c.wins===a.wins+1&&c.pot===a.pot&&c.n===a.n,'沒有裝備：完全和原本一樣')})(),
-(async()=>{const p=await mk(true,true);await p.evaluate(()=>{BraveGear.rate=1});
+await Promise.all([(async()=>{const p=await mk(true,true);let a=await st(p);await play(p);let c=await st(p);ok(c.wins===a.wins+1&&c.gold===a.gold+30&&c.pot===a.pot&&c.n===a.n&&sum(c.cat)===sum(a.cat)&&c.sword,'第二層過關不多送：藥水 '+a.pot+'→'+c.pot+'、怪獸 '+a.n+'→'+c.n+'，原本獎勵不變');
+ await p.waitForTimeout(1500);ok(!await p.$('#gear-bonus'),'沒有「多送」的提示')})(),
+(async()=>{const p=await mk(false,false);const a=await st(p);await play(p);const c=await st(p);ok(c.wins===a.wins+1&&c.pot===a.pot&&c.n===a.n,'沒有裝備：完全和原本一樣')})(),
+(async()=>{const p=await mk(true,true);
  // 森林原本的野生怪獸戰鬥
  await p.evaluate(()=>{const s=__braveApi.get();__braveApi.set({...s,x:.13})});await p.waitForTimeout(300);
  const a=await st(p);await p.evaluate(()=>{window.__w=[];const w=BraveGear.win;BraveGear.win=f=>{__w.push(f);w(f)}});
  await p.evaluate(()=>[...document.querySelectorAll('.spot')].find(x=>x.querySelector('.mystery')).click());await p.waitForTimeout(1200);await p.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^挑戰$/.test(x.textContent.trim()));g&&g.click()});await p.waitForTimeout(1500);
  let n=0;for(;n<90;n++){const r=await p.evaluate(()=>{if(window.__w.length)return 'win';const bs=[...document.querySelectorAll('.game-root button')].filter(x=>/qbtn/.test(x.className)&&!x.disabled);if(!bs.length)return document.querySelector('.game-root').dataset.screen+'|'+[...document.querySelectorAll('.game-root button')].slice(0,12).map(x=>x.className+':'+x.textContent.slice(0,6)).join(',');bs[Math.floor(Math.random()*bs.length)].click();return ''});if(r==='win')break;if(r&&n===5)console.log('INFO',r);await p.waitForTimeout(600)}
- await p.waitForTimeout(600);const c=await st(p);ok(n<90&&c.pot===a.pot+1&&c.wins===a.wins+1&&sum(c.cat)>sum(a.cat),'森林野生怪獸打贏：送藥水和怪獸（'+await p.evaluate(()=>__w.join())+'）')})(),
+ await p.waitForTimeout(600);const c=await st(p);ok(n<90&&c.pot===a.pot&&c.wins===a.wins+1&&sum(c.cat)===sum(a.cat)&&c.n===a.n,'森林野生怪獸打贏：不多送（'+await p.evaluate(()=>__w.join())+'）')})(),
 (async()=>{ // 天空第一層、第三層
  for(const [n,w,node,step] of [['第一層','BraveSky','#s5-nodes button',()=>{const S=BraveSky._state();if(!S)return;if(!S.q||S.busy)return;S.foeHp=1;const g=document.querySelector('#s5-cards .s5-card[data-key="'+S.q.key+'"]');if(g){g.focus();g.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}}],
   ['第三層','BraveSky3','#s7-nodes button',()=>{const S=BraveSky3._state();if(!S||S.busy)return;S.foeHp=1;const u=S.cards.map((c,i)=>[c,i]).filter(x=>!x[0].done);const a=u.find(x=>x[0].up)||u[0];if(!a)return;const m=u.find(x=>x[1]!==a[1]&&x[0].w===a[0].w)||u.find(x=>x[1]!==a[1]&&x[0].w.key===a[0].w.key);if(!a[0].up)BraveSky3._flip(a[1]);else m&&BraveSky3._flip(m[1])}]]){
- const p=await mk(true,true);await p.evaluate(()=>{BraveGear.rate=1});const a=await st(p);await p.evaluate(w=>window[w].open(),w);await p.waitForTimeout(600);await p.evaluate(q=>document.querySelector(q).click(),node);await p.waitForTimeout(2500);
- let i=0;for(;i<60&&(await st(p)).wins===a.wins;i++){await p.evaluate(step);await p.waitForTimeout(450)}const c=await st(p);ok(c.wins===a.wins+1&&c.pot===a.pot+1&&sum(c.cat)>sum(a.cat),'天空'+n+'過關：送藥水和怪獸');await p.close()}})()]);
+ const p=await mk(true,true);const a=await st(p);await p.evaluate(w=>window[w].open(),w);await p.waitForTimeout(600);await p.evaluate(q=>document.querySelector(q).click(),node);await p.waitForTimeout(2500);
+ let i=0;for(;i<60&&(await st(p)).wins===a.wins;i++){await p.evaluate(step);await p.waitForTimeout(450)}const c=await st(p);ok(c.wins===a.wins+1&&c.pot===a.pot&&sum(c.cat)===sum(a.cat)&&c.n===a.n,'天空'+n+'過關：不多送');await p.close()}})()]);
 await b.close();console.log(bad?'有失敗':'全過')})();

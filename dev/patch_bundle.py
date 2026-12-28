@@ -184,7 +184,7 @@ def main():
         s = s.replace(o, n)
         print('ok', name)
     INJECT_HEAD5 += '<link rel="stylesheet" href="gear/gear.css?v=2">'
-    INJECT_BODY5 = '<script src="gear/gear.js?v=2"></script>' + INJECT_BODY5
+    INJECT_BODY5 = '<script src="gear/gear.js?v=3"></script>' + INJECT_BODY5
     sky = '--sky' in sys.argv  # 第五階段天空之島（測試版才加入）
     if sky:
         for name, old, new in MONS_PATCHES:
