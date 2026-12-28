@@ -124,9 +124,10 @@
 
   /* ---------- 關卡 ---------- */
   // 進入關卡前先看一張單字魔法卡（隨機輪替；看完按 Go 才開始）
-  function gated(l) { var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
+  function gated(l) { if (window.BraveHunger && window.BraveHunger.block(function () { gated(l); })) return; // 夥伴餓了先餵飽
+    var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
   // 關卡戰鬥：整個戰鬥型態與介面沿用森林第四階段（BraveStage4.battle），背景用第四層地圖並刷淡
-  function begin(l) {
+  function begin(l) { if (window.BraveHunger && window.BraveHunger.block(function () { begin(l); })) return; // 夥伴餓了先餵飽
     var a = A(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
     var foe = l.boss ? BOSS.id : window.BraveSky.foeFor(4, l.n); // 第 1／3／5 關本層新怪獸，第 2／4／6 關舊怪獸隨機

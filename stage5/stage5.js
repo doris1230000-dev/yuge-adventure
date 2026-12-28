@@ -22,20 +22,22 @@
     table: ['a', 'TABLE', '桌子'], bed: ['a', 'BED', '床'], car: ['a', 'CAR', '車子']
   };
   // 新單字（獅子、長頸鹿、雞蛋、雞腿、腳踏車）；香蕉已移除
-  (window.BraveNewWords || []).forEach(function (w) { ITEM[w.key] = [w.article, w.label, w.zh]; });
+  // 嘴巴、頭髮、腿不能「拿給我」，這一層不出
+  (window.BraveNewWords || []).forEach(function (w) { if (['mouth', 'hair', 'leg'].indexOf(w.key) < 0) ITEM[w.key] = [w.article, w.label, w.zh]; });
   // 七關，每關 5 個不同物品（物品逐關增加）；戰鬥約 6 回合；第 2～7 關的第 6 回合是新單字太陽／月亮／星星
   var PLAN = [
-    ['cup', 'ball', 'book', 'car', 'egg'],
-    ['chair', 'cup', 'table', 'ball', 'lion', 'sun'],
-    ['spoon', 'fork', 'plate', 'book', 'chickenleg', 'moon'],
-    ['hat', 'chair', 'table', 'spoon', 'giraffe', 'star'],
-    ['book', 'bed', 'hat', 'plate', 'bicycle', 'sun'],
-    ['ball', 'egg', 'fork', 'car', 'lion', 'moon'],
-    ['table', 'giraffe', 'chickenleg', 'bicycle', 'bed', 'star']
+    ['cup', 'ball', 'book', 'car', 'egg', 'duck'],
+    ['chair', 'bear', 'table', 'ball', 'lion', 'sun'],
+    ['spoon', 'fork', 'plate', 'rice', 'chickenleg', 'moon'],
+    ['hat', 'duck', 'table', 'spoon', 'giraffe', 'star'],
+    ['book', 'bed', 'bear', 'plate', 'bicycle', 'sun'],
+    ['rice', 'egg', 'fork', 'car', 'lion', 'moon'],
+    ['duck', 'giraffe', 'chickenleg', 'bicycle', 'bed', 'star']
   ];
   var VERB0 = ['bring', 'get', 'bring', 'get', 'bring', 'get', 'bring']; // 每關第 1 題的句型（與原題目相同）
   function makeQ(key, verb) {
     var it = ITEM[key];
+    if (it[0] === 'some') return { key: key, verb: verb, word: it[1], zh: it[2], text: 'Can you ' + verb + ' me some ' + key + '?', audio: AUDIO + verb + '_some_' + key + '.mp3', word_audio: '' }; // 整句一次錄好
     return { key: key, verb: verb, word: it[1], zh: it[2], text: 'Can you ' + verb + ' me ' + it[0] + ' ' + it[1].toLowerCase() + '?', audio: AUDIO + verb + '_' + it[0] + '.mp3', word_audio: WORD_AUDIO + key + '.mp3' };
   }
   var LEVELS = PLAN.map(function (keys, i) {
@@ -186,7 +188,7 @@
     return old[Math.floor(Math.random() * old.length)] || 'fox';
   }
   function pickFoe(l) { return foeFor(1, l.n); }
-  function begin(l) {
+  function begin(l) { if (window.BraveHunger && window.BraveHunger.block(function () { begin(l); })) return; // 夥伴餓了先餵飽
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
     S = { l: l, phase: 'battle', i: 0, q: null, busy: true, wrongs: 0, wrongNow: 0, replays: 0, results: {}, combo: 0, maxCombo: 0, foe: pickFoe(l), caught: false };

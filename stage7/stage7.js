@@ -61,7 +61,7 @@
   function wordList() {
     var old = SH().words().filter(function (w) { return VOICED.indexOf(w.key) >= 0 && w.img && /^[a-z]+$/.test(w.key); })
       .map(function (w) { return { key: w.key, img: w.img, label: w.key.toUpperCase() }; });
-    return old.concat((window.BraveNewWords || []).map(function (w) { return { key: w.key, img: w.img, label: w.label }; }));
+    return window.BraveWordRule.pic(old.concat((window.BraveNewWords || []).map(function (w) { return { key: w.key, img: w.img, label: w.label }; })));
   }
   function pickWords(n, avoid) {
     var sh = SH().shuffle, all = wordList();
@@ -70,6 +70,7 @@
     var pool = SH().Stats.pool();
     var weak = sh(fresh.filter(function (w) { return pool.indexOf(w.key) >= 0; })).slice(0, 1); // 錯題池裡的單字優先複習 1 個
     var rest = sh(fresh.filter(function (w) { return weak.indexOf(w) < 0; }));
+    var R = window.BraveWordRule, nw = rest.filter(R.isFresh)[0]; if (nw && !weak.some(R.isFresh)) rest = [nw].concat(rest.filter(function (w) { return w !== nw; })); // 每局至少一個新單字
     return weak.concat(rest).slice(0, n);
   }
 
@@ -152,8 +153,9 @@
 
   /* ---------- 關卡 ---------- */
   // 進入關卡前先看一張單字魔法卡（隨機輪替；看完按 Go 才開始）
-  function gated(l) { var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
-  function begin(l) {
+  function gated(l) { if (window.BraveHunger && window.BraveHunger.block(function () { gated(l); })) return; // 夥伴餓了先餵飽
+    var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
+  function begin(l) { if (window.BraveHunger && window.BraveHunger.block(function () { begin(l); })) return; // 夥伴餓了先餵飽
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
     var foe = window.BraveSky.foeFor(3, l.n); // 每層 3 隻新怪獸（第 1／3／5／7 關），其他關舊怪獸隨機
