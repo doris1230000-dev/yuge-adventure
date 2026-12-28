@@ -90,3 +90,8 @@
 .spot.bp-raise{bottom:31%}.bp-spot{position:relative;display:block}.spot .bp-spot img{position:relative;height:clamp(78px,18vh,160px);filter:none}.spot.bp-raise .nametag{position:relative}
 .spot.bp-raise.near .nametag{background:var(--color-gold);color:var(--color-ink)}
 @media (prefers-reduced-motion:reduce){.bp-mapbox:before,.bp-spot:before,.bp-mapbox img,.spot .bp-spot img{animation:none}}
+
+/* 皇冠寶箱：寶箱上面戴一頂皇冠 */
+.bp-crown:after{content:"";position:absolute;left:50%;top:-36%;width:66%;height:50%;transform:translateX(-50%);background:url(../gear/crown.webp) center/contain no-repeat;pointer-events:none}
+.bp-mapbox.bp-crown span,.spot.bp-raise.bp-crowned:not(.bp-none):not(.near) .nametag{background:#e0a21a;color:#4a2c00}.bp-empty.bp-crown:after{opacity:.6}
+.bp-mapbox.bp-crown.bp-empty span{background:#8c8c8c;color:#fff}

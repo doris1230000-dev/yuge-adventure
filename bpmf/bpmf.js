@@ -16,6 +16,9 @@
     space3: [['space3-a', 910, 665], ['space3-b', 1490, 625]],
     space4: [['space4-a', 850, 684], ['space4-b', 1215, 650]]
   };
+  // 有勇者皇冠時，每張地圖多一個（第 3 個）：皇冠寶箱
+  var CROWN = { 1: [1270, 560], 2: [1290, 680], 3: [605, 600], 4: [1370, 650], space1: [1090, 590], space2: [1070, 640], space3: [1200, 640], space4: [980, 175],
+    dino1: [1100, 660], dino2: [620, 580], dino3: [1035, 712], dino4: [1030, 705] };
   // c：國字、a：子音（ㄧㄨㄩ開頭的字沒有）、b：韻母（兩個符號是結合韻；ㄕㄗㄔ 等自己成音，沒有）、t：聲調 1～4，0＝輕聲
   // lv 1：兩音組合　2：混合　3：結合韻較多。全部是遊戲裡原有的單字與圖片
   function w(zh, img, voice, lv, x, y) { function c(ch, z) { return { c: ch, a: z[0], b: z[1], t: z[2] }; } return { zh: zh, img: img, voice: voice, lv: lv, s: [c(zh[0], x), c(zh[1], y)] }; }
@@ -143,7 +146,7 @@
     [].forEach.call(document.querySelectorAll('.bp-mapbox'), function (b) { mark(b); });
     A().set(Object.assign({}, A().get()));
   }
-  function mark(b) { var o = opened(b.getAttribute('data-special')); b.classList.toggle('bp-empty', o); b.setAttribute('aria-label', o ? '空寶箱' : '發亮的注音寶箱'); b.lastChild.textContent = o ? '空寶箱' : '注音寶箱'; }
+  function mark(b) { var id = b.getAttribute('data-special'), o = opened(id), c = /-c$/.test(id); b.classList.toggle('bp-crown', c); b.classList.toggle('bp-empty', o); b.setAttribute('aria-label', o ? '空寶箱' : c ? '發亮的皇冠寶箱' : '發亮的注音寶箱'); b.lastChild.textContent = o ? '空寶箱' : c ? '皇冠寶箱' : '注音寶箱'; }
   function say() { S.vt = (S.vt || 0) + 1; return SH().Voice.play(S.w.voice); }
   // 單一注音的真人錄音（bpmf/audio/zy/）；還沒錄的注音不會出現在這裡，改唸中文詞
   var ZY = { 'ㄅ': 'b', 'ㄆ': 'p', 'ㄇ': 'm', 'ㄈ': 'f', 'ㄉ': 'd', 'ㄊ': 't', 'ㄋ': 'n', 'ㄌ': 'l', 'ㄍ': 'g', 'ㄎ': 'k', 'ㄏ': 'h', 'ㄐ': 'j',
@@ -322,7 +325,9 @@
     var C = window.BraveSkyChest; if (!C) return setTimeout(hook, 200); var old = C.render;
     C.render = function (box, layer) {
       old.call(C, box, layer); if (!box) return;
-      (SPOTS[layer] || []).forEach(function (sp) {
+      var cr = CROWN[layer], l = SPOTS[layer] || [];
+      if (cr && window.BraveGear && window.BraveGear.crown()) l = l.concat([[(/^\d/.test(layer) ? 'sky' : '') + layer + '-c', cr[0], cr[1]]]);
+      l.forEach(function (sp) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'bp-mapbox'; b.setAttribute('data-special', sp[0]); b.style.left = sp[1] + 'px'; b.style.top = sp[2] + 'px';
         b.innerHTML = '<img alt="" src="' + DIR + 'chest.webp"><span></span>'; mark(b); b.addEventListener('click', function () { open(sp[0]); }); box.appendChild(b);
       });

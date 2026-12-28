@@ -89,8 +89,8 @@ PATCHES = [
 
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css?v=2">'
 INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css?v=2"><link rel="stylesheet" href="stage6/stage6.css?v=2"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css?v=3"><link rel="stylesheet" href="skychest/skychest.css">'
-INJECT_BODY = '<script src="stage4/stage4.js?v=4"></script>'
-INJECT_BODY5 = '<script src="words/newwords.js"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js?v=2"></script><script src="stage6/stage6.js?v=3"></script><script src="stage7/stage7.js?v=2"></script><script src="stage8/stage8.js"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=5"></script>'
+INJECT_BODY = '<script src="stage4/stage4.js?v=5"></script>'
+INJECT_BODY5 = '<script src="words/newwords.js"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js?v=2"></script><script src="stage6/stage6.js?v=3"></script><script src="stage7/stage7.js?v=2"></script><script src="stage8/stage8.js?v=2"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=5"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
 # 家長測試專區（網址 /parent/）：地圖關卡全開放。
@@ -110,16 +110,16 @@ PARENT_BODY = '<div id="brave-parent-tag">家長測試專區｜全關卡開放�
 
 
 # 發亮的注音寶箱（--bpmf）：森林四區各 2 個，放在原有地點中間；不動原有地點
-SPECIAL = lambda z, a, b: '{id:"sp1",kind:"special",x:%s,y:.58,label:"%s-a"},{id:"sp2",kind:"special",x:%s,y:.58,label:"%s-b"},' % (a, z, b, z)
+SPECIAL = lambda z, a, b: '{id:"sp1",kind:"special",x:%s,y:.58,label:"%s-a"},{id:"sp2",kind:"special",x:%s,y:.58,label:"%s-b"},{id:"sp3",kind:"special",x:%s,y:.58,label:"%s-c"},' % (a, z, b, z, {"dawn": ".575", "frost": ".66"}.get(z, ".545"), z)
 BPMF_PATCHES = [
     ('sp-dawn', '{id:"w2",kind:"wild",x:.3,y:.58,label:""},', '{id:"w2",kind:"wild",x:.3,y:.58,label:""},' + SPECIAL('dawn', '.355', '.685')),
     ('sp-creek', 'to:"dawn",label:"回晨光森林"},', 'to:"dawn",label:"回晨光森林"},' + SPECIAL('creek', '.325', '.655')),
     ('sp-castle', 'to:"creek",label:"回溪谷木橋"},', 'to:"creek",label:"回溪谷木橋"},' + SPECIAL('castle', '.325', '.655')),
     ('sp-frost', 'to:"castle",label:"回城堡山丘"},', 'to:"castle",label:"回城堡山丘"},' + SPECIAL('frost', '.3', '.76')),
     ('sp-click', 'if(k.kind==="skyisle"){at("tap"),', 'if(k.kind==="special"){window.BraveBpmf&&window.BraveBpmf.open(k.label);return}if(k.kind==="skyisle"){at("tap"),'),
-    ('sp-cls', '{className:"spot"+(C?" near":""),', '{className:"spot"+(C?" near":"")+(k.kind==="special"?" bp-raise"+(window.BraveBpmf&&window.BraveBpmf.opened(k.label)?" bp-none":""):""),'),
-    ('sp-icon', ':k.kind==="chest"?(0,d.jsx)("img",{className:"chest-art"', ':k.kind==="special"?(0,d.jsx)("span",{className:"bp-spot"+(window.BraveBpmf&&window.BraveBpmf.opened(k.label)?" bp-empty":""),children:(0,d.jsx)("img",{src:"bpmf/chest.webp",alt:"發亮的注音寶箱"})}):k.kind==="chest"?(0,d.jsx)("img",{className:"chest-art"'),
-    ('sp-name', 'a.kind==="skyisle"?"天空之島":', 'a.kind==="special"?(window.BraveBpmf&&window.BraveBpmf.opened(a.label)?"空寶箱":"注音寶箱"):a.kind==="skyisle"?"天空之島":'),
+    ('sp-cls', '{className:"spot"+(C?" near":""),', '{className:"spot"+(C?" near":"")+(k.kind==="special"?" bp-raise"+(window.BraveBpmf&&window.BraveBpmf.opened(k.label)?" bp-none":"")+(k.id==="sp3"?" bp-crowned":""):""),'),
+    ('sp-icon', ':k.kind==="chest"?(0,d.jsx)("img",{className:"chest-art"', ':k.kind==="special"?(0,d.jsx)("span",{className:"bp-spot"+(window.BraveBpmf&&window.BraveBpmf.opened(k.label)?" bp-empty":"")+(k.id==="sp3"?" bp-crown":""),children:(0,d.jsx)("img",{src:"bpmf/chest.webp",alt:"發亮的注音寶箱"})}):k.kind==="chest"?(0,d.jsx)("img",{className:"chest-art"'),
+    ('sp-name', 'a.kind==="skyisle"?"天空之島":', 'a.kind==="special"?(window.BraveBpmf&&window.BraveBpmf.opened(a.label)?"空寶箱":a.id==="sp3"?"皇冠寶箱":"注音寶箱"):a.kind==="skyisle"?"天空之島":'),
     ('sp-action', 'a.kind==="skyisle"?"前往":', 'a.kind==="special"?(window.BraveBpmf&&window.BraveBpmf.opened(a.label)?"看過了":"打開"):a.kind==="skyisle"?"前往":'),
 ]
 
@@ -134,11 +134,28 @@ KEEP_PATCHES = [
 
 
 # 勇者皇冠・勇者寶劍（商店、背包、主角圖）
+FX = {'火':'fx-fire','水':'fx-water','草':'fx-leaf','電':'fx-bolt','岩石':'fx-rock','風':'fx-wind'}
+# 用寶劍收服後的魔王（屬性、數值、招式暫定；魔法龍王原本就有）
+BOSS_MONS = [
+ ('forest_dragon','森林龍','草',165,30,'森林吐息','大樹守護','守護冰霜山谷的森林龍，用勇者寶劍才能和牠成為朋友。'),
+ ('sky_dragon','天空龍','風',170,31,'雲海旋風','天空咆哮','最愛吃爆米花的天空龍，揮動翅膀就能吹開雲海。'),
+ ('space_dragon','宇宙龍','電',175,32,'星光射線','銀河風暴','在星星之間飛行的宇宙龍，身上閃著銀河的光。'),
+ ('dino_boss','紫金龍帝','岩石',180,33,'紫金巨爪','龍帝之怒','恐龍世界的王者，紫金色的鎧甲比岩石還要硬。'),
+]
 GEAR_PATCHES = [
-    ('gear-crown-owned', '(0,d.jsx)("p",{className:"shop-note",children:"勇者皇冠已經戴上了"})', '(0,d.jsxs)("button",{className:"shop-cell gear-own",type:"button",onClick:()=>J("勇者皇冠已經戴上了"),children:[(0,d.jsx)("img",{className:"pack-ico",src:"gear/crown.webp",alt:""}),(0,d.jsx)("span",{className:"pack-name",children:"勇者皇冠"}),(0,d.jsx)("small",{className:"gear-tip",children:"每次過關送藥水"}),(0,d.jsx)("b",{className:"shop-price",children:"✔ 已經有了"})]})'),
+    ('gear-crown-owned', '(0,d.jsx)("p",{className:"shop-note",children:"勇者皇冠已經戴上了"})', '(0,d.jsxs)("button",{className:"shop-cell gear-own",type:"button",onClick:()=>J("勇者皇冠已經戴上了"),children:[(0,d.jsx)("img",{className:"pack-ico",src:"gear/crown.webp",alt:""}),(0,d.jsx)("span",{className:"pack-name",children:"勇者皇冠"}),(0,d.jsx)("small",{className:"gear-tip",children:"地圖多一個寶箱"}),(0,d.jsx)("b",{className:"shop-price",children:"✔ 已經有了"})]})'),
     ('gear-crown-img', '(0,d.jsx)("span",{className:"pack-ico pack-emoji","aria-hidden":!0,children:"👑"})', '(0,d.jsx)("img",{className:"pack-ico",src:"gear/crown.webp",alt:""})'),
+    # 皇冠：第 3 個注音寶箱（sp3）；寶劍：打過的魔法龍王還在地圖上、打贏後可以收服；再打一次只給一般獎勵
+    ('crown-spot', 'filter(e=>!(e.kind==="boss"&&t.bossDefeated?.[a.id]))', 'filter(e=>!(e.kind==="boss"&&t.bossDefeated?.[a.id]&&!t.items?.sword)&&(e.id!=="sp3"||t.crown))'),
+    ('boss-again', 'v.bossDefeated?.[v.zone]||ad("boss","magicdragon")', '(v.bossDefeated?.[v.zone]&&!v.items?.sword)||ad("boss","magicdragon")'),
+    ('boss-reward', 'if(k==="boss"){zc("bank"),', 'if(k==="boss"&&v.bossDefeated?.[v.zone]){let C=(v.wins+1)%2===0;zc("bank"),Bt({...v,wins:v.wins+1,gold:v.gold+30,food:v.food+1,balls:v.balls+(C?1:0),mons:{...v.mons,[v.lead]:(v.mons[v.lead]??0)+15}}),ui([{kind:"coin",n:30},...C?[{kind:"ball",n:1}]:[],{kind:"food",n:1},{kind:"xp",n:15}],"又打敗魔法龍王了！");return}if(k==="boss"){zc("bank"),'),
+    ('boss-ball', 'k.foe==="magicdragon"||k.phase!=="won"', 'k.foe==="magicdragon"&&!(v.items?.sword&&k.phase==="won")||k.phase!=="won"'),
+    ('boss-ballbtn', 'w.foe!=="magicdragon"&&(w.phase', '(w.foe!=="magicdragon"||!!r.items?.sword&&w.phase==="won")&&(w.phase'),
+    ('boss-dex', 'mn.filter(S=>S!=="magicdragon")', 'mn.filter(S=>!/^(magicdragon|forest_dragon|sky_dragon|space_dragon|dino_boss)$/.test(S)||r.mons[S]!=null)'),
+    ('boss-list', '"horndino","magicdragon"', ''.join('"%s",' % m[0] for m in BOSS_MONS) + '"horndino","magicdragon"'),
+    ('boss-data', 'magicdragon:{id:"magicdragon"', ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in BOSS_MONS) + 'magicdragon:{id:"magicdragon"'),
     ('gear-win', 'qg(cr.spotId),at("win")', 'gi.current||setTimeout(W=>window.BraveGear&&window.BraveGear.win(W),0,cr.foe),qg(cr.spotId),at("win")'),
-    ('gear-sword', '(0,d.jsx)("b",{className:"shop-price",children:"5000 金幣"})]})]})]})})})}', '(0,d.jsx)("small",{className:"gear-tip",children:"每次過關送藥水"}),(0,d.jsx)("b",{className:"shop-price",children:"5000 金幣"})]}),window.BraveGear&&window.BraveGear.cell(r,d.jsx,d.jsxs)]})]})})})}'),
+    ('gear-sword', '(0,d.jsx)("b",{className:"shop-price",children:"5000 金幣"})]})]})]})})})}', '(0,d.jsx)("small",{className:"gear-tip",children:"地圖多一個寶箱"}),(0,d.jsx)("b",{className:"shop-price",children:"5000 金幣"})]}),window.BraveGear&&window.BraveGear.cell(r,d.jsx,d.jsxs)]})]})})})}'),
     ('gear-bag', 'src:qc(),alt:""})}],W=C.find(', 'src:qc(),alt:""})}].concat(window.BraveGear?window.BraveGear.bag(r,d.jsx):[]),W=C.find('),
     ('gear-hero-card', 'src:wt(`/game/${r.hero==="girl"?"girl":"boy"}.png`)', 'src:wt(window.BraveGear?window.BraveGear.hero(r):`/game/${r.hero==="girl"?"girl":"boy"}.png`)'),
     ('gear-hero-text', 'r.crown?"勇者皇冠":"尚無裝備"', 'window.BraveGear?window.BraveGear.text(r):r.crown?"勇者皇冠":"尚無裝備"'),
@@ -166,8 +183,8 @@ def main():
             sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
         s = s.replace(o, n)
         print('ok', name)
-    INJECT_HEAD5 += '<link rel="stylesheet" href="gear/gear.css">'
-    INJECT_BODY5 = '<script src="gear/gear.js"></script>' + INJECT_BODY5
+    INJECT_HEAD5 += '<link rel="stylesheet" href="gear/gear.css?v=2">'
+    INJECT_BODY5 = '<script src="gear/gear.js?v=2"></script>' + INJECT_BODY5
     sky = '--sky' in sys.argv  # 第五階段天空之島（測試版才加入）
     if sky:
         for name, old, new in MONS_PATCHES:
@@ -183,10 +200,10 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        k5 = '<link rel="stylesheet" href="stage8/stage8.css">'; b5 = '<script src="stage8/stage8.js"></script>'
+        k5 = '<link rel="stylesheet" href="stage8/stage8.css">'; b5 = '<script src="stage8/stage8.js?v=2"></script>'
         assert k5 in INJECT_HEAD5 and b5 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k5, k5 + '<link rel="stylesheet" href="stage9/stage9.css">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js?v=2"></script>')
+        INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js?v=3"></script>')
     if '--dino' in sys.argv:  # 恐龍世界
         for name, old, new in DINO_PATCHES:
             o, n = esc(old), esc(new)
@@ -194,10 +211,10 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        k6 = '<link rel="stylesheet" href="stage9/stage9.css">'; b6 = '<script src="stage9/stage9.js?v=2"></script>'
+        k6 = '<link rel="stylesheet" href="stage9/stage9.css">'; b6 = '<script src="stage9/stage9.js?v=3"></script>'
         assert k6 in INJECT_HEAD5 and b6 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css?v=3">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=5"></script>')
+        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=6"></script>')
     if '--bpmf' in sys.argv:
         for name, old, new in BPMF_PATCHES:
             o, n = esc(old), esc(new)
@@ -205,8 +222,8 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css"><link rel="stylesheet" href="evobig/evobig.css">'  # evobig 要排最後
-        INJECT_BODY5 += '<script src="bpmf/bpmf.js?v=5"></script>'
+        INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css?v=2"><link rel="stylesheet" href="evobig/evobig.css">'  # evobig 要排最後
+        INJECT_BODY5 += '<script src="bpmf/bpmf.js?v=6"></script>'
     if '--keep' in sys.argv:
         for name, old, new in KEEP_PATCHES:
             o, n = esc(old), esc(new)
@@ -271,7 +288,6 @@ NEW_MONS = [
  ('molten_salamander','熔金蠑螈','火',120,29,'熔金尾擊','烈焰爆發','體內蘊含熔融金屬能量的火系怪獸，能將熱能集中於尾巴釋放。'),
  ('vine_spider','藤蔓蜘蛛','草',135,25,'藤蔓突刺','綠葉陷阱','擅長利用藤蔓與葉片設置陷阱的森林怪獸，能快速包圍敵人。'),
 ]
-FX = {'火':'fx-fire','水':'fx-water','草':'fx-leaf','電':'fx-bolt','岩石':'fx-rock','風':'fx-wind'}
 _ids = [m[0] for m in NEW_MONS]
 
 # 進化型態：同一種怪獸收集滿 5 隻 → 在「夥伴」畫面按進化（HP ×1.6、攻擊 ×1.35）
@@ -470,6 +486,7 @@ DINO_EVOS2 = [
 DINO_PATCHES = [
     ('dino-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in DINO_MONS] + [e[0] + '_evo' for e in DINO_EVOS] + [e[0] + '_evo2' for e in DINO_EVOS2])),
     ('dino-data', 'kt={star_baby:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in DINO_MONS) + ''.join(_evo_entry(e) for e in DINO_EVOS) + ''.join(_evo2_entry(e) for e in DINO_EVOS2) + 'star_baby:{'),
+    ('boss-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in BOSS_MONS) + ')\\.png$/.test(p)?"gear/boss/"+p.slice(6,-4)+".webp":'),
     ('dino-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in DINO_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage10/mon/"+p.slice(6,-4)+".webp":'),
 ]
 

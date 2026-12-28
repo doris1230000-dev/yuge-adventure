@@ -126,7 +126,7 @@
     var foe = EXT ? EXT.foe : l.boss ? BOSS.id : foeFor(LAYER, l.n);
     screen('dn-play'); me = S = { l: l, foe: foe, foeHp: l.hp, list: [], w: null, wrongs: 0, wrongNow: 0, combo: 0, maxCombo: 0, busy: true, results: {}, keys: keys, q: 0 };
     $('dn-pbg').src = EXT ? EXT.bg : DIR + 'battle.webp';
-    if (a.kt[foe]) { var seen = Object.assign({}, s.seen); seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen })); }
+    if (a.kt[foe] && !(window.BraveGear && window.BraveGear.boss(foe))) { var seen = Object.assign({}, s.seen); seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen })); }
     $('dn-me-img').src = $('dn-hero-img').src = img('/game/' + s.lead + '.png'); $('dn-me-name').textContent = a.kt[s.lead].n + '  Lv.' + a.Kt(s.mons[s.lead] || 0);
     $('dn-foe-img').src = l.boss ? BOSS.img : EXT && EXT.foeImg || img('/game/' + foe + '.png'); $('dn-foe-name').textContent = EXT ? EXT.label + '　' + (EXT.foeName || '野生 ' + a.kt[foe].n) : LAYER + '-' + l.n + (l.boss ? '　👑 大魔王 ' + BOSS.name : '　野生 ' + a.kt[foe].n); $('dn-hero').className = ''; foeCls('');
     $('dn-text').textContent = '準備好了嗎？'; $('dn-game').innerHTML = ''; hud(); msg(l.boss ? '四種玩法輪流來，準備好！' : GAMES[modeOf(l, 0)].how); wait(1900).then(function () { if (me === S) ask(); });
@@ -334,15 +334,15 @@
     d.stars[S.l.n] = Math.max(d.stars[S.l.n] || 0, stars); if (!EXT) save(d); foeCls('s9-down'); sh.Stats.endRound(S.results); m[v.lead] = (m[v.lead] || 0) + 15;
     a.set(Object.assign({}, v, { wins: v.wins + 1, gold: v.gold + 30, food: v.food + 1, balls: v.balls + (ball ? 1 : 0), mons: m })); if (window.BraveGear) window.BraveGear.win(S.l.boss || EXT && EXT.noCatch ? null : S.foe); sh.sfx('win'); msg('VICTORY!');
     wait(1200).then(function () {
-      if (me !== S) return; dismissReward(); if (EXT) return extWin(me, ball); var n = a.get().balls, boss = S.l.boss, name = boss ? '大魔王 ' + BOSS.name : '野生 ' + a.kt[S.foe].n, last = S.l.n === 7;
+      if (me !== S) return; dismissReward(); if (EXT) return extWin(me, ball); var n = a.get().balls, boss = S.l.boss, nc = boss && !(window.BraveGear && window.BraveGear.sword()), name = boss ? '大魔王 ' + BOSS.name : '野生 ' + a.kt[S.foe].n, last = S.l.n === 7;
       // 第一次打倒大魔王：和其他魔王一樣，三個寶箱抽一個
       if (boss && !read(key(4)).draw && !S.prize) { S.prize = {}; return window.BraveSky4.chestIn($('dn-result'), BOSS.name, function (p) { var d = read(key(4)); d.draw = { prize: p.id, at: Date.now() }; save(d); }, function () { return me === S; }).then(function (p) { if (me === S) { S.prize = p; result(); } }); }
       result(); function result() {
       var ws = words().filter(function (w) { return S.results[w.key]; }).map(function (w) { return '<span class="' + (S.results[w.key] === 'first' ? '' : 's5-miss') + '"><img src="' + img(w.img) + '" alt="">' + w.label.toUpperCase() + '</span>'; }).join('');
       show('<div class="s5-ribbon">' + LAYER + '-' + S.l.n + ' 過關！</div><div class="s9-tag" style="position:static;transform:none;margin-top:16px;align-self:center;display:inline-block;font-size:44px;line-height:56px">' + starHtml(stars) + '</div><div class="s5-r-t">打敗了' + name + '！</div>' + (S.prize ? '<div class="s5-r-msg">🎁 寶箱禮物：' + S.prize.text + '</div>' : '') + '<div class="s5-r-words">' + ws + '</div><div class="s5-r-note">金幣 +30　怪獸食物 +1　經驗值 +15' + (ball ? '　衝擊球 +1' : '') + '　最高 COMBO ' + S.maxCombo + '　答錯 ' + S.wrongs + ' 次</div><div class="s5-r-msg" id="dn-r-msg">' +
         (last ? (done7(key(LAYER)) ? '🎉 恐龍世界' + CN[LAYER] + '全部完成！' + (LAYER < 4 && first1 ? CN[LAYER + 1] + '開通了！' : '') : '') : first1 ? '🔓 ' + LAYER + '-' + (S.l.n + 1) + ' 開通了！' : '') + '</div><div class="s5-row">' + ROW +
-        (boss ? '' : '<button class="s5-btn s5-ball" id="dn-ball" type="button" style="display:inline-flex;align-items:center;white-space:nowrap"' + (n > 0 ? '' : ' disabled') + '><img class="s5-ball-ico" src="' + img('/game/ball-shock.png') + '" alt="">捕捉 ' + a.kt[S.foe].n + '（剩 ' + n + ' 顆）</button>') + AGAIN + (last ? '' : '<button class="s5-btn s5-go" id="dn-r-next" type="button">下一關</button>') + '</div>', last ? 'dn-again' : 'dn-r-next');
-      if (!boss) $('dn-ball').addEventListener('click', throwBall); }
+        (nc ? '' : '<button class="s5-btn s5-ball" id="dn-ball" type="button" style="display:inline-flex;align-items:center;white-space:nowrap"' + (n > 0 ? '' : ' disabled') + '><img class="s5-ball-ico" src="' + img('/game/ball-shock.png') + '" alt="">捕捉 ' + a.kt[S.foe].n + '（剩 ' + n + ' 顆）</button>') + AGAIN + (last ? '' : '<button class="s5-btn s5-go" id="dn-r-next" type="button">下一關</button>') + '</div>', last ? 'dn-again' : 'dn-r-next');
+      if (!nc) $('dn-ball').addEventListener('click', throwBall); }
     });
   }
   function wordsHtml() { return words().filter(function (w) { return S.results[w.key]; }).map(function (w) { return '<span><img src="' + img(w.img) + '" alt="">' + w.label.toUpperCase() + '</span>'; }).join(''); }
@@ -351,13 +351,13 @@
     Promise.resolve(EXT.onWin ? EXT.onWin(S, function (on) { root.classList.toggle('dn-open', !!on); }) : null).then(function (info) {
       if (me !== S || !EXT) return; info = info || {}; root.classList.add('dn-open'); var n = A().get().balls, name = EXT.foeName || A().kt[S.foe].n;
       show('<div class="s5-ribbon">' + EXT.label + ' 過關！</div><div class="s5-r-t">打敗了' + (EXT.foeName ? '' : '野生 ') + name + '！</div><div class="s5-r-words">' + wordsHtml() + '</div><div class="s5-r-note">金幣 +30　怪獸食物 +1　經驗值 +15' + (ball ? '　衝擊球 +1' : '') + '　最高 COMBO ' + S.maxCombo + (info.note ? '<br>' + info.note : '') + '</div><div class="s5-r-msg" id="dn-r-msg">' + (info.msg || '') + '</div><div class="s5-row">' + ROW +
-        (EXT.noCatch ? '' : '<button class="s5-btn s5-ball" id="dn-ball" type="button" style="display:inline-flex;align-items:center;white-space:nowrap"' + (n > 0 ? '' : ' disabled') + '><img class="s5-ball-ico" src="' + img('/game/ball-shock.png') + '" alt="">捕捉 ' + name + '（剩 ' + n + ' 顆）</button>') + '<button class="s5-btn s5-go" id="dn-again" type="button">' + EXT.againLabel + '</button></div>', 'dn-again');
+        (EXT.noCatch ? '' : '<button class="s5-btn s5-ball" id="dn-ball" type="button" style="display:inline-flex;align-items:center;white-space:nowrap"' + (n > 0 ? '' : ' disabled') + '><img class="s5-ball-ico" src="' + img('/game/ball-shock.png') + '" alt="">捕捉 ' + A().kt[S.foe].n + '（剩 ' + n + ' 顆）</button>') + '<button class="s5-btn s5-go" id="dn-again" type="button">' + EXT.againLabel + '</button></div>', 'dn-again');
       if ($('dn-ball')) $('dn-ball').addEventListener('click', throwBall);
     });
   }
   function throwBall() {
     var a = A(), v = a.get(), foe = S && S.foe; if (!S || S.caught || v.balls <= 0) return; S.caught = true;
-    var first = v.mons[foe] == null, m = Object.assign({}, v.mons); if (first) m[foe] = 0; a.set(Object.assign({}, v, { balls: v.balls - 1, mons: m }));
+    var first = v.mons[foe] == null, m = Object.assign({}, v.mons); if (first) m[foe] = 0; var sn = Object.assign({}, v.seen); sn[foe] = 1; a.set(Object.assign({}, v, { balls: v.balls - 1, mons: m, seen: sn }));
     if (window.__braveCatch) window.__braveCatch(foe); $('dn-ball').remove();
     window.BraveSky.catchScene(foe, a.kt[foe].n, $('dn-result')).then(function () { var e = $('dn-r-msg'); if (e) e.textContent = first ? '🎉 ' + a.kt[foe].n + ' 加入了你的隊伍！' : '🎉 又抓到一隻 ' + a.kt[foe].n + '！'; });
   }

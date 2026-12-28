@@ -145,7 +145,7 @@
       foeImg: S.boss ? BOSS.img : null, foeName: S.boss ? '👑 大魔王 ' + BOSS.name : null, foeType: S.boss ? '魔王' : null,
       foeHp: l.hp, questions: Math.ceil(l.hp / DMG), bg: DIR + 'sky4-battle.webp', // 預先刷淡＋壓暗的背景圖
       label: S.boss ? '第四層・魔王關' : '第四層 第 ' + l.n + ' 關',
-      hit: S.boss ? BOSS_HIT : FOE_HIT, noCatch: !!S.boss,
+      hit: S.boss ? BOSS_HIT : FOE_HIT, noCatch: !!S.boss && !(window.BraveGear && window.BraveGear.sword()), // 有寶劍可以收服魔王
       crystals: S.boss ? CRYSTALS.map(function (c) { return 'stage8/img/crystal_' + c + '.webp'; }) : null,
       againLabel: l.n < 7 ? (l.n === 6 ? '挑戰魔王 👑' : '下一關 ➜') : '再挑戰一次',
       onWin: function (st, show) {
