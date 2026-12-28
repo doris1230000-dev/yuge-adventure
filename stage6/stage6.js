@@ -155,7 +155,7 @@
   }
 
   /* ---------- 關卡 ---------- */
-  function begin(l) {
+  function begin(l) { if (window.BraveHunger && window.BraveHunger.block(function () { begin(l); })) return; // 夥伴餓了先餵飽
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
     var foe = window.BraveSky.foeFor(2, l.n); // 每層 3 隻新怪獸（第 1／3／5／7 關），其他關舊怪獸隨機

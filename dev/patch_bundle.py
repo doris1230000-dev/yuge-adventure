@@ -89,8 +89,8 @@ PATCHES = [
 
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css?v=2">'
 INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css?v=2"><link rel="stylesheet" href="stage6/stage6.css?v=2"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css?v=3"><link rel="stylesheet" href="skychest/skychest.css">'
-INJECT_BODY = '<script src="stage4/stage4.js?v=5"></script>'
-INJECT_BODY5 = '<script src="words/newwords.js"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js?v=2"></script><script src="stage6/stage6.js?v=3"></script><script src="stage7/stage7.js?v=4"></script><script src="stage8/stage8.js?v=2"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=5"></script>'
+INJECT_BODY = '<script src="stage4/stage4.js?v=6"></script>'
+INJECT_BODY5 = '<script src="words/newwords.js"></script><script src="skychest/skychest.js?v=2"></script><script src="stage5/stage5.js?v=3"></script><script src="stage6/stage6.js?v=4"></script><script src="stage7/stage7.js?v=5"></script><script src="stage8/stage8.js?v=3"></script><script src="worldmap/worldmap.js"></script><script src="wordcard/wordcard.js?v=5"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
 # 家長測試專區（網址 /parent/）：地圖關卡全開放。
@@ -157,6 +157,10 @@ GEAR_PATCHES = [
     # 魔法卷：攻擊時放魔法（各世界都呼叫 attack）、夥伴畫面的「學魔法」
     ('magic-attack', 'attack:()=>Ag()', 'attack:()=>{Ag();window.BraveMagic&&window.BraveMagic.cast()}'),
     ('magic-wild', 'de(()=>Ag(),140)', 'de(()=>{Ag();window.BraveMagic&&window.BraveMagic.cast()},140)'),
+    ('hunger-wild', 'function ad(k,v){let C=ht.current;if(!C)return;', 'function ad(k,v){let C=ht.current;if(!C)return;if(window.BraveHunger&&window.BraveHunger.block(()=>ad(k,v)))return;'),
+    ('hunger-lead', 'kt[k].n]}),(0,d.jsx)("button",{className:"btn btn-gold btn-small",type:"button",onClick:()=>{let v=ht.current;v&&(Bt({...v,lead:k}),at("tap"))},children:"出戰"})', 'kt[k].n]}),window.BraveHunger&&window.BraveHunger.cell(k,d.jsx),(0,d.jsx)("button",{className:"btn btn-gold btn-small",type:"button",onClick:()=>{if(window.BraveHunger&&window.BraveHunger.block(null,k))return;let v=ht.current;v&&(Bt({...v,lead:k}),at("tap"))},children:"出戰"})'),
+    ('hunger-feed', 'let C=(v.mons[k]??0)+20;Bt(', 'let C=(v.mons[k]??0)+20;window.BraveHunger&&window.BraveHunger.fed(k);Bt('),
+    ('hunger-bag', 'return}Bt({...S,food:S.food-1,', 'return}window.BraveHunger&&window.BraveHunger.fed(S.lead);Bt({...S,food:S.food-1,'),
     ('gear-win', 'qg(cr.spotId),at("win")', 'gi.current||setTimeout(W=>window.BraveGear&&window.BraveGear.win(W),0,cr.foe),qg(cr.spotId),at("win")'),
     ('gear-sword', '(0,d.jsx)("b",{className:"shop-price",children:"5000 金幣"})]})]})]})})})}', '(0,d.jsx)("small",{className:"gear-tip",children:"地圖多一個寶箱"}),(0,d.jsx)("b",{className:"shop-price",children:"5000 金幣"})]}),window.BraveGear&&window.BraveGear.cell(r,d.jsx,d.jsxs),window.BraveMagic&&window.BraveMagic.cell(d.jsx,d.jsxs)]})]})})})}'),
     ('gear-bag', 'src:qc(),alt:""})}],W=C.find(', 'src:qc(),alt:""})}].concat(window.BraveGear?window.BraveGear.bag(r,d.jsx):[]),W=C.find('),
@@ -186,8 +190,8 @@ def main():
             sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
         s = s.replace(o, n)
         print('ok', name)
-    INJECT_HEAD5 += '<link rel="stylesheet" href="gear/gear.css?v=2"><link rel="stylesheet" href="magic/magic.css?v=1">'
-    INJECT_BODY5 = '<script src="gear/gear.js?v=3"></script><script src="magic/magic.js?v=1"></script>' + INJECT_BODY5
+    INJECT_HEAD5 += '<link rel="stylesheet" href="gear/gear.css?v=2"><link rel="stylesheet" href="magic/magic.css?v=1"><link rel="stylesheet" href="hunger/hunger.css?v=1">'
+    INJECT_BODY5 = '<script src="hunger/hunger.js?v=1"></script><script src="gear/gear.js?v=4"></script><script src="magic/magic.js?v=1"></script>' + INJECT_BODY5
     sky = '--sky' in sys.argv  # 第五階段天空之島（測試版才加入）
     if sky:
         for name, old, new in MONS_PATCHES:
@@ -203,10 +207,10 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        k5 = '<link rel="stylesheet" href="stage8/stage8.css">'; b5 = '<script src="stage8/stage8.js?v=2"></script>'
+        k5 = '<link rel="stylesheet" href="stage8/stage8.css">'; b5 = '<script src="stage8/stage8.js?v=3"></script>'
         assert k5 in INJECT_HEAD5 and b5 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k5, k5 + '<link rel="stylesheet" href="stage9/stage9.css">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js?v=3"></script>')
+        INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js?v=4"></script>')
     if '--dino' in sys.argv:  # 恐龍世界
         for name, old, new in DINO_PATCHES:
             o, n = esc(old), esc(new)
@@ -214,10 +218,10 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        k6 = '<link rel="stylesheet" href="stage9/stage9.css">'; b6 = '<script src="stage9/stage9.js?v=3"></script>'
+        k6 = '<link rel="stylesheet" href="stage9/stage9.css">'; b6 = '<script src="stage9/stage9.js?v=4"></script>'
         assert k6 in INJECT_HEAD5 and b6 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css?v=4">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=7"></script>')
+        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=8"></script>')
     if '--bpmf' in sys.argv:
         for name, old, new in BPMF_PATCHES:
             o, n = esc(old), esc(new)

@@ -123,7 +123,8 @@
     var cur = box.querySelector('.s9-open') || box.firstChild; setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
   }
   // 進關卡前先看一張單字魔法卡（和天空之島第三、四層相同）
-  function gated(l) { if (l.boss) return bossIntro(l); var begin = INTRO[LAYER] && l.n === 1 ? howTo : begin0; var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
+  function gated(l) { if (window.BraveHunger && window.BraveHunger.block(function () { gated(l); })) return; // 夥伴餓了先餵飽
+    if (l.boss) return bossIntro(l); var begin = INTRO[LAYER] && l.n === 1 ? howTo : begin0; var wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
   function bossIntro(l) { $('s9-intro').className = 's5-overlay s5-show'; var g = $('s9-go'); g.onclick = function () { SH().Voice.stop(); SH().sfxUnlock(); SH().sfx('tap'); begin(l); }; setTimeout(function () { try { g.focus(); } catch (e) {} }, 60);
     SH().sfxUnlock(); SH().sfx('bad'); wait(500).then(function () { if (isOpen && $('s9-intro').classList.contains('s5-show')) SH().Voice.play('stage9/audio/space_dragon_zh.mp3'); }); }
   function pic(f) { return '<img src="' + DIR + f + '" alt="">'; }
@@ -143,7 +144,7 @@
   function mode(m) { ['s9-holes', 's9-ship', 's9-hop'].forEach(function (id, i) { $(id).classList.toggle('s9-on', MODES[i] === m); }); if (S) S.mode = m; }
   function modeOf(l, q) { return LAYER < 4 ? MODES[LAYER - 1] : MODES[(l.boss ? q : l.n - 1) % 3]; }
   function begin0(l) { begin(l); }
-  function begin(l) {
+  function begin(l) { if (window.BraveHunger && window.BraveHunger.block(function () { begin(l); })) return; // 夥伴餓了先餵飽
     var a = A(), s = a.get(); if (SH().HP.get(STAGE).hp <= 0) SH().HP.restart(STAGE);
     var keys = S && S.keys, foe = l.boss ? BOSS.id : foeFor(l.n);
     screen('s9-play');

@@ -186,7 +186,7 @@
     return old[Math.floor(Math.random() * old.length)] || 'fox';
   }
   function pickFoe(l) { return foeFor(1, l.n); }
-  function begin(l) {
+  function begin(l) { if (window.BraveHunger && window.BraveHunger.block(function () { begin(l); })) return; // 夥伴餓了先餵飽
     var a = A(), s = a.get(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
     S = { l: l, phase: 'battle', i: 0, q: null, busy: true, wrongs: 0, wrongNow: 0, replays: 0, results: {}, combo: 0, maxCombo: 0, foe: pickFoe(l), caught: false };

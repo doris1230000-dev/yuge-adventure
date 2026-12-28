@@ -39,6 +39,6 @@
   }
   function text(s) { var l = []; if (s.crown) l.push('勇者皇冠'); if (hasSword(s)) l.push('勇者寶劍'); return l.join('、') || '尚無裝備'; }
   // 過關不再多送東西（2026-12-28 使用者決定）；各世界還會呼叫，所以保留空的 win
-  function win() {}
+  function win() { if (window.BraveHunger) window.BraveHunger.spent(); } // 出戰的夥伴肚子少 1 格
   window.BraveGear = { sword: function () { return hasSword(now()); }, crown: function () { var s = now(); return !!(s && s.crown); }, boss: function (id) { return BOSS.test(id); }, win: win, hero: hero, cell: cell, bag: bag, text: text, buy: buy, price: PRICE };
 })();

@@ -86,7 +86,8 @@
     $('dn-tip').textContent = '恐龍世界' + CN[LAYER] + '進度 ' + n + ' / 7'; focus(box.querySelector('.s9-open') || box.firstChild);
   }
   // 進關卡前先看一張單字魔法卡（和前面的世界相同）
-  function gated(l) { if (l.boss) return bossIntro(l); var begin = l.n === 1 ? howTo : begin0, wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
+  function gated(l) { if (window.BraveHunger && window.BraveHunger.block(function () { gated(l); })) return; // 夥伴餓了先餵飽
+    if (l.boss) return bossIntro(l); var begin = l.n === 1 ? howTo : begin0, wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
 
   function begin0(l) { begin(l); }
   function bossIntro(l) {
@@ -121,7 +122,7 @@
     if (n % 2) return DINO_NEW[L][n < 7 ? (n - 1) / 2 : Math.floor(Math.random() * 3)];
     return window.BraveSky.foeFor(8 + L, n); // skyNew 沒有登記恐龍，所以只會抽到舊怪獸
   }
-  function begin(l) {
+  function begin(l) { if (window.BraveHunger && window.BraveHunger.block(function () { begin(l); })) return; // 夥伴餓了先餵飽
     var a = A(), s = a.get(), keys = S && S.keys, me; if (SH().HP.get(STAGE()).hp <= 0) SH().HP.restart(STAGE());
     var foe = EXT ? EXT.foe : l.boss ? BOSS.id : foeFor(LAYER, l.n);
     screen('dn-play'); me = S = { l: l, foe: foe, foeHp: l.hp, list: [], w: null, wrongs: 0, wrongNow: 0, combo: 0, maxCombo: 0, busy: true, results: {}, keys: keys, q: 0 };
@@ -349,7 +350,7 @@
   var ROW = '<button class="s5-btn s5-sub" id="dn-exit" type="button">回地圖</button>', AGAIN = '<button class="s5-btn s5-go" id="dn-again" type="button">再玩一次</button>';
   function show(html, first) {
     var b = $('dn-result'), l = S.l; b.innerHTML = '<div class="s5-card-big">' + html + '</div>'; b.className = 's5-overlay s5-show';
-    $('dn-again').addEventListener('click', function () { if (EXT && S && S.foeHp <= 0) { var x = EXT; SH().sfx('tap'); leave(); return x.onAgain(); } begin(l); }); $('dn-exit').addEventListener('click', showMap); var nx = $('dn-r-next'); if (nx) nx.addEventListener('click', function () { gated(level(l.n + 1)); }); focus($(first));
+    $('dn-again').addEventListener('click', function again() { if (window.BraveHunger && window.BraveHunger.block(again)) return; if (EXT && S && S.foeHp <= 0) { var x = EXT; SH().sfx('tap'); leave(); return x.onAgain(); } begin(l); }); $('dn-exit').addEventListener('click', showMap); var nx = $('dn-r-next'); if (nx) nx.addEventListener('click', function () { gated(level(l.n + 1)); }); focus($(first));
   }
   function win() {
     var sh = SH(), a = A(), me = S, v = a.get(), ball = (v.wins + 1) % 2 === 0, m = Object.assign({}, v.mons), d = EXT ? { stars: {} } : read(key(LAYER)), stars = S.wrongs === 0 ? 3 : S.wrongs <= 2 ? 2 : 1, first1 = !d.stars[S.l.n]; S.over = true;

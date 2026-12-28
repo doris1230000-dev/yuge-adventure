@@ -110,7 +110,7 @@
       var seen = {}; for (var j in s.seen) seen[j] = s.seen[j]; seen[evo] = 1;
       var nxt = Object.assign({}, s, { mons: mons, seen: seen, lead: s.lead === id ? evo : s.lead });
       try { localStorage.setItem(CATCH_KEY, JSON.stringify(d)); } catch (e) {}
-      A.set(nxt);
+      A.set(nxt); if (window.BraveHunger) window.BraveHunger.evolved(id, evo);
       scene(id, evo, A.kt[id].n, A.kt[evo].n);
       return true;
     }
@@ -525,7 +525,7 @@
     // 第四階段完成：先看第一世界通關動畫，不能直接跳過
     function worldFirst(fn) { return function () { if (S && S.worldPending) { worldClear(); return; } fn(); }; }
     $('s4-r-map').addEventListener('click', worldFirst(close));
-    $('s4-st-go').addEventListener('click', function () { try { Voice.unlock(); sfxUnlock(); } catch (e) {} if (window.BraveWordCard) window.BraveWordCard.gate(begin); else begin(); });
+    $('s4-st-go').addEventListener('click', function go() { if (window.BraveHunger && window.BraveHunger.block(go)) return; try { Voice.unlock(); sfxUnlock(); } catch (e) {} if (window.BraveWordCard) window.BraveWordCard.gate(begin); else begin(); });
     $('s4-st-world').addEventListener('click', function () { showWorldMap(); });
     $('s4-r-again').addEventListener('click', worldFirst(function () {
       if (EXT) { var ex = EXT; overlay('s4-result', false); endExt(); S = null; isOpen = false; root.classList.remove('s4-open'); if (ex.onAgain) ex.onAgain(); return; }
