@@ -192,6 +192,7 @@
     var words = pickWords(S.l.pairs, S.used);
     S.words = words; S.used = S.used.concat(words.map(function (w) { return w.key; }));
     S.open = []; S.matched = 0;
+    SH().Voice.preload(words.map(function (w) { return WORD_AUDIO + w.key + '.mp3'; })); // 先載好，翻牌馬上有聲音
     var list = SH().shuffle(words.concat(words));
     var box = $('s7-cards'); box.innerHTML = '';
     var cols = S.l.pairs, cw = Math.min(200, Math.floor((860 - (cols - 1) * 22) / cols)), ch = Math.round(cw * 1.25);
@@ -236,22 +237,22 @@
     });
   }
 
+  // 等語音唸完；至少 0.7 秒（翻牌動畫），靜音或音檔載不到時最多 3 秒就放行
+  function hear(key) { return Promise.race([Promise.all([say(key), wait(700)]), wait(3000)]); }
   function flip(c) {
     if (!S || S.busy || c.up || c.done || S.open.length >= 2) return;
     SH().sfxUnlock();
     c.up = true; c.el.classList.add('s7-up'); c.el.setAttribute('aria-label', c.w.key);
-    say(c.w.key); // 每次翻開卡片播放 Lauren 美式英文發音
-    S.open.push(c);
-    if (S.open.length < 2) return;
-    S.busy = true;
-    var a = S.open[0], b = S.open[1], me = S;
+    S.open.push(c); S.busy = true;
+    var me = S, a = S.open[0], b = S.open[1], heard = hear(c.w.key); // 翻一張唸一次（Lauren），唸完才能翻下一張
+    if (!b) { heard.then(function () { if (me === S && S.open.length === 1) S.busy = false; }); return; }
     if (a.w.key === b.w.key) {
-      wait(500).then(function () { if (me === S) match(a, b); });
+      heard.then(function () { if (me === S) match(a, b); });
     } else {
       S.wrongs++;
       [a, b].forEach(function (x) { if (!S.results[x.w.key]) S.results[x.w.key] = 'retry'; }); // 翻錯的單字記為「需要再練習」
-      wait(450).then(function () { if (me !== S) return; a.el.classList.add('s7-bad'); b.el.classList.add('s7-bad'); SH().sfx('bad'); msg('不一樣喔！再找找看', true); });
-      wait(FLIP_BACK + 300).then(function () {
+      heard.then(function () { if (me !== S) return; a.el.classList.add('s7-bad'); b.el.classList.add('s7-bad'); SH().sfx('bad'); msg('不一樣喔！再找找看', true); });
+      heard.then(function () { return wait(FLIP_BACK); }).then(function () {
         if (me !== S) return;
         [a, b].forEach(function (x) { x.up = false; x.el.classList.remove('s7-up', 's7-bad'); x.el.setAttribute('aria-label', '卡片 ' + (x.i + 1)); });
         S.open = [];
