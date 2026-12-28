@@ -136,9 +136,13 @@
   // 每層 3 隻恐龍（第 1／3／5 關依序、第 7 關三隻隨機），第 2／4／6 關是其他世界的舊怪獸
   var DINO_NEW = { 1: ['flame_trex', 'thunder_trike', 'frost_stego'], 2: ['forest_brachio', 'sea_mosa', 'rock_ankylo'], 3: ['mist_raptor', 'crystal_ptero', 'desert_spino'], 4: ['shadow_dragon', 'gold_ankylo', 'ancient_rex'] };
   var DINOS = [].concat(DINO_NEW[1], DINO_NEW[2], DINO_NEW[3], DINO_NEW[4]);
-  DINOS.forEach(function (id) { var b = window.BraveEvolve && window.BraveEvolve.bases; if (b && b.indexOf(id) < 0) b.push(id); }); // 收服 5 隻可進化
+  // 海底世界 12 隻：第一、二層各 3 隻，第三～五層各 2 隻
+  var SEA_NEW = { 1: ['crown_crab', 'castle_turtle', 'rainbow_seabird'], 2: ['gold_seahorse', 'glow_manta', 'ice_narwhal'], 3: ['armor_shark', 'gem_nautilus'], 4: ['flame_lobster', 'crystal_axolotl'], 5: ['star_angler', 'tide_dragon'] };
+  var SEAS = [1, 2, 3, 4, 5].reduce(function (a, L) { return a.concat(SEA_NEW[L]); }, []);
+  DINOS.concat(SEAS).forEach(function (id) { var b = window.BraveEvolve && window.BraveEvolve.bases; if (b && b.indexOf(id) < 0) b.push(id); }); // 收服 5 隻可進化
   function foeFor(L, n) {
-    if (W === WORLDS.sea) return window.BraveSky.foeFor(12 + L, n); // 海底世界還沒有專屬怪獸：舊怪獸隨機
+    // 海底：1、3、5、7 關輪流出新怪獸，第 9 關從這層的新怪獸抽，雙數關是舊怪獸
+    if (W === WORLDS.sea) { var l = SEA_NEW[L]; return n % 2 ? l[n < 9 ? (n - 1) / 2 % l.length : Math.floor(Math.random() * l.length)] : window.BraveSky.foeFor(12 + L, n); }
     if (n % 2) return DINO_NEW[L][n < 7 ? (n - 1) / 2 : Math.floor(Math.random() * 3)];
     return window.BraveSky.foeFor(8 + L, n); // skyNew 沒有登記恐龍，所以只會抽到舊怪獸
   }
@@ -478,7 +482,7 @@
     new MutationObserver(fill).observe(sky, { childList: true });
   }
   window.BraveDino = { mons: DINOS, foeFor: foeFor, battle: battle, isExt: function () { return !!EXT; }, layer: function () { return LAYER; }, open: function (L) { open(L, WORLDS.dino); }, close: close, _state: function () { return S; } };
-  window.BraveSea = { open: function (L) { open(L, WORLDS.sea); }, close: close, isOpen: function () { return isOpen && W === WORLDS.sea; }, layer: function () { return LAYER; }, _state: function () { return S; } };
+  window.BraveSea = { mons: SEAS, foeFor: foeFor, open: function (L) { open(L, WORLDS.sea); }, close: close, isOpen: function () { return isOpen && W === WORLDS.sea; }, layer: function () { return LAYER; }, _state: function () { return S; } };
 
   // 正式入口：宇宙世界第四層的傳送門、大地圖選單；測試網址另有地圖上方按鈕
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#s9-next') && window.BraveMole.layer() === 4 && layerOpen(1, WORLDS.dino)) { e.preventDefault(); e.stopPropagation(); SH().sfx('tap'); open(1, WORLDS.dino); } }, true);

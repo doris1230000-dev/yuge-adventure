@@ -231,7 +231,7 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css?v=2"><link rel="stylesheet" href="evobig/evobig.css">'  # evobig 要排最後
+        INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css?v=2"><link rel="stylesheet" href="evobig/evobig.css?v=2">'  # evobig 要排最後
         INJECT_BODY5 += '<script src="bpmf/bpmf.js?v=7"></script>'
     if '--keep' in sys.argv:
         for name, old, new in KEEP_PATCHES:
@@ -492,11 +492,57 @@ DINO_EVOS2 = [
  ('gold_ankylo','黃金神甲龍皇','神甲金拳','聖光堡壘','金色神甲鑲滿藍寶石的龍皇，全身散發金色的光芒。'),
  ('ancient_rex','遠古熔岩龍皇','熔岩巨牙','遠古大爆發','身體裡流著滾燙熔岩的龍皇，一吼就讓岩石飛上天空。'),
 ]
+# 海底世界 12 隻新怪獸（圖由使用者提供；名字、屬性、數值、招式由 Claude 取，暫定）
+SEA_MONS = [
+ ('rainbow_seabird', '彩虹海鳥', '風', 130, 28, '彩虹羽刃', '七彩旋風', '翅膀像彩虹一樣的小海鳥，飛過海面就會出現彩虹。'),
+ ('ice_narwhal', '冰角小鯨', '水', 155, 23, '冰角衝刺', '寒冰水柱', '頭上有一支冰晶長角的小鯨魚，游過的海水會涼涼的。'),
+ ('crown_crab', '金鉗小蟹', '岩石', 150, 25, '金鉗夾擊', '硬殼防禦', '戴著小皇冠的紅螃蟹，最得意的是那隻金色大鉗子。'),
+ ('glow_manta', '藍光飛魟', '電', 135, 28, '藍光滑翔', '電波拍擊', '翅膀會發出藍光的魟魚，在黑黑的深海裡像在飛一樣。'),
+ ('gem_nautilus', '寶石鸚鵡螺', '岩石', 160, 23, '寶石旋殼', '觸手纏繞', '背著金色大螺殼的鸚鵡螺，殼上鑲滿綠色寶石。'),
+ ('tide_dragon', '碧波小海龍', '水', 145, 28, '碧波吐息', '潮汐甩尾', '胸口有藍寶石的小海龍，心情好的時候海浪會跟著跳舞。'),
+ ('armor_shark', '金甲小鯊', '水', 140, 29, '利齒咬擊', '金甲衝撞', '穿著金色護肩的小鯊魚，牙齒尖尖的，笑起來很可愛。'),
+ ('flame_lobster', '烈焰龍蝦', '火', 145, 27, '烈焰雙鉗', '熱浪噴射', '全身紅通通的龍蝦，兩隻金鉗子一夾就冒出火花。'),
+ ('castle_turtle', '城堡海龜', '草', 165, 21, '龜殼撞擊', '珊瑚守護', '背上有一座小城堡的海龜，小魚們都喜歡住在裡面。'),
+ ('crystal_axolotl', '彩晶六角龍', '草', 145, 25, '彩晶光點', '治癒水花', '頭上長著彩色水晶的六角龍，總是笑咪咪的。'),
+ ('gold_seahorse', '黃金海馬', '風', 135, 27, '金尾捲擊', '水流旋風', '全身金光閃閃的海馬，用捲捲的尾巴轉出漩渦。'),
+ ('star_angler', '星空燈籠魚', '電', 140, 28, '燈光閃擊', '星空放電', '身上像有滿天星星的燈籠魚，用小燈照亮深海。'),
+]
+for _m in SEA_MONS:
+    ORIG[_m[0]] = (_m[2], _m[3], _m[4])
+SEA_EVOS = [
+ ('rainbow_seabird', '彩虹神鳥王', '彩虹光翼', '水浪旋風', '穿上寶石胸甲的神鳥王，展開翅膀就是一道大彩虹。'),
+ ('ice_narwhal', '冰晶巨鯨王', '冰晶長槍', '暴雪海浪', '背上長滿冰晶的巨鯨王，尾巴一拍海面就結冰。'),
+ ('crown_crab', '珊瑚蟹王', '黃金巨鉗', '珊瑚堡壘', '背上長出珊瑚的蟹王，揮動金鉗就能掀起浪花。'),
+ ('glow_manta', '電光魟王', '電光雙翼', '雷電漩渦', '全身佈滿發光花紋的魟王，游過的地方會閃出電光。'),
+ ('gem_nautilus', '翡翠螺王', '翡翠尖殼', '八爪大浪', '螺殼上長出翡翠尖晶的螺王，一次能揮動好多隻觸手。'),
+ ('tide_dragon', '碧海龍王子', '碧海水刃', '珊瑚漩渦', '長出長鬍鬚和珊瑚的海龍王子，水流都聽牠的話。'),
+ ('armor_shark', '狂浪鯊戰士', '狂浪利齒', '巨浪衝鋒', '穿上黃金戰甲的鯊戰士，衝刺時會捲起巨大的浪花。'),
+ ('flame_lobster', '珊瑚炎蝦王', '炎浪巨鉗', '熔岩水泡', '頭上長出珊瑚的炎蝦王，連海水都會被牠煮到冒泡。'),
+ ('castle_turtle', '古堡巨龜王', '古堡重壓', '寶石護盾', '背著珊瑚古堡的巨龜王，殼上的寶石會保護大家。'),
+ ('crystal_axolotl', '虹彩六角龍王', '虹彩水晶', '彩泡療癒', '尾巴像彩色絲帶的六角龍王，吐出的泡泡會發光。'),
+ ('gold_seahorse', '金翼海馬王', '金翼光刃', '金色水龍捲', '展開透明翅膀的海馬王，游起來像在海裡跳舞。'),
+ ('star_angler', '藍晶燈籠魚王', '藍晶尖牙', '銀河電光', '身上長出藍色水晶的燈籠魚王，燈光比月亮還要亮。'),
+]
+SEA_EVOS2 = [
+ ('rainbow_seabird', '烈陽彩虹鳳皇', '烈陽羽刃', '彩虹烈焰', '被金色火焰圍繞的鳳皇，飛過的天空會灑下星光。'),
+ ('ice_narwhal', '極海冰鯨皇', '極海冰槍', '冰封巨浪', '戴著黃金頭冠的冰鯨皇，能讓整片大海瞬間結冰。'),
+ ('crown_crab', '海底城堡蟹皇', '皇家金鉗', '城堡大砲', '背著一整座海底城堡的蟹皇，是海底最堅固的守衛。'),
+ ('glow_manta', '幻光魟皇', '幻光斬擊', '極光風暴', '戴著皇冠的魟皇，紫色和藍色的光像極光一樣美。'),
+ ('gem_nautilus', '遠古寶螺皇', '遠古螺旋', '寶石海嘯', '戴著黃金面具的寶螺皇，守護著海底最古老的寶藏。'),
+ ('tide_dragon', '滄波飛龍皇', '滄波龍炎', '怒海狂濤', '長出巨大翅膀的海龍皇，能在天空和大海之間飛翔。'),
+ ('armor_shark', '深海鯊將軍', '將軍重拳', '怒浪狂襲', '全身穿著藍金戰甲的鯊將軍，帶領著海底軍隊。'),
+ ('flame_lobster', '熔岩龍蝦皇', '熔岩巨鉗', '海底火山', '高舉火焰大鉗的龍蝦皇，腳下的海底會冒出岩漿。'),
+ ('castle_turtle', '聖城玄龜皇', '聖城踏擊', '水晶結界', '背著水晶聖城的玄龜皇，活了好幾千年，非常有智慧。'),
+ ('crystal_axolotl', '極光六角龍皇', '極光水晶', '夢幻極光', '穿著寶石胸甲的六角龍皇，走過的地方會出現極光。'),
+ ('gold_seahorse', '金焰海龍馬皇', '金焰龍翼', '黃金漩渦', '長出龍翅膀的海龍馬皇，金色的水花像煙火一樣。'),
+ ('star_angler', '星光魔燈皇', '星光巨牙', '超新星閃光', '全身鑲滿水晶的魔燈皇，燈光一閃就像星星爆炸。'),
+]
 DINO_PATCHES = [
-    ('dino-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in DINO_MONS] + [e[0] + '_evo' for e in DINO_EVOS] + [e[0] + '_evo2' for e in DINO_EVOS2])),
-    ('dino-data', 'kt={star_baby:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in DINO_MONS) + ''.join(_evo_entry(e) for e in DINO_EVOS) + ''.join(_evo2_entry(e) for e in DINO_EVOS2) + 'star_baby:{'),
+    ('dino-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in DINO_MONS + SEA_MONS] + [e[0] + '_evo' for e in DINO_EVOS + SEA_EVOS] + [e[0] + '_evo2' for e in DINO_EVOS2 + SEA_EVOS2])),
+    ('dino-data', 'kt={star_baby:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in DINO_MONS + SEA_MONS) + ''.join(_evo_entry(e) for e in DINO_EVOS + SEA_EVOS) + ''.join(_evo2_entry(e) for e in DINO_EVOS2 + SEA_EVOS2) + 'star_baby:{'),
     ('boss-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in BOSS_MONS) + ')\\.png$/.test(p)?"gear/boss/"+p.slice(6,-4)+".webp":'),
     ('dino-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in DINO_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage10/mon/"+p.slice(6,-4)+".webp":'),
+    ('sea-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in SEA_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage11/mon/"+p.slice(6,-4)+".webp":'),
 ]
 
 
