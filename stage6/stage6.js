@@ -485,7 +485,7 @@
   }
   function close() { stop(); S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay'); if (root) root.classList.remove('s6-open'); }
 
-  window.BraveSky2 = { open: open, close: close, levels: LEVELS, _words: function () { return wordList(); }, _state: function () { return S; }, _prog: Prog,
+  window.BraveSky2 = { laser: laser, colors: COLORS, abc: ABC, open: open, close: close, levels: LEVELS, _words: function () { return wordList(); }, _state: function () { return S; }, _prog: Prog,
     _shoot: function (ch) { if (!S) return false; var b = S.blocks.filter(function (x) { return x.ch === ch && !x.dead; })[0]; if (!b) return false; shoot(b); return true; },
     _need: function () { return S && S.w && !S.busy ? need() : null; },
     _spawn: function (ch) { if (!S) return; spawn(); var b = S.blocks[S.blocks.length - 1]; if (ch && b.ch !== ch) { b.ch = ch; b.el.querySelector('span').textContent = ch; } } };
