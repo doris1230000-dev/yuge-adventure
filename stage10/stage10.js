@@ -246,16 +246,38 @@
   function art(k, id) { return '<img' + (id ? ' id="' + id + '"' : '') + ' src="' + DIR + k + '.webp" alt="">'; }
   var warmed; function warm() { if (warmed) return; warmed = ['volcano', 'river2', 'raft', 'tree', 'fruit', 'body', 'neck', 'head'].map(function (k) { var i = new Image(); i.src = DIR + k + '.webp'; return i; }); } // 先載好，進關卡才不會閃
 
-  /* ---------- 火山大砲：一下一個字母裝進火山，裝滿後看準力量條發射 ---------- */
+  /* ---------- 火山大砲：把字母拖進火山口（遙控器：選字母按確認），裝滿後看準力量條發射 ---------- */
+  var EXTRA = 3;
   function askCannon() {
-    S.w = abcWord(7); S.at = 0; S.words = 1; S.t = 0; S.full = 0; spell(); var L = S.w.label.length;
-    $('dn-game').innerHTML = '<div id="dn-balls">' + S.w.label.split('').map(function (c, i) { return '<b class="dn-e' + i % 4 + '" style="left:' + (700 + (i - (L - 1) / 2) * 96 - 42) + 'px">' + c + '</b>'; }).join('') + '</div><div id="dn-vol">' + art('volcano') + '</div><div id="dn-power"><i></i><u></u></div>' + actBtn('⬇ 裝進去！');
-    bindAct(); ready(); loop($('dn-vol'), function (dt) { if (S.full !== 1) return; S.t += dt; var u = S.t / 1.5 % 2; S.p = u > 1 ? 2 - u : u; put($('dn-power').lastChild, 0, -S.p * 330); });
+    S.w = abcWord(7); S.at = 0; S.words = 1; S.t = 0; S.full = 0; S.hold = false; S.lift = null; spell();
+    var pool = 'abcdefghijklmnopqrstuvwxyz'.split('').filter(function (c) { return S.w.label.indexOf(c) < 0; }), ls = SH().shuffle(S.w.label.split('').concat(SH().shuffle(pool).slice(0, EXTRA))), L = ls.length, gap = Math.min(128, Math.floor(1000 / L)), size = S.size = gap - 12; // 混進 3 個用不到的字母
+    $('dn-game').innerHTML = '<div id="dn-vol">' + art('volcano') + '</div><div id="dn-mouth"></div><div id="dn-balls" style="--s:' + size + 'px;--fs:' + Math.round(size * .64) + 'px">' + ls.map(function (c, i) { return '<button type="button" class="dn-pick dn-e' + i % 4 + '" aria-label="字母 ' + c + '" style="left:' + (700 + (i - (L - 1) / 2) * gap - size / 2) + 'px">' + c + '</button>'; }).join('') + '</div><div id="dn-power"><i></i><u></u></div>';
+    [].forEach.call($('dn-balls').children, function (b) { b._k = b.textContent; bindBall(b); }); S.ans = S.w.label[0];
+    $('dn-vol').addEventListener('click', function () { if (S && S.lift) drop(S.lift); }); // 先點字母、再點火山也可以
+    ready(); loop($('dn-vol'), function (dt) { if (S.full !== 1) return; S.t += dt; var u = S.t / 1.5 % 2; S.p = u > 1 ? 2 - u : u; put($('dn-power').lastChild, 0, -S.p * 330); });
   }
-  function load() {
-    var b, me = S; if (S.full === 1) return fire(); if (S.full || S.hold) return; S.hold = true; b = $('dn-balls').children[S.at]; b.className += ' dn-in'; put(b, 700 - 42 - parseFloat(b.style.left), 232, ' scale(.5)'); SH().sfx('pop'); say(); S.at++; spell(); $('dn-vol').className = ''; void $('dn-vol').offsetWidth; $('dn-vol').className = 'dn-gulp';
-    after(S.at < S.w.label.length ? 650 : 1000, function () { me.hold = false; if (S.at < S.w.label.length) return; S.full = 1; S.t = 0; $('dn-vol').className = 'dn-shake'; $('dn-power').className = 'dn-on'; $('dn-act').textContent = '🔥 發射！'; msg('越高越強！綠色會被反擊'); });
+  function lift(b) { [].forEach.call($('dn-balls').children, function (x) { x.classList.toggle('dn-lift', x === b); }); S.lift = b; $('dn-mouth').className = b ? 'dn-on' : ''; }
+  function back(b) { b.classList.add('dn-back'); put(b, 0, 0); setTimeout(function () { b.classList.remove('dn-back'); }, 260); }
+  function bindBall(b) {
+    var sx, sy, k, id = null, moved;
+    function xy(e) { return [(e.clientX - sx) / k, (e.clientY - sy) / k]; }
+    b.addEventListener('pointerdown', function (e) { if (!S || S.busy || S.hold || S.full || b.disabled || id !== null) return; id = e.pointerId; sx = e.clientX; sy = e.clientY; k = stage.getBoundingClientRect().width / 1600 || 1; moved = false; SH().sfxUnlock(); try { b.setPointerCapture(id); } catch (er) {} lift(b); });
+    b.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; var d = xy(e); if (Math.abs(d[0]) + Math.abs(d[1]) > 12) moved = true; if (moved) put(b, d[0], d[1], ' scale(1.15)'); });
+    function end(e) {
+      if (e.pointerId !== id) return; id = null; if (!moved) return; var d = xy(e), x = parseFloat(b.style.left) + S.size / 2 + d[0], y = 225 + S.size / 2 + d[1];
+      if (e.type === 'pointerup' && x > 520 && x < 880 && y > 400 && y < 790) return drop(b); lift(null); back(b);
+    }
+    b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end);
+    b.addEventListener('click', function (e) { if (e.detail === 0) { SH().sfxUnlock(); drop(b); } }); // 遙控器確認鍵
   }
+  function drop(b) {
+    var me = S; if (!S || S.busy || S.over || S.full || S.hold || b.disabled) return; lift(null);
+    if (b.textContent !== S.w.label[S.at]) { back(b); return no(b, '不是這個字母喔！看看上面亮的字母'); } // 放錯：和其他玩法一樣，怪獸反擊
+    var had = document.activeElement === b; S.hold = true; b.disabled = true; b.classList.remove('dn-hint'); b.classList.add('dn-in'); put(b, 700 - S.size / 2 - parseFloat(b.style.left), 240, ' scale(.5)'); SH().sfx('pop'); say(); S.wrongNow = 0; S.at++; S.ans = S.w.label[S.at]; spell(); $('dn-vol').className = ''; void $('dn-vol').offsetWidth; $('dn-vol').className = 'dn-gulp';
+    var n = S.at < S.w.label.length; if (n && (had || S.keys)) try { cards()[0].focus(); } catch (e) {}
+    after(n ? 420 : 900, function () { me.hold = false; if (n) return; S.full = 1; S.t = 0; $('dn-vol').className = 'dn-shake'; $('dn-power').className = 'dn-on'; $('dn-balls').className = 'dn-off'; cards().forEach(function (x) { x.disabled = true; }); $('dn-balls').insertAdjacentHTML('afterend', actBtn('🔥 發射！')); bindAct(); msg('越高越強！綠色會被反擊'); });
+  }
+  function load() { if (S.full === 1) fire(); } // 裝滿後：點畫面任何地方或按確認＝發射
   function fire() {
     var n = S.p > .72 ? 3 : S.p > .38 ? 2 : 1, s = document.createElement('div'); S.full = 2; S.busy = true; S.weak = n === 1; if (S.weak) S.combo = 0; cheer(n === 3 ? '超級大爆發！' : n === 2 ? '好厲害！' : '發射！'); say(); $('dn-vol').className = 'dn-gulp';
     s.id = 'dn-shot'; s.textContent = S.w.label; $('dn-game').appendChild(s); void s.offsetWidth; s.className = 'dn-go'; after(800, function () { s.remove(); strike(EXT ? (n + 1) / 2 : n); }); // 天空之島維持原血量：50／75／100
@@ -312,7 +334,7 @@
   var GAMES = {
     run: { ask: askRun, name: '恐龍快跑', how: '聽到的單字跑過來，就跳起來吃掉！', d: [['🔊', '聽英文'], ['🦖', '圖片會跑過來'], ['⬆️', '對的就跳起來吃！']] },
     bridge: { ask: askBridge, name: '修吊橋', how: '照著正確的單字，補上字母修橋！', d: [['🔤', '和正確的單字比一比'], ['👆', '選少掉的字母'], ['🌉', '修好就過橋攻擊！']] },
-    cannon: { ask: askCannon, name: '火山大砲', how: '把字母裝進火山，轟出去！', d: [['🔤', '按一下裝一個字母'], ['🌋', '裝滿會搖晃'], ['🔥', '越高越強，綠色會被反擊']] },
+    cannon: { ask: askCannon, name: '火山大砲', how: '把字母拖進火山口，轟出去！', d: [['🔤', '把對的字母拖到火山口'], ['🌋', '裝滿會搖晃'], ['🔥', '越高越強，綠色會被反擊']] },
     raft: { ask: askRaft, name: '恐龍漂流', how: '照著上面的單字，左右移動吃字母！', d: [['🔤', '看上面亮的字母'], ['↔️', '左右換河道去吃'], ['🪨', '小心石頭！']] },
     neck: { ask: askNeck, name: '長頸龍吃果子', how: '照著單字點字母，幫牠長高！', d: [['🔤', '看上面亮的字母'], ['👆', '點一樣的字母'], ['🍎', '長高吃到果子！']] }
   };
