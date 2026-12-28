@@ -62,7 +62,7 @@
 #dn-act{position:absolute;left:940px;top:600px;width:300px;height:116px;border-radius:58px;background:linear-gradient(#ff9a3a,#e2601a)!important;border:6px solid #fff!important;color:#fff;font-size:46px}
 .dn-e0{--e:#ffd34d}.dn-e1{--e:#8fe06a}.dn-e2{--e:#8ad2ff}.dn-e3{--e:#ffb0d0}
 /* 火山大砲 */
-#dn-balls b{position:absolute;top:240px;width:84px;height:84px;line-height:74px;text-align:center;border-radius:50%;border:6px solid #7a4a1c;background:var(--e);font-size:54px;color:#4a2c10;z-index:3}#dn-balls b.dn-in{transition:transform .4s ease-in,opacity .15s .33s;opacity:0}
+#dn-balls button{padding:0!important;font-weight:900;touch-action:none;cursor:grab;will-change:transform;position:absolute;top:225px;width:var(--s,84px);height:var(--s,84px);line-height:1;text-align:center;border-radius:50%;border:6px solid #7a4a1c;background:var(--e);font-size:var(--fs,54px);color:#4a2c10;z-index:3}#dn-balls button.dn-in{transition:transform .4s ease-in,opacity .15s .33s;opacity:0}
 #dn-vol{position:absolute;left:480px;top:478px;width:440px;height:305px;transform-origin:50% 100%}#dn-vol img{width:440px;height:305px}#dn-vol.dn-gulp{animation:dnk-gulp .35s .25s}#dn-vol.dn-shake{animation:dnk-shake .16s linear infinite alternate}
 @keyframes dnk-gulp{50%{transform:scale(1.1,.9)}}@keyframes dnk-shake{from{transform:translateX(-5px) rotate(-1deg)}to{transform:translateX(5px) rotate(1deg)}}
 #dn-power{position:absolute;left:396px;top:390px;width:64px;height:370px;opacity:0;transition:opacity .2s}#dn-power.dn-on{opacity:1}#dn-power i{position:absolute;inset:0;border-radius:32px;border:6px solid #fff;background:linear-gradient(#ff4a3a 0 28%,#ffb21e 28% 62%,#6ac24a 62%)}#dn-power u{position:absolute;left:-14px;bottom:8px;width:92px;height:20px;border-radius:10px;background:#fff;border:4px solid #3a2410}
@@ -100,3 +100,9 @@
 #dn-foe.dn-boss{left:1150px;top:430px}#dn-foe.dn-boss img{width:450px;height:302px}#dn-foe.dn-boss.dn-up{top:104px}
 #dn-intro{background:#241038ee;gap:40px}#dn-intro img{width:820px;height:auto;animation:s9k-boss .8s}
 #dn-intro>div{display:flex;flex-direction:column;align-items:center;gap:36px}
+
+/* 火山大砲：拖字母 */
+#dn-balls button.dn-lift{animation:none;border-color:#fff!important;z-index:9}
+#dn-balls button.dn-back{transition:transform .24s ease-out}#dn-balls button:focus-visible{outline:7px solid #ffe04a;outline-offset:4px}
+#dn-mouth{position:absolute;left:575px;top:432px;width:250px;height:110px;border-radius:50%;border:7px dashed #ffe04a;opacity:0;transition:opacity .15s;pointer-events:none;z-index:2}#dn-mouth.dn-on{opacity:1}
+#dn-balls.dn-off{opacity:0;transition:opacity .2s;pointer-events:none}
