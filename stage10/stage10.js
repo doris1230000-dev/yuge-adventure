@@ -13,7 +13,9 @@
   function key(L, w) { return 'bpmf-' + (w || W).id + L + '-v1'; }
   var HPS = [250, 300, 300, 350, 400, 400, 500], SEA_HPS = [250, 250, 300, 300, 350, 350, 400, 400, 500]; // 和宇宙世界一樣；每往上一層 +50
   // 第四層第 7 關：大魔王（和宇宙龍同規則：體力 800、反擊 15、不能捕捉、第一次打倒抽寶箱），四種玩法輪流出現
-  function level(n) { if (LAYER === W.layers && n === W.count) return { n: n, boss: true, hp: BOSS_HP }; return { n: n, hp: W.hps[n - 1] + 50 * (LAYER - 1) }; }
+  // 使用者 2026-12-29：天空之島第三層以後，前 4 關多 1 題、後面的關多 2 題（海底魔王 9 題，其他魔王不變）
+  var PER = { run: 100, bridge: 150, raft: 150, neck: 150, dash: 150, fish: 150, ball: 100, eel: 150, ink: 100 }; // 一題的傷害
+  function level(n) { if (LAYER === W.layers && n === W.count) return { n: n, boss: true, hp: W.bossHp || BOSS_HP }; return { n: n, hp: W.hps[n - 1] + 50 * (LAYER - 1) + PER[W.modes[LAYER - 1]] * (n < 5 ? 1 : 2) }; }
   // 關卡星星牌、傳送門範圍、一般寶箱、注音寶箱、大地圖按鈕的位置（1600×900）
   var MAPS = {
     1: { nodes: [[312, 433], [456, 282], [688, 351], [1034, 290], [1153, 433], [856, 611], [506, 637]], gate: [1335, 388, 245, 262], chest: [1020, 508], bp: [[680, 505], [1340, 290]], wm: 1400 },
@@ -34,7 +36,7 @@
       before: { id: 'space', layers: 4, count: 7, name: '宇宙世界' }, next: '海底世界',
       boss: { id: 'dino_boss', name: '紫金龍帝', img: DIR + 'boss.webp', say: '想吃我的恐龍蛋糕？', voice: 'stage10/audio/boss_zh.mp3' } },
     // 一層一種（使用者 2026-12-29 選定），魔王五種輪流
-    sea: { id: 'sea', name: '海底世界', icon: '🌊', dir: 'stage11/img/', layers: 5, count: 9, stage: 11, src: 'stage11', hps: SEA_HPS, maps: SEA_MAPS, modes: ['dash', 'fish', 'ball', 'eel', 'ink'], games: ['', '海豚大逃亡', '釣字母魚', '海豹頂球', '電鰻接電', '章魚噴墨・魔王'],
+    sea: { id: 'sea', bossHp: 1200, name: '海底世界', icon: '🌊', dir: 'stage11/img/', layers: 5, count: 9, stage: 11, src: 'stage11', hps: SEA_HPS, maps: SEA_MAPS, modes: ['dash', 'fish', 'ball', 'eel', 'ink'], games: ['', '海豚大逃亡', '釣字母魚', '海豹頂球', '電鰻接電', '章魚噴墨・魔王'],
       next: '魚人島世界', boss: { id: 'sea_boss', name: '深海龍王', img: 'stage11/img/boss.webp', say: '想吃我的甜甜圈和海鮮大餐？', voice: 'stage11/audio/how6.mp3' } }
   };
   // 測試網址把海底的圖併在 gift.js（檔案數上限）；正式版直接用圖檔

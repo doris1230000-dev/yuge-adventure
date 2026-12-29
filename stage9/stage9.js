@@ -15,7 +15,9 @@
   // 七關：怪獸 HP、一開始／打中一半後同時冒出幾隻、停留毫秒
   var BASE = [{ hp: 250, a: 2, b: 2, stay: 4000 }, { hp: 300, a: 2, b: 3, stay: 3800 }, { hp: 300, a: 3, b: 3, stay: 3500 }, { hp: 350, a: 3, b: 3, stay: 3200 }, { hp: 400, a: 3, b: 4, stay: 3000 }, { hp: 400, a: 3, b: 4, stay: 2800 }, { hp: 500, a: 4, b: 4, stay: 2700 }];
   // 每往上一層：怪獸 HP +50、地鼠停留時間短 5%
-  function level(n) { var b = BASE[n - 1], k = LAYER - 1; if (LAYER === 4 && n === 7) return { n: 7, boss: true, hp: BOSS_HP, a: 3, b: 4, stay: 2800 }; return { n: n, hp: b.hp + 50 * k, a: b.a, b: b.b, stay: Math.round(b.stay * (1 - .05 * k)) }; }
+  // 使用者 2026-12-29：天空之島第三層以後，前 4 關多 1 題、後面的關多 2 題（魔王不變）
+  var PER = [50, 100, 150, 100]; // 每一層一題的傷害
+  function level(n) { var b = BASE[n - 1], k = LAYER - 1; if (LAYER === 4 && n === 7) return { n: 7, boss: true, hp: BOSS_HP, a: 3, b: 4, stay: 2800 }; return { n: n, hp: b.hp + 50 * k + PER[k] * (n < 5 ? 1 : 2), a: b.a, b: b.b, stay: Math.round(b.stay * (1 - .05 * k)) }; }
   // 各層地圖：關卡星星列位置、傳送門範圍、寶箱、大地圖按鈕位置（1600×900）
   var MAPS = {
     1: { img: 'map.webp', nodes: [[100, 371], [298, 424], [485, 369], [687, 321], [871, 409], [1057, 376], [1245, 427]], gate: [1360, 100, 235, 310], chests: [[470, 590]], wm: 1190 },
