@@ -46,4 +46,4 @@
 - **【2026-12-29 上線】** 圖鑑顯示出現地點（使用者 2026-12-29）：圖鑑裡每一隻（含還沒收服的）和夥伴畫面都顯示「📍 地圖 第幾層」；`BraveWhere` 寫在 `worldmap/worldmap.js`，名單讀 `BraveSky.skyNew`、`BraveDino.homes`、`BraveSea.homes`。圖鑑上方介紹改成固定。測試：`t95_where.js`。
 - **【2026-12-29 上線】** 電鰻接電（使用者 2026-12-29）：點英文單字，第一下只唸出那個字（不算作答），再點同一個才接上；用手指拉線照舊直接接上。測試：`t93_sea_games.js` 組 3。
 - **【2026-12-29 上線】** 火星世界五層（使用者 2026-12-29）：順序改成 宇宙 → 火星 → 恐龍 → 海底；存檔 `bpmf-mars1-v1`～`mars5-v1`，`stage10.js` 的 `WORLDS.mars`，圖在 `stage12/`。12 隻新怪獸（都有第一、二次進化；`MARS_EVOS`、`MARS_EVOS2`）。玩法用舊遊戲換火星外觀（`MARS_LOOK`、`.dn-mk`）。更新前就完成宇宙第五層的存檔，恐龍世界維持開放（新完成的會在 `bpmf-space5-v1` 記 `mars:true`）。魔王「赤焰龍王」（`mars_boss`，可用寶劍收服）與戰鬥背景為使用者的正式圖。宇宙第五層地圖換成使用者的新圖（火星世界入口）。測試：`t96_mars.js`。
-- **【尚未上線，只在測試網址】** 赤焰龍王開場配音 `stage12/audio/mars_boss_zh.mp3`（使用者 2026-12-29 選 AI 聲音）：和紫金龍帝同一個「龍哈哈」ObpPgWlRp9Q2RAZWPVUV、eleven_v4。測試 `t96_mars.js` 的 voice 組。
+- **【2026-12-29 上線】** 赤焰龍王開場配音 `stage12/audio/mars_boss_zh.mp3`（使用者 2026-12-29 選 AI 聲音）：和紫金龍帝同一個「龍哈哈」ObpPgWlRp9Q2RAZWPVUV、eleven_v4。測試 `t96_mars.js` 的 voice 組。
