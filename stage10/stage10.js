@@ -47,10 +47,10 @@
   };
   var MARS_MIX = [['cannon', 'bridge'], ['eel', 'drop'], ['flip', 'cannon'], ['bridge', 'eel'], ['drop', 'flip'], ['cannon', 'eel'], ['bridge', 'drop'], ['flip', 'eel'], ['cannon', 'bridge', 'eel', 'drop', 'flip']];
   var WORLDS = {
-    // 2026-12-29 使用者：宇宙世界之後改去火星世界（再接恐龍世界）。玩法先用以前的遊戲；魔王先用黑曜小熊代替，等正式圖
-    mars: { id: 'mars', name: '火星世界', icon: '🌋', dir: 'stage12/img/', layers: 5, count: 9, mix: MARS_MIX, stage: 12, src: 'stage12', hps: HPS, maps: MARS_MAPS, modes: ['cannon', 'bridge', 'eel', 'drop'], games: ['', '火星火山大砲', '修太空橋', '能量塔接電', '隕石字母', '混合・魔王火星王'],
+    // 2026-12-29 使用者：宇宙世界之後改去火星世界（再接恐龍世界）。玩法先用以前的遊戲
+    mars: { id: 'mars', name: '火星世界', icon: '🌋', dir: 'stage12/img/', layers: 5, count: 9, mix: MARS_MIX, stage: 12, src: 'stage12', hps: HPS, maps: MARS_MAPS, modes: ['cannon', 'bridge', 'eel', 'drop'], games: ['', '火星火山大砲', '修太空橋', '能量塔接電', '隕石字母', '混合・魔王赤焰龍王'],
       before: { id: 'space', layers: 5, count: 9, name: '宇宙世界' }, next: '恐龍世界',
-      boss: { id: 'obsidian_cub', name: '火星王', img: 'stage12/img/boss.webp', say: '想通過火星，沒那麼簡單！' } },
+      boss: { id: 'mars_boss', name: '赤焰龍王', img: 'stage12/img/boss.webp', say: '想吃我的餅乾和蛋糕？' } },
     dino: { id: 'dino', name: '恐龍世界', icon: '🦖', dir: DIR, layers: 5, count: 9, mix: DINO_MIX, stage: 10, src: 'stage10', hps: HPS, maps: MAPS, modes: ['run', 'bridge', 'raft', 'neck'], games: ['', '恐龍快跑', '修吊橋', '恐龍漂流', '長頸龍吃果子', '混合・魔王紫金龍帝'],
       next: '海底世界',
       boss: { id: 'dino_boss', name: '紫金龍帝', img: DIR + 'boss.webp', say: '想吃我的恐龍蛋糕？', voice: 'stage10/audio/boss_zh.mp3' } },

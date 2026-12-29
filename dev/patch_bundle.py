@@ -140,6 +140,7 @@ BOSS_MONS = [
  ('forest_dragon','森林龍','草',165,30,'森林吐息','大樹守護','守護冰霜山谷的森林龍，用勇者寶劍才能和牠成為朋友。'),
  ('sky_dragon','天空龍','風',170,31,'雲海旋風','天空咆哮','最愛吃爆米花的天空龍，揮動翅膀就能吹開雲海。'),
  ('space_dragon','宇宙龍','電',175,32,'星光射線','銀河風暴','在星星之間飛行的宇宙龍，身上閃著銀河的光。'),
+ ('mars_boss','赤焰龍王','火',178,33,'赤焰龍息','火星隕石雨','火星世界的王者，最愛吃巧克力餅乾和草莓蛋糕。'),
  ('dino_boss','紫金龍帝','岩石',180,33,'紫金巨爪','龍帝之怒','恐龍世界的王者，紫金色的鎧甲比岩石還要硬。'),
  ('sea_boss','深海龍王','水',185,34,'深海巨浪','龍王海嘯','海底世界的王者，最愛吃甜甜圈和海鮮大餐。'),
 ]
@@ -155,7 +156,7 @@ GEAR_PATCHES = [
     ('boss-reward', 'if(k==="boss"){zc("bank"),', 'if(k==="boss"&&v.bossDefeated?.[v.zone]){let C=(v.wins+1)%2===0;zc("bank"),Bt({...v,wins:v.wins+1,gold:v.gold+30,food:v.food+1,balls:v.balls+(C?1:0),mons:{...v.mons,[v.lead]:(v.mons[v.lead]??0)+15}}),ui([{kind:"coin",n:30},...C?[{kind:"ball",n:1}]:[],{kind:"food",n:1},{kind:"xp",n:15}],"又打敗魔法龍王了！");return}if(k==="boss"){zc("bank"),'),
     ('boss-ball', 'k.foe==="magicdragon"||k.phase!=="won"', 'k.foe==="magicdragon"&&!(v.items?.sword&&k.phase==="won")||k.phase!=="won"'),
     ('boss-ballbtn', 'w.foe!=="magicdragon"&&(w.phase', '(w.foe!=="magicdragon"||!!r.items?.sword&&w.phase==="won")&&(w.phase'),
-    ('boss-dex', 'mn.filter(S=>S!=="magicdragon")', 'mn.filter(S=>!/^(magicdragon|forest_dragon|sky_dragon|space_dragon|dino_boss|sea_boss)$/.test(S)||r.mons[S]!=null)'),
+    ('boss-dex', 'mn.filter(S=>S!=="magicdragon")', 'mn.filter(S=>!/^(magicdragon|forest_dragon|sky_dragon|space_dragon|mars_boss|dino_boss|sea_boss)$/.test(S)||r.mons[S]!=null)'),
     ('boss-list', '"horndino","magicdragon"', ''.join('"%s",' % m[0] for m in BOSS_MONS) + '"horndino","magicdragon"'),
     ('boss-data', 'magicdragon:{id:"magicdragon"', ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in BOSS_MONS) + 'magicdragon:{id:"magicdragon"'),
     # 魔法卷：攻擊時放魔法（各世界都呼叫 attack）、夥伴畫面的「學魔法」
@@ -197,7 +198,7 @@ def main():
         print('ok', name)
     INJECT_HEAD5 += '<link rel="stylesheet" href="gear/gear.css?v=2"><link rel="stylesheet" href="magic/magic.css?v=1">'
     if preview: INJECT_HEAD5 += '<link rel="stylesheet" href="hunger/hunger.css?v=1">' # 飢餓制度保留中：只有測試版載入
-    INJECT_BODY5 = ('<script src="hunger/hunger.js?v=1"></script>' if preview else '') + '<script src="gear/gear.js?v=5"></script><script src="magic/magic.js?v=1"></script>' + INJECT_BODY5
+    INJECT_BODY5 = ('<script src="hunger/hunger.js?v=1"></script>' if preview else '') + '<script src="gear/gear.js?v=6"></script><script src="magic/magic.js?v=1"></script>' + INJECT_BODY5
     sky = '--sky' in sys.argv  # 第五階段天空之島（測試版才加入）
     if sky:
         for name, old, new in MONS_PATCHES:
@@ -593,7 +594,7 @@ DINO_PATCHES = [
     ('boss-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in BOSS_MONS) + ')\\.png$/.test(p)?"gear/boss/"+p.slice(6,-4)+".webp":'),
     ('dino-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in DINO_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage10/mon/"+p.slice(6,-4)+".webp":'),
     ('sea-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in SEA_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage11/mon/"+p.slice(6,-4)+".webp":'),
-    ('mars-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in MARS_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage12/mon/"+p.slice(6,-4)+".webp":'),
+    ('mars-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in MARS_MONS) + '|mars_boss)(_evo2?)?\\.png$/.test(p)?"stage12/mon/"+p.slice(6,-4)+".webp":'),
 ]
 
 

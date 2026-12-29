@@ -7,7 +7,7 @@
   var PRICE = 5000;
   function A() { return window.__braveApi; }
   function hasSword(s) { return !!(s && s.items && s.items.sword); }
-  var BOSS = /^(magicdragon|forest_dragon|sky_dragon|space_dragon|dino_boss|sea_boss)$/;
+  var BOSS = /^(magicdragon|forest_dragon|sky_dragon|space_dragon|mars_boss|dino_boss|sea_boss)$/;
   function now() { var a = A(); return a && a.get(); }
   // 主角圖：沒有裝備＝原圖
   function hero(s) {

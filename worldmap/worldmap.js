@@ -114,7 +114,7 @@
   'use strict';
   var CN = ['', '第一層', '第二層', '第三層', '第四層', '第五層'];
   var WOODS = { '晨光森林': ['fox', 'rabbit', 'dino', 'bee'], '溪谷木橋': ['turtle', 'mouse', 'jelly', 'octopus'], '城堡山丘': ['rock', 'bird', 'fireimp', 'rockgiant'], '冰霜山谷': ['cyclops', 'frostghost', 'icepenguin', 'horndino'] };
-  var BOSS = { magicdragon: '森林的大魔王', forest_dragon: '冰霜山谷 大魔王', sky_dragon: '天空之島 第五層 大魔王', space_dragon: '宇宙世界 第五層 大魔王', dino_boss: '恐龍世界 第五層 大魔王', sea_boss: '海底世界 第五層 大魔王' };
+  var BOSS = { magicdragon: '森林的大魔王', forest_dragon: '冰霜山谷 大魔王', sky_dragon: '天空之島 第五層 大魔王', space_dragon: '宇宙世界 第五層 大魔王', mars_boss: '火星世界 第五層 大魔王', dino_boss: '恐龍世界 第五層 大魔王', sea_boss: '海底世界 第五層 大魔王' };
   function find(id) {
     var b = String(id).replace(/_evo2?$/, ''), k, L, r = null; if (BOSS[b]) return { home: BOSS[b] };
     for (k in WOODS) if (WOODS[k].indexOf(b) >= 0) return { home: k, also: '其他世界的關卡也遇得到' };
