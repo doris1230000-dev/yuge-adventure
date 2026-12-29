@@ -107,3 +107,30 @@
   start();
   window.BraveWorldMap = { open: function () { build(); openMenu(); }, close: closeMenu, _render: function () { build(); render(); } };
 })();
+
+/* 怪獸出現地點：圖鑑、夥伴畫面用（使用者 2026-12-29）。圖鑑裡每一隻都顯示，還沒收服的也有。固定會出現的地圖＝home，其他關卡會隨機遇到＝also。
+ * 名單直接讀各世界正在用的資料，改了怪獸安排這裡會跟著變 */
+(function () {
+  'use strict';
+  var CN = ['', '第一層', '第二層', '第三層', '第四層', '第五層'];
+  var WOODS = { '晨光森林': ['fox', 'rabbit', 'dino', 'bee'], '溪谷木橋': ['turtle', 'mouse', 'jelly', 'octopus'], '城堡山丘': ['rock', 'bird', 'fireimp', 'rockgiant'], '冰霜山谷': ['cyclops', 'frostghost', 'icepenguin', 'horndino'] };
+  var BOSS = { magicdragon: '森林的大魔王', forest_dragon: '冰霜山谷 大魔王', sky_dragon: '天空之島 第五層 大魔王', space_dragon: '宇宙世界 第五層 大魔王', dino_boss: '恐龍世界 第五層 大魔王', sea_boss: '海底世界 第五層 大魔王' };
+  function find(id) {
+    var b = String(id).replace(/_evo2?$/, ''), k, L, r = null; if (BOSS[b]) return { home: BOSS[b] };
+    for (k in WOODS) if (WOODS[k].indexOf(b) >= 0) return { home: k, also: '其他世界的關卡也遇得到' };
+    var N = window.BraveSky ? window.BraveSky.skyNew : {}; // 1～4 天空、5～8 宇宙
+    for (L in N) if (+L <= 8 && N[L].indexOf(b) >= 0) r = { home: (L < 5 ? '天空之島 ' + CN[L] : '宇宙世界 ' + CN[L - 4]), also: '後面的地圖也遇得到' };
+    if (r) return r;
+    [['BraveDino', '恐龍世界 ', '恐龍世界 第五層也遇得到'], ['BraveSea', '海底世界 ', '']].forEach(function (w) { var m = window[w[0]] && window[w[0]].homes; for (var l in m) if (m[l].indexOf(b) >= 0) r = { home: w[1] + CN[l], also: w[2] }; });
+    return r;
+  }
+  function known(id) { var g = window.__braveApi.get(); return !!g && (g.mons[id] != null || !!(g.seen || {})[id]); } // 還沒遇過的不先說出名字
+  window.BraveWhere = {
+    find: find,
+    dex: function (id, x) {
+      var w = find(id), a = window.__braveApi, b = String(id).replace(/_evo2?$/, ''); if (!w) return null;
+      return x('div', { className: 'where', children: [x('b', { children: '📍 ' + w.home }, 'h'), b !== id && a && a.kt[b] ? x('small', { children: '收服「' + (known(b) ? a.kt[b].n : '？？？') + '」後進化而來' }, 'e') : w.also ? x('small', { children: w.also }, 'a') : null] });
+    },
+    cell: function (id, x) { var w = find(id); return w ? x('small', { className: 'where-s', children: '📍 ' + w.home }) : null; }
+  };
+})();

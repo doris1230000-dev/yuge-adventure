@@ -545,13 +545,19 @@
   function askEel() {
     var l = fill([drawPic()], 3), a = SH().shuffle(l), b = SH().shuffle(l); while (b.every(function (x, i) { return x === a[i]; })) b = SH().shuffle(l); S.words = 3; S.left = 3; S.pic = null; $('dn-text').textContent = '連到一樣的單字！';
     $('dn-game').innerHTML = '<svg id="dn-wire" viewBox="0 0 1600 900"></svg>' + b.map(function (x, i) { return '<button type="button" class="dn-pick dn-ew" style="top:' + ROWY[i] + 'px' + (x.label.length > 7 ? ';font-size:' + Math.floor(540 / x.label.length) + 'px' : '') + '">' + x.label + '</button>'; }).join('') + a.map(function (x, i) { return '<button type="button" class="dn-pick dn-ep" aria-label="圖片 ' + (i + 1) + '" style="top:' + ROWY[i] + 'px"><img src="' + img(x.img) + '" alt=""></button>'; }).join('');
-    S.ew = [].slice.call($('dn-game').querySelectorAll('.dn-ew')); S.ep = [].slice.call($('dn-game').querySelectorAll('.dn-ep')); S.ew.forEach(function (e, i) { e._k = b[i].key; e._r = i; e.addEventListener('click', function () { if (S.pic) link(e); }); }); S.ep.forEach(function (e, i) { e._w = a[i]; e._r = i; bindPic(e); });
+    S.ew = [].slice.call($('dn-game').querySelectorAll('.dn-ew')); S.ep = [].slice.call($('dn-game').querySelectorAll('.dn-ep')); S.ew.forEach(function (e, i) { e._k = b[i].key; e._r = i; e.addEventListener('click', function () { if (S.pic) hear(e); }); }); S.ep.forEach(function (e, i) { e._w = a[i]; e._r = i; bindPic(e); });
     choose(S.ep[0], true); ready();
   }
   function wire(e, x, y, id) { var y0 = ROWY[e._r] + 86, m = (560 + x) / 2; return '<path ' + (id ? 'id="' + id + '" ' : '') + 'd="M560 ' + y0 + 'C' + m + ' ' + (y0 + 34) + ' ' + m + ' ' + (y - 34) + ' ' + x + ' ' + y + '"/>'; }
-  function choose(e, quiet) { if (!e) return; S.pic = e; S.w = e._w; S.ans = S.w.key; S.wrongNow = 0; S.ep.forEach(function (x) { x.classList.toggle('dn-sel', x === e); }); S.ew.forEach(function (x) { x.classList.remove('dn-hint'); }); if (!quiet) say(); }
+  function choose(e, quiet) { if (!e) return; S.pic = e; S.w = e._w; S.ans = S.w.key; S.wrongNow = 0; S.ep.forEach(function (x) { x.classList.toggle('dn-sel', x === e); }); heard(null); S.ew.forEach(function (x) { x.classList.remove('dn-hint'); }); if (!quiet) say(); }
+  // 點單字：第一下只唸出來讓孩子辨認（不算作答），再點同一個才接上（使用者 2026-12-29）
+  function heard(e) { S.heard = e; S.ew.forEach(function (x) { x.classList.toggle('dn-heard', x === e); }); }
+  function hear(e) {
+    if (!free() || e.disabled) return; if (S.heard === e) return link(e);
+    heard(e); SH().Voice.play('audio/english/words/' + e._k + '.mp3');
+  }
   function link(e) {
-    if (!free() || e.disabled) return; if (e._k !== S.ans) { return no(e, '不是這個喔！再聽一次'); }
+    if (!free() || e.disabled) return; heard(null); if (e._k !== S.ans) { return no(e, '不是這個喔！再聽一次'); }
     var p = S.pic; e.disabled = p.disabled = true; e.classList.add('dn-ok'); p.classList.add('dn-ok'); $('dn-wire').insertAdjacentHTML('beforeend', wire(p, 815, ROWY[e._r] + 86) + '<g class="dn-eel" style="transform:translate(' + 688 + 'px,' + ((ROWY[p._r] + ROWY[e._r]) / 2 + 86) + 'px)">' + EEL + '</g>'); SH().sfx('pop'); good('通電了！'); say(); S.left--; S.busy = true;
     if (S.left) return after(1000, function () { S.wrongNow = 0; choose(S.ep.filter(function (x) { return !x.disabled; })[0]); S.busy = false; if (S.keys) focusCard(); });
     after(900, function () { $('dn-game').classList.add('dn-zap'); SH().sfx('combo'); msg('全部通電，放電攻擊！'); after(700, function () { strike(3); }); });
@@ -571,7 +577,7 @@
     fish: { ask: askFish, voice: 'stage11/audio/how2.mp3', name: '釣字母魚', how: '對準字母魚，放下魚鉤！', d: [['🔤', '看上面亮的字母'], ['🚣', '等小船划到牠上面'], ['🎣', '按一下放魚鉤！']] },
     ink: { ask: askInk, voice: 'stage11/audio/how5.mp3', name: '章魚噴墨', how: '聽英文，噴中對的圖片魚！', d: [['🔊', '聽英文'], ['🐟', '圖片魚會游過來'], ['🐙', '點對的那隻噴墨！']] },
     ball: { ask: askBall, voice: 'stage11/audio/how3.mp3', name: '海豹頂球', how: '聽英文，移動海豹去頂對的球！', d: [['🔊', '聽英文'], ['↔️', '左右移動海豹'], ['🏐', '把對的球頂回去！']] },
-    eel: { ask: askEel, voice: 'stage11/audio/how4.mp3', name: '電鰻接電', how: '把圖片和單字連起來！', d: [['🔊', '聽英文，看亮的圖片'], ['👆', '點一樣的單字'], ['⚡', '三條都接好就放電！']] },
+    eel: { ask: askEel, voice: 'stage11/audio/how4.mp3', name: '電鰻接電', how: '把圖片和單字連起來！', d: [['🔊', '聽英文，看亮的圖片'], ['👆', '點單字聽聲音，再點一下接上'], ['⚡', '三條都接好就放電！']] },
     drop: { ask: askDrop, name: '字母方塊', how: '照順序射中掉下來的字母，拼出單字！', d: [['🔤', '看上面亮的字母'], ['👆', '點掉下來的字母'], ['💥', '拼好就攻擊！']] },
     flip: { ask: askFlip, name: '翻翻樂', how: '翻出兩張一樣的卡片！', d: [['👀', '先記住卡片'], ['🃏', '翻出一樣的兩張'], ['💥', '三對找到就攻擊！']] },
     run: { ask: askRun, name: '恐龍快跑', how: '聽到的單字跑過來，就跳起來吃掉！', d: [['🔊', '聽英文'], ['🦖', '圖片會跑過來'], ['⬆️', '對的就跳起來吃！']] },
@@ -702,8 +708,8 @@
     }
     new MutationObserver(fill).observe(sky, { childList: true });
   }
-  window.BraveDino = { _seaOpen: function () { return layerOpen(1, WORLDS.sea); }, layerOpen: function (L) { return layerOpen(L, WORLDS.dino); }, _levels: function (L) { var a = LAYER, b = W, r = []; LAYER = L; W = WORLDS.dino; for (var n = 1; n <= count(L); n++) r.push(level(n)); LAYER = a; W = b; return r; }, mons: DINOS, foeFor: foeFor, battle: battle, isExt: function () { return !!EXT; }, layer: function () { return LAYER; }, open: function (L) { open(L, WORLDS.dino); }, close: close, _state: function () { return S; } };
-  window.BraveSea = { mons: SEAS, foeFor: foeFor, open: function (L) { open(L, WORLDS.sea); }, close: close, isOpen: function () { return isOpen && W === WORLDS.sea; }, layer: function () { return LAYER; }, _state: function () { return S; } };
+  window.BraveDino = { homes: DINO_NEW, _seaOpen: function () { return layerOpen(1, WORLDS.sea); }, layerOpen: function (L) { return layerOpen(L, WORLDS.dino); }, _levels: function (L) { var a = LAYER, b = W, r = []; LAYER = L; W = WORLDS.dino; for (var n = 1; n <= count(L); n++) r.push(level(n)); LAYER = a; W = b; return r; }, mons: DINOS, foeFor: foeFor, battle: battle, isExt: function () { return !!EXT; }, layer: function () { return LAYER; }, open: function (L) { open(L, WORLDS.dino); }, close: close, _state: function () { return S; } };
+  window.BraveSea = { homes: SEA_NEW, mons: SEAS, foeFor: foeFor, open: function (L) { open(L, WORLDS.sea); }, close: close, isOpen: function () { return isOpen && W === WORLDS.sea; }, layer: function () { return LAYER; }, _state: function () { return S; } };
 
   // 正式入口：宇宙世界第四層的傳送門、大地圖選單；測試網址另有地圖上方按鈕
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#s9-next') && window.BraveMole.layer() === 5 && layerOpen(1, WORLDS.dino)) { e.preventDefault(); e.stopPropagation(); SH().sfx('tap'); open(1, WORLDS.dino); } }, true);
