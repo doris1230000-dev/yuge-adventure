@@ -88,9 +88,9 @@ PATCHES = [
 ]
 
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css?v=2">'
-INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css?v=2"><link rel="stylesheet" href="stage6/stage6.css?v=2"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css?v=2"><link rel="stylesheet" href="worldmap/worldmap.css"><link rel="stylesheet" href="wordcard/wordcard.css?v=4"><link rel="stylesheet" href="skychest/skychest.css">'
+INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css?v=2"><link rel="stylesheet" href="stage6/stage6.css?v=2"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css?v=2"><link rel="stylesheet" href="worldmap/worldmap.css?v=2"><link rel="stylesheet" href="wordcard/wordcard.css?v=4"><link rel="stylesheet" href="skychest/skychest.css">'
 INJECT_BODY = '<script src="stage4/stage4.js?v=6"></script>'
-INJECT_BODY5 = '<script src="words/newwords.js?v=2"></script><script src="skychest/skychest.js?v=3"></script><script src="stage5/stage5.js?v=3"></script><script src="stage6/stage6.js?v=5"></script><script src="stage7/stage7.js?v=6"></script><script src="stage8/stage8.js?v=4"></script><script src="worldmap/worldmap.js?v=2"></script><script src="wordcard/wordcard.js?v=6"></script>'
+INJECT_BODY5 = '<script src="words/newwords.js?v=2"></script><script src="skychest/skychest.js?v=3"></script><script src="stage5/stage5.js?v=3"></script><script src="stage6/stage6.js?v=5"></script><script src="stage7/stage7.js?v=6"></script><script src="stage8/stage8.js?v=4"></script><script src="worldmap/worldmap.js?v=3"></script><script src="wordcard/wordcard.js?v=6"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
 # 家長測試專區（網址 /parent/）：地圖關卡全開放。
@@ -144,6 +144,8 @@ BOSS_MONS = [
  ('sea_boss','深海龍王','水',185,34,'深海巨浪','龍王海嘯','海底世界的王者，最愛吃甜甜圈和海鮮大餐。'),
 ]
 GEAR_PATCHES = [
+    # 圖鑑、夥伴畫面：已收服的怪獸顯示出現地點（worldmap/worldmap.js 的 BraveWhere）
+    ('where-dex', '(0,d.jsx)("p",{children:C.d}),', 'window.BraveWhere&&window.BraveWhere.dex(s,d.jsx),(0,d.jsx)("p",{children:C.d}),'),
     ('gear-crown-owned', '(0,d.jsx)("p",{className:"shop-note",children:"勇者皇冠已經戴上了"})', '(0,d.jsxs)("button",{className:"shop-cell gear-own",type:"button",onClick:()=>J("勇者皇冠已經戴上了"),children:[(0,d.jsx)("img",{className:"pack-ico",src:"gear/crown.webp",alt:""}),(0,d.jsx)("span",{className:"pack-name",children:"勇者皇冠"}),(0,d.jsx)("small",{className:"gear-tip",children:"地圖多一個寶箱"}),(0,d.jsx)("b",{className:"shop-price",children:"✔ 已經有了"})]})'),
     ('gear-crown-img', '(0,d.jsx)("span",{className:"pack-ico pack-emoji","aria-hidden":!0,children:"👑"})', '(0,d.jsx)("img",{className:"pack-ico",src:"gear/crown.webp",alt:""})'),
     # 皇冠：第 3 個注音寶箱（sp3）；寶劍：打過的魔法龍王還在地圖上、打贏後可以收服；再打一次只給一般獎勵
@@ -162,6 +164,7 @@ GEAR_PATCHES = [
     ('hunger-lead', 'kt[k].n]}),(0,d.jsx)("button",{className:"btn btn-gold btn-small",type:"button",onClick:()=>{let v=ht.current;v&&(Bt({...v,lead:k}),at("tap"))},children:"出戰"})', 'kt[k].n]}),window.BraveHunger&&window.BraveHunger.cell(k,d.jsx),(0,d.jsx)("button",{className:"btn btn-gold btn-small",type:"button",onClick:()=>{if(window.BraveHunger&&window.BraveHunger.block(null,k))return;let v=ht.current;v&&(Bt({...v,lead:k}),at("tap"))},children:"出戰"})'),
     ('hunger-feed', 'let C=(v.mons[k]??0)+20;Bt(', 'let C=(v.mons[k]??0)+20;window.BraveHunger&&window.BraveHunger.fed(k);Bt('),
     ('hunger-bag', 'return}Bt({...S,food:S.food-1,', 'return}window.BraveHunger&&window.BraveHunger.fed(S.lead);Bt({...S,food:S.food-1,'),
+    ('where-team', 'window.BraveHunger&&window.BraveHunger.cell(k,d.jsx),', 'window.BraveHunger&&window.BraveHunger.cell(k,d.jsx),window.BraveWhere&&window.BraveWhere.cell(k,d.jsx),'),
     ('gear-win', 'qg(cr.spotId),at("win")', 'gi.current||setTimeout(W=>window.BraveGear&&window.BraveGear.win(W),0,cr.foe),qg(cr.spotId),at("win")'),
     ('gear-sword', '(0,d.jsx)("b",{className:"shop-price",children:"5000 金幣"})]})]})]})})})}', '(0,d.jsx)("small",{className:"gear-tip",children:"地圖多一個寶箱"}),(0,d.jsx)("b",{className:"shop-price",children:"5000 金幣"})]}),window.BraveGear&&window.BraveGear.cell(r,d.jsx,d.jsxs),window.BraveMagic&&window.BraveMagic.cell(d.jsx,d.jsxs)]})]})})})}'),
     ('gear-bag', 'src:qc(),alt:""})}],W=C.find(', 'src:qc(),alt:""})}].concat(window.BraveGear?window.BraveGear.bag(r,d.jsx):[]),W=C.find('),
@@ -223,7 +226,7 @@ def main():
         k6 = '<link rel="stylesheet" href="stage9/stage9.css?v=3">'; b6 = '<script src="stage9/stage9.js?v=6"></script>'
         assert k6 in INJECT_HEAD5 and b6 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css?v=5">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=9"></script>')
+        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=10"></script>')
     if '--bpmf' in sys.argv:
         for name, old, new in BPMF_PATCHES:
             o, n = esc(old), esc(new)

@@ -702,8 +702,8 @@
     }
     new MutationObserver(fill).observe(sky, { childList: true });
   }
-  window.BraveDino = { _seaOpen: function () { return layerOpen(1, WORLDS.sea); }, layerOpen: function (L) { return layerOpen(L, WORLDS.dino); }, _levels: function (L) { var a = LAYER, b = W, r = []; LAYER = L; W = WORLDS.dino; for (var n = 1; n <= count(L); n++) r.push(level(n)); LAYER = a; W = b; return r; }, mons: DINOS, foeFor: foeFor, battle: battle, isExt: function () { return !!EXT; }, layer: function () { return LAYER; }, open: function (L) { open(L, WORLDS.dino); }, close: close, _state: function () { return S; } };
-  window.BraveSea = { mons: SEAS, foeFor: foeFor, open: function (L) { open(L, WORLDS.sea); }, close: close, isOpen: function () { return isOpen && W === WORLDS.sea; }, layer: function () { return LAYER; }, _state: function () { return S; } };
+  window.BraveDino = { homes: DINO_NEW, _seaOpen: function () { return layerOpen(1, WORLDS.sea); }, layerOpen: function (L) { return layerOpen(L, WORLDS.dino); }, _levels: function (L) { var a = LAYER, b = W, r = []; LAYER = L; W = WORLDS.dino; for (var n = 1; n <= count(L); n++) r.push(level(n)); LAYER = a; W = b; return r; }, mons: DINOS, foeFor: foeFor, battle: battle, isExt: function () { return !!EXT; }, layer: function () { return LAYER; }, open: function (L) { open(L, WORLDS.dino); }, close: close, _state: function () { return S; } };
+  window.BraveSea = { homes: SEA_NEW, mons: SEAS, foeFor: foeFor, open: function (L) { open(L, WORLDS.sea); }, close: close, isOpen: function () { return isOpen && W === WORLDS.sea; }, layer: function () { return LAYER; }, _state: function () { return S; } };
 
   // 正式入口：宇宙世界第四層的傳送門、大地圖選單；測試網址另有地圖上方按鈕
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#s9-next') && window.BraveMole.layer() === 5 && layerOpen(1, WORLDS.dino)) { e.preventDefault(); e.stopPropagation(); SH().sfx('tap'); open(1, WORLDS.dino); } }, true);
