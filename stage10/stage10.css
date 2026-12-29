@@ -171,3 +171,7 @@
 /* 恐龍世界第四、五層新地圖（9 關） */
 #dn.dn-nine .s9-node{width:130px;height:114px;transform:translate(-50%,-86%)}#dn.dn-nine .s9-tag{top:104px}
 @media (min-width:900px){#wm .wm-row .wm-item.wm-lock{font-size:min(19px,2.2vh)!important}#wm .wm-row .wm-item.wm-lock small{white-space:normal;font-size:min(13px,1.5vh);line-height:1.15}}
+
+/* 電鰻：點過、正在聽的單字 */
+.dn-ew.dn-heard{border-color:#ff8a1e!important;background:#fff1c9!important}
+.dn-ew.dn-heard:after{content:"🔊 再點一下接上";position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);padding:5px 16px;border-radius:99px;background:#ff8a1e;color:#fff;font-size:27px;line-height:1.25;white-space:nowrap;pointer-events:none}
