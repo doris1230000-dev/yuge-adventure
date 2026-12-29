@@ -235,7 +235,7 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css?v=2"><link rel="stylesheet" href="evobig/evobig.css?v=2">'  # evobig 要排最後
+        INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css?v=2"><link rel="stylesheet" href="evobig/evobig.css?v=3">'  # evobig 要排最後
         INJECT_BODY5 += '<script src="bpmf/bpmf.js?v=8"></script>'
     if '--keep' in sys.argv:
         for name, old, new in KEEP_PATCHES:
@@ -556,13 +556,32 @@ MARS_MONS = [
  ('solar_manta', '太陽飛魟', '風', 135, 28, '太陽風翼', '噴射滑翔', '翅膀會收集陽光的金色飛魟，在太空裡慢慢滑翔。'),
  ('rocket_crab', '火箭紅蟹', '電', 145, 27, '火箭鉗擊', '電波干擾', '裝了火箭的機器螃蟹，一噴就能飛到軌道上。'),
 ]
+for _m in MARS_MONS:
+    ORIG[_m[0]] = (_m[2], _m[3], _m[4])
+# 進化圖目前只有前 6 隻（使用者 2026-12-29），其他 6 隻等圖
+MARS_EVOS = [
+ ('red_beetle', '赤鋼鑽甲王', '鋼鑽突擊', '太陽能衝鋒', '換上赤紅鋼甲的鑽甲王，頭上的燈能照亮整個礦坑。'),
+ ('radar_fox', '疾風雷達狐', '疾風雙刃', '雷達鎖定', '裝上機械護甲的雷達狐，兩把彎刀快得像一陣風。'),
+ ('rover_turtle', '岩甲戰車龜', '戰車衝撞', '能量護罩', '岩石外殼變得更厚的戰車龜，車輪會發出藍色的光。'),
+ ('lava_miner', '岩漿大力士', '岩漿重拳', '熔岩噴泉', '長出岩石手臂的岩漿大力士，再硬的礦石都搬得動。'),
+ ('gold_pangolin', '黃金鑽龍獸', '黃金鑽擊', '藍鰭旋風', '背上長出藍色鰭翼的鑽龍獸，提著燈籠在地底探險。'),
+ ('obsidian_cub', '黑曜焰獸', '黑曜利爪', '水晶火焰', '背上長出火焰水晶的黑曜焰獸，身上的熔岩光越來越亮。'),
+]
+MARS_EVOS2 = [
+ ('red_beetle', '烈翼鋼甲皇', '烈翼鑽擊', '太陽爆裂', '張開火焰翅膀的鋼甲皇，戴著黃金頭冠飛過火星天空。'),
+ ('radar_fox', '星刃雙尾狐皇', '星刃連斬', '雙尾風暴', '披著藍色披風的雙尾狐皇，揮動星刃就會捲起風暴。'),
+ ('rover_turtle', '水晶堡壘龜皇', '岩石巨拳', '水晶堡壘', '背著整座水晶堡壘的龜皇，是火星最堅固的守衛。'),
+ ('lava_miner', '熔岩巨人皇', '熔岩巨臂', '火山大爆發', '穿著黃金鎧甲的熔岩巨人皇，一拳就能打開一座山洞。'),
+ ('gold_pangolin', '藍晶鑽龍皇', '藍晶鑽擊', '龍翼旋風', '全身鑲滿藍水晶的鑽龍皇，尾巴的燈籠永遠不會熄滅。'),
+ ('obsidian_cub', '紫晶熔岩獸皇', '紫晶焰爪', '熔岩怒吼', '長滿紫色水晶的獸皇，尾巴像一條流動的熔岩。'),
+]
 DINO_PATCHES = [
-    ('dino-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in DINO_MONS + SEA_MONS + MARS_MONS] + [e[0] + '_evo' for e in DINO_EVOS + SEA_EVOS] + [e[0] + '_evo2' for e in DINO_EVOS2 + SEA_EVOS2])),
-    ('dino-data', 'kt={star_baby:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in DINO_MONS + SEA_MONS + MARS_MONS) + ''.join(_evo_entry(e) for e in DINO_EVOS + SEA_EVOS) + ''.join(_evo2_entry(e) for e in DINO_EVOS2 + SEA_EVOS2) + 'star_baby:{'),
+    ('dino-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in DINO_MONS + SEA_MONS + MARS_MONS] + [e[0] + '_evo' for e in DINO_EVOS + SEA_EVOS + MARS_EVOS] + [e[0] + '_evo2' for e in DINO_EVOS2 + SEA_EVOS2 + MARS_EVOS2])),
+    ('dino-data', 'kt={star_baby:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in DINO_MONS + SEA_MONS + MARS_MONS) + ''.join(_evo_entry(e) for e in DINO_EVOS + SEA_EVOS + MARS_EVOS) + ''.join(_evo2_entry(e) for e in DINO_EVOS2 + SEA_EVOS2 + MARS_EVOS2) + 'star_baby:{'),
     ('boss-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in BOSS_MONS) + ')\\.png$/.test(p)?"gear/boss/"+p.slice(6,-4)+".webp":'),
     ('dino-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in DINO_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage10/mon/"+p.slice(6,-4)+".webp":'),
     ('sea-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in SEA_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage11/mon/"+p.slice(6,-4)+".webp":'),
-    ('mars-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in MARS_MONS) + ')\\.png$/.test(p)?"stage12/mon/"+p.slice(6,-4)+".webp":'),
+    ('mars-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in MARS_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage12/mon/"+p.slice(6,-4)+".webp":'),
 ]
 
 

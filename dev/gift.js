@@ -5,7 +5,8 @@
   var B = ['star_baby', 'nebula_owl', 'bubble_fish', 'clock_beast', 'origami_bird', 'lantern_beast', 'dice_beast', 'umbrella_beast', 'peacock_beast'];
   var D = ['flame_trex', 'thunder_trike', 'frost_stego', 'forest_brachio', 'sea_mosa', 'rock_ankylo', 'mist_raptor', 'crystal_ptero', 'desert_spino', 'shadow_dragon', 'gold_ankylo', 'ancient_rex']; // 恐龍：基本型各 5 隻、第一次進化各 2 隻
   var M = ['rainbow_seabird', 'ice_narwhal', 'crown_crab', 'glow_manta', 'gem_nautilus', 'tide_dragon', 'armor_shark', 'flame_lobster', 'castle_turtle', 'crystal_axolotl', 'gold_seahorse', 'star_angler']; // 海底怪獸
-  [['bpmf-preview-space-gift', '', 5, B], ['bpmf-preview-space-gift2', '_evo', 2, B], ['bpmf-preview-dino-gift', '', 5, D], ['bpmf-preview-dino-gift2', '_evo', 2, D], ['bpmf-preview-sea-gift', '', 5, M], ['bpmf-preview-sea-gift2', '_evo', 2, M]].forEach(function (g) {
+  var R = ['red_beetle', 'radar_fox', 'rover_turtle', 'lava_miner', 'gold_pangolin', 'obsidian_cub', 'crystal_gecko', 'comet_bunny', 'nebula_cat', 'sprout_robot', 'solar_manta', 'rocket_crab']; // 火星怪獸
+  [['bpmf-preview-mars-gift', '', 5, R], ['bpmf-preview-mars-gift2', '_evo', 2, R.slice(0, 6)], ['bpmf-preview-space-gift', '', 5, B], ['bpmf-preview-space-gift2', '_evo', 2, B], ['bpmf-preview-dino-gift', '', 5, D], ['bpmf-preview-dino-gift2', '_evo', 2, D], ['bpmf-preview-sea-gift', '', 5, M], ['bpmf-preview-sea-gift2', '_evo', 2, M]].forEach(function (g) {
     try {
       if (localStorage.getItem(g[0])) return;
       var s = JSON.parse(localStorage.getItem(K) || 'null'); if (!s || !s.mons) return;
