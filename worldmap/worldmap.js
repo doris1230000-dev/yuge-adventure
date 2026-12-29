@@ -36,7 +36,7 @@
   }
   function goSky(n) {
     closeMenu(); closeOverlays();
-    var a = A(); var go = function () { (n === 1 ? window.BraveSky : n === 2 ? window.BraveSky2 : n === 3 ? window.BraveSky3 : window.BraveSky4).open(); };
+    var a = A(); var go = function () { (n === 1 ? window.BraveSky : n === 2 ? window.BraveSky2 : n === 3 ? window.BraveSky3 : window.BraveSky4).open(n); };
     if (a.screen() !== 'map') { a.toMap(); setTimeout(go, 350); } else go();
   }
 
@@ -58,7 +58,8 @@
     k.appendChild(item('天空之島 第一層', '居民委託', 'wm-sky', skyOpen(), '先打贏冰霜山谷的氣球「高級」關卡', function () { goSky(1); }));
     k.appendChild(item('天空之島 第二層', '字母方塊大作戰', 'wm-sky', sky2Open(), '先完成天空之島第一層的七個關卡', function () { goSky(2); }));
     if (window.BraveSky3) k.appendChild(item('天空之島 第三層', '英文翻翻樂', 'wm-sky', sky3Open(), '先完成天空之島第二層的七個關卡', function () { goSky(3); }));
-    if (window.BraveSky4) k.appendChild(item('天空之島 第四層', '星空雲海・魔王天空龍', 'wm-sky', sky4Open(), '先完成天空之島第三層的七個關卡', function () { goSky(4); }));
+    if (window.BraveSky4) k.appendChild(item('天空之島 第四層', '火山大砲', 'wm-sky', sky4Open(), '先完成天空之島第三層的七個關卡', function () { goSky(4); }));
+    if (window.BraveSky4) k.appendChild(item('天空之島 第五層', '混合・魔王天空龍', 'wm-sky', window.BraveSky4.layerOpen(5), '先完成天空之島第四層的九個關卡', function () { goSky(5); }));
   }
   function build() {
     if (btn) return;

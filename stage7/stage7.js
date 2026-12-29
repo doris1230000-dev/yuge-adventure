@@ -118,7 +118,7 @@
     document.body.appendChild(root);
     stage = $('s7-stage');
     $('s7-back1').addEventListener('click', function () { tap(); close(); if (window.BraveSky2) window.BraveSky2.open(); });
-    $('s7-next').addEventListener('click', function () { tap(); if (Prog.allDone() && window.BraveSky4) { close(); window.BraveSky4.open(); return; } toast(Prog.allDone() ? '天空之島第四層還在準備中，敬請期待！' : '先完成第三層的七個關卡喔！'); });
+    $('s7-next').addEventListener('click', function () { tap(); if (Prog.allDone() && window.BraveSky4) { close(); window.BraveSky4.open(4); return; } toast(Prog.allDone() ? '天空之島第四層還在準備中，敬請期待！' : '先完成第三層的七個關卡喔！'); });
     $('s7-back').addEventListener('click', function () { tap(); showMap(); });
     $('s7-potion').addEventListener('click', drinkPotion);
     [].forEach.call(root.querySelectorAll('.s5-dock-btn'), function (b) { b.addEventListener('click', function () { dock(b.getAttribute('data-label')); }); });

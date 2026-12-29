@@ -19,7 +19,7 @@
   if (window.BRAVE_UNLOCK_ALL) {
     var put = function (k, fill) { var d = null; try { d = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {} if (!d || typeof d.cleared !== 'object') d = { v: 1, cleared: {} }; fill(d.cleared); try { localStorage.setItem(k, JSON.stringify(d)); } catch (e) {} };
     put('bpmf-stage4-v1', function (c) { ['初級1', '初級2', '初級3', '中級1', '中級2', '中級3', '進階', '高級'].forEach(function (t) { c[t] = true; }); });
-    ['bpmf-stage5-v1', 'bpmf-sky2-v1', 'bpmf-sky3-v1', 'bpmf-sky4-v1'].forEach(function (k) { put(k, function (c) { for (var n = 1; n <= 7; n++) c[n] = true; }); });
+    ['bpmf-stage5-v1', 'bpmf-sky2-v1', 'bpmf-sky3-v1', 'bpmf-sky4-v1', 'bpmf-sky5-v1'].forEach(function (k) { put(k, function (c) { for (var n = 1; n <= (/sky[45]/.test(k) ? 9 : 7); n++) c[n] = true; }); });
     var w = null; try { w = JSON.parse(localStorage.getItem('bpmf-world-v1') || 'null'); } catch (e) {}
     if (!w || !(w.unlocked instanceof Array)) w = { v: 1, unlocked: ['world1'], current: 'world1' };
     if (w.unlocked.indexOf('sky') < 0) w.unlocked.push('sky');

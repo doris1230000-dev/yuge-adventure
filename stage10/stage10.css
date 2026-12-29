@@ -164,3 +164,10 @@
 .dn-if,.dn-if span>svg{width:270px;height:184px}.dn-if img{left:58px;top:36px;width:116px;height:116px}.dn-splat{left:-6px;top:-10px;width:260px;height:208px}#dn-oct{top:626px}#dn-play[data-m="ink"] #dn-msg,#dn-play[data-m="ball"] #dn-msg{top:148px}
 .dn-bl{width:190px;height:190px}.dn-bl img{width:138px;height:138px}#dn-lane{width:210px;margin-left:-15px}#dn-seal{top:540px}#dn-play[data-m="ball"] .dn-ar{top:718px;height:112px}
 .dn-ep,.dn-ew{height:172px}.dn-ep{left:380px;width:180px}.dn-ep img{width:148px;height:148px}.dn-ew{left:815px;width:325px;font-size:86px}
+/* 天空之島第五層：字母方塊、翻翻樂 */
+#dn-drop .s6-block{width:124px;height:124px;z-index:4}#dn-drop .s6-block span{font-size:86px;line-height:108px}
+#dn-cards{position:absolute;left:360px;top:210px;width:780px;height:600px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:22px;--cw:216px;--ch:270px;--fs:40px}#dn-play[data-m="flip"] #dn-msg,#dn-play[data-m="drop"] #dn-msg{top:148px}
+@media (min-width:900px){#wm .wm-row#wm-sky .wm-item,#wm .wm-row#wm-sky .wm-item.wm-lock,#wm .wm-row#wm-space .wm-item,#wm .wm-row#wm-space .wm-item.wm-lock{font-size:min(23px,2.6vh)}}
+/* 恐龍世界第四、五層新地圖（9 關） */
+#dn.dn-nine .s9-node{width:130px;height:114px;transform:translate(-50%,-86%)}#dn.dn-nine .s9-tag{top:104px}
+@media (min-width:900px){#wm .wm-row .wm-item.wm-lock{font-size:min(19px,2.2vh)!important}#wm .wm-row .wm-item.wm-lock small{white-space:normal;font-size:min(13px,1.5vh);line-height:1.15}}

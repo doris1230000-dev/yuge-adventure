@@ -1,4 +1,5 @@
 /* 勇者大冒險 天空之島第四層「星空雲海」（測試版）
+ * 2026-12-29 起：第四層 9 關（沒有魔王）；第五層 9 關，混合前面玩過的遊戲。以下是原本的說明（魔王當時在第 7 關）
  * 第 1～6 關：與第四階段相同的題型「Find the ___」— 聽 Lauren 唸單字，射擊畫著正確物品的氣球
  *   射中正確 → 氣球破掉、夥伴攻擊怪獸；射錯 → 氣球破掉、怪獸反擊（夥伴扣體力），再聽一次
  *   怪獸 HP 0 → 沿用前幾層的勝利流程（獎勵、衝擊球捕捉、解鎖下一關）；夥伴 HP 0 → 天空治療中心
@@ -15,7 +16,6 @@
   var A = function () { return window.__braveApi; };
   var DIR = 'stage8/img/';
   var AUD = 'audio/sky4/';
-  var PROG_KEY = 'bpmf-sky4-v1';
   var STAGE = 8;
   var DMG = 50;            // 每答對一題，夥伴攻擊 50
   var FOE_HIT = 10;        // 答錯，怪獸反擊 10（與前幾層相同）
@@ -23,20 +23,19 @@
   var CRYSTALS = ['blue', 'purple', 'green', 'orange'];
   var BOSS = { id: 'sky_dragon', name: '天空龍', img: DIR + 'sky_dragon.webp' };
 
-  var LEVELS = [
-    { n: 1, hp: 150 },
-    { n: 2, hp: 150 },
-    { n: 3, hp: 200 },
-    { n: 4, hp: 200 },
-    { n: 5, hp: 250 },
-    { n: 6, hp: 250 },
-    { n: 7, hp: 800, boss: true }
-  ];
-  // 使用者 2026-12-29：天空之島第三層以後，前 4 關多 1 題、後面的關多 2 題（魔王不變）
-  LEVELS.forEach(function (l) { if (!l.boss) l.hp += 2 * DMG * (l.n < 5 ? 1 : 2); }); // 大砲最高傷害 100
-  LEVELS.forEach(function (l) { l.hits = Math.ceil(l.hp / DMG); });
-  // 地圖上七個星星（1600×900，對應地圖圖片）
-  var NODES = [[253, 645], [394, 420], [589, 618], [711, 330], [860, 508], [1207, 548], [1446, 355]];
+  // 使用者 2026-12-29：第四層換成 9 關的新地圖，新增第五層；大魔王統一在每個世界第五層的第 9 關，打贏才能進下一個世界。新增第五層（9 關，混合前面玩過的遊戲）。兩層共用這個檔案
+  var LAYER = 4, CN = { 4: '第四層', 5: '第五層' };
+  // 前 4 關多 1 題、後面多 2 題的規則已經算進去
+  var L4 = [250, 250, 300, 300, 450, 450, 500, 500, 550].map(function (hp, i) { return { n: i + 1, hp: hp, boss: false }; });
+  // 第五層：每關兩種遊戲輪流，魔王五種輪流。q＝題數，血量＝這幾題的傷害加起來
+  var HIT = { drop: 100, flip: 150, cannon: 100, bridge: 150, neck: 150, run: 100 };
+  var L5 = [['drop', 'flip'], ['flip', 'cannon'], ['neck', 'flip'], ['bridge', 'drop'], ['cannon', 'run'], ['flip', 'bridge'], ['run', 'drop'], ['cannon', 'neck'], ['drop', 'flip', 'cannon', 'bridge', 'run']].map(function (m, i) {
+    var q = i < 4 ? 4 : i < 8 ? 6 : 9, hp = 0; for (var k = 0; k < q; k++) hp += HIT[m[k % m.length]]; return { n: i + 1, hp: hp, q: q, modes: m, boss: i === 8 };
+  });
+  var LEVELS = L4;
+  L4.forEach(function (l) { l.hits = Math.ceil(l.hp / DMG); });
+  // 關卡在地圖上的位置（1600×900，在數字的正上方；兩層的島一樣）
+  var NODES = [[219, 238], [215, 540], [490, 728], [546, 298], [705, 490], [887, 693], [923, 264], [1096, 461], [1342, 728]];
   // 三個寶箱的禮物（打倒天空龍後抽一個）
   var PRIZES = [
     { id: 'gold_balls', gold: 200, balls: 3, potions: 0, text: '200 金幣 ＋ 3 顆衝擊球' },
@@ -44,16 +43,27 @@
     { id: 'gold1000', gold: 1000, balls: 0, potions: 0, text: '1000 金幣' }
   ];
 
+  function pkey(L) { return 'bpmf-sky' + (L || LAYER) + '-v1'; }
   var Prog = {
-    load: function () { var d = null; try { d = JSON.parse(localStorage.getItem(PROG_KEY) || 'null'); } catch (e) {} if (!d || typeof d.cleared !== 'object') d = { v: 1, cleared: {} }; return d; },
-    save: function (d) { try { localStorage.setItem(PROG_KEY, JSON.stringify(d)); } catch (e) {} },
+    load: function (L) {
+      L = L || LAYER; var d = null; try { d = JSON.parse(localStorage.getItem(pkey(L)) || 'null'); } catch (e) {} if (!d || typeof d.cleared !== 'object') return { v: 2, cleared: {} };
+      // 舊存檔（7 關）：第 7 關打倒過天空龍的，宇宙世界維持開放（old）；原本的紀錄都不動
+      if (L === 4 && d.v !== 2) { d.v = 2; if (d.cleared[7]) d.old = true; Prog.save(d, 4); }
+      return d;
+    },
+    save: function (d, L) { try { localStorage.setItem(pkey(L), JSON.stringify(d)); } catch (e) {} },
     clear: function (n) { var d = Prog.load(); d.cleared[n] = true; Prog.save(d); },
     isCleared: function (n) { return !!Prog.load().cleared[n]; },
-    allDone: function () { var d = Prog.load(); return LEVELS.every(function (l) { return d.cleared[l.n]; }); },
+    allDone: function (L) { var d = Prog.load(L); return L4.every(function (l) { return d.cleared[l.n]; }); },
     drawn: function () { return Prog.load().draw || null; },
     setDraw: function (p) { var d = Prog.load(); d.draw = { prize: p, at: Date.now() }; Prog.save(d); }
   };
-  function worldOpen() { var k = window.BraveSky3; return !!(k && k._prog && k._prog.allDone()) || !!window.BRAVE_PREVIEW_ROUTE || /^#sky4$/i.test(location.hash); }
+  // 測試網址把第五層的圖併在 gift.js（檔案數上限）
+  function pic(n) { var p = DIR + 'sky' + LAYER + n + '.webp'; return window.BRAVE_ART && window.BRAVE_ART[p] || p; }
+  function open4() { var k = window.BraveSky3; return !!(k && k._prog && k._prog.allDone()) || !!window.BRAVE_PREVIEW_ROUTE || /^#sky4$/i.test(location.hash); }
+  function layerOpen(L) { return L === 5 ? Prog.allDone(4) || !!window.BRAVE_PREVIEW_ROUTE : open4(); }
+  function worldOpen() { return layerOpen(LAYER); }
+  function spaceOpen() { return !!Prog.load(4).old || Prog.allDone(5); }
   function isLocked(n) { if (!worldOpen()) return true; return n > 1 && !Prog.isCleared(n - 1); }
 
   function $(id) { return document.getElementById(id); }
@@ -70,14 +80,14 @@
   function build() {
     if (root) return;
     root = document.createElement('div'); root.id = 's8';
-    root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '天空之島第四層：星空雲海');
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '天空之島');
     root.innerHTML =
       '<div id="s8-stage">' +
         '<div id="s8-map" class="s5-screen">' +
-          '<img class="s5-bg" src="' + DIR + 'sky4-map.webp" alt="">' +
-          '<button class="s8-back1" id="s8-back1" type="button" aria-label="回第三層">⬅ 第三層</button>' +
+          '<img class="s5-bg" id="s8-bg" alt="">' +
+          '<button class="s8-back1" id="s8-back1" type="button" >⬅ 第三層</button>' +
           '<div class="s8-mapdragon" aria-hidden="true"><img src="' + BOSS.img + '" alt=""></div>' +
-          '<button class="s8-next" id="s8-next" type="button" aria-label="宇宙世界"><span>未開放</span></button>' +
+          '<button class="s8-next" id="s8-next" type="button" ><span>未開放</span></button>' +
           '<div id="s8-nodes"></div>' +
           '<div class="s8-tip" id="s8-tip"></div>' +
           '<div class="s5-dock" role="toolbar" aria-label="功能列">' + DOCK.map(function (d) {
@@ -88,8 +98,8 @@
       '</div>';
     document.body.appendChild(root);
     stage = $('s8-stage');
-    $('s8-back1').addEventListener('click', function () { tap(); close(); if (window.BraveSky3) window.BraveSky3.open(); });
-    $('s8-next').addEventListener('click', function () { tap(); toast(Prog.allDone() ? '宇宙世界還在準備中，敬請期待！' : '先打倒第 7 關的大魔王天空龍，才能進入宇宙世界喔！'); });
+    $('s8-back1').addEventListener('click', function () { tap(); if (LAYER === 5) return go(4); close(); if (window.BraveSky3) window.BraveSky3.open(); });
+    $('s8-next').addEventListener('click', function () { tap(); if (LAYER === 4 && layerOpen(5)) return go(5); toast(LAYER === 5 && spaceOpen() ? '宇宙世界還在準備中，敬請期待！' : '先完成' + CN[LAYER] + '的九個關卡，才能進入' + (LAYER === 4 ? '第五層' : '宇宙世界') + '喔！'); });
     $('s8-skip').addEventListener('click', function () { if (S && S.introDone) S.introDone(); });
     [].forEach.call(root.querySelectorAll('.s5-dock-btn'), function (b) { b.addEventListener('click', function () { dock(b.getAttribute('data-label')); }); });
     window.addEventListener('resize', fit);
@@ -99,8 +109,9 @@
   function screen(id) { ['s8-map'].forEach(function (x) { $(x).classList.toggle('s5-on', x === id); }); $('s8-result').className = 's5-overlay'; $('s8-intro').className = ''; }
 
   /* ---------- 地圖 ---------- */
+  function go(L) { LAYER = L; LEVELS = L === 5 ? L5 : L4; showMap(); }
   function showMap() {
-    stop(); S = null; screen('s8-map');
+    stop(); S = null; screen('s8-map'); $('s8-bg').src = pic('-map'); root.classList.toggle('s8-l4', LAYER === 4); $('s8-back1').textContent = LAYER === 5 ? '⬅ 第四層' : '⬅ 第三層';
     var box = $('s8-nodes'); box.innerHTML = '';
     LEVELS.forEach(function (l, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 's8-node' + (l.boss ? ' s8-bossnode' : '');
@@ -111,15 +122,15 @@
       b.innerHTML = '<span class="s8-tag">' + tag + '</span>';
       b.setAttribute('aria-label', '第' + l.n + '關' + (l.boss ? ' 魔王關' : '') + ' ' + (lock ? '未開放' : done ? '已完成' : '可挑戰'));
       b.addEventListener('click', function () {
-        if (lock) { SH().sfx('bad'); toast(worldOpen() ? '先完成第 ' + (l.n - 1) + ' 關，才能挑戰第 ' + l.n + ' 關喔！' : '先完成天空之島第三層，第四層才會開放喔！'); return; }
+        if (lock) { SH().sfx('bad'); toast(worldOpen() ? '先完成第 ' + (l.n - 1) + ' 關，才能挑戰第 ' + l.n + ' 關喔！' : '先完成天空之島' + (LAYER === 5 ? '第四層，第五層' : '第三層，第四層') + '才會開放喔！'); return; }
         tap(); gated(l);
       });
       box.appendChild(b);
     });
-    if (window.BraveSkyChest) window.BraveSkyChest.render(box, 4); // 地圖寶箱 ×1
+    if (window.BraveSkyChest) window.BraveSkyChest.render(box, LAYER); // 地圖寶箱
     var n = LEVELS.filter(function (l) { return Prog.isCleared(l.n); }).length;
-    $('s8-tip').textContent = '第四層進度 ' + n + ' / 7　' + (volcano() ? '裝好字母，發射火山大砲！' : '聽英文，射中正確的圖片！');
-    $('s8-next').classList.toggle('s8-show', n === 7); $('s8-next').firstChild.textContent = n === 7 && window.BraveMole ? '出發！' : '未開放';
+    $('s8-tip').textContent = CN[LAYER] + '進度 ' + n + ' / 9';
+    var on = LAYER === 4 ? layerOpen(5) : spaceOpen() && !!window.BraveMole; $('s8-next').classList.toggle('s8-show', on); $('s8-next').firstChild.textContent = on ? (LAYER === 4 ? '第五層 ➜' : '出發！') : '未開放'; $('s8-next').setAttribute('aria-label', LAYER === 4 ? '前往第五層' : '前往宇宙世界');
     var cur = box.querySelector('.s8-open') || box.querySelector('.s8-node');
     setTimeout(function () { try { cur.focus(); } catch (e) {} }, 60);
   }
@@ -132,7 +143,7 @@
   function begin(l) { if (window.BraveHunger && window.BraveHunger.block(function () { begin(l); })) return; // 夥伴餓了先餵飽
     var a = A(), H = SH().HP;
     if (H.get(STAGE).hp <= 0) H.restart(STAGE);
-    var foe = l.boss ? BOSS.id : window.BraveSky.foeFor(4, l.n); // 第 1／3／5 關本層新怪獸，第 2／4／6 關舊怪獸隨機
+    var foe = l.boss ? BOSS.id : LAYER === 5 ? window.BraveSky.foeFor(5, 2) : window.BraveSky.foeFor(4, l.n); // 第四層單數關是本層新怪獸、雙數關舊怪獸；第五層從天空之島 1～4 層的怪獸隨機
     S = { l: l, boss: !!l.boss, foe: foe };
     var me = S;
     if (S.boss) bossIntro().then(function () { if (me === S) fight(l); });
@@ -146,23 +157,23 @@
       how: l.n === 1,
       stage: STAGE, foe: S.foe, src: 'stage8', zone: 'sky4',
       foeImg: S.boss ? BOSS.img : null, foeName: S.boss ? '👑 大魔王 ' + BOSS.name : null, foeType: S.boss ? '魔王' : null,
-      foeHp: l.hp, questions: Math.ceil(l.hp / DMG), bg: DIR + 'sky4-battle.webp', // 預先刷淡＋壓暗的背景圖
-      label: S.boss ? '第四層・魔王關' : '第四層 第 ' + l.n + ' 關',
+      foeHp: l.hp, questions: Math.ceil(l.hp / DMG), bg: pic('-battle'), modes: l.modes, // 預先刷淡＋壓暗的背景圖；modes＝第五層輪流的遊戲
+      label: CN[LAYER] + (S.boss ? '・魔王關' : ' 第 ' + l.n + ' 關'),
       hit: S.boss ? BOSS_HIT : FOE_HIT, noCatch: !!S.boss && !(window.BraveGear && window.BraveGear.sword()), // 有寶劍可以收服魔王
       crystals: S.boss ? CRYSTALS.map(function (c) { return 'stage8/img/crystal_' + c + '.webp'; }) : null,
-      againLabel: l.n < 7 ? (l.n === 6 ? '挑戰魔王 👑' : '下一關 ➜') : '再挑戰一次',
+      againLabel: l.n < 9 ? (L5[l.n].boss && LAYER === 5 ? '挑戰魔王 👑' : '下一關 ➜') : '再挑戰一次',
       onWin: function (st, show) {
         S.results = st.results;
         var first = !Prog.isCleared(l.n);
         Prog.clear(l.n);
-        var unlocked = first && l.n < 7 ? l.n + 1 : null;
-        var info = { msg: unlocked ? '🔓 第四層第 ' + unlocked + ' 關開通了！' : l.boss ? '🎉 天空之島第四層全部完成！' : '' };
+        var unlocked = first && l.n < 9 ? l.n + 1 : null;
+        var info = { msg: unlocked ? '🔓 ' + CN[LAYER] + '第 ' + unlocked + ' 關開通了！' : l.n === 9 && Prog.allDone() ? '🎉 天空之島' + CN[LAYER] + '全部完成！' : '' };
         if (!(l.boss && !Prog.drawn())) return info;
         // 第一次打倒天空龍：三個寶箱抽一個
         show(false); open2();
         return chestDraw().then(function (p) { $('s8-result').className = 's5-overlay'; show(true); info.note = '🎁 寶箱禮物：' + p.text; return info; });
       },
-      onAgain: function () { if (l.n < 7) gated(LEVELS[l.n]); else gated(l); },
+      onAgain: function () { if (l.n < 9) gated(LEVELS[l.n]); else gated(l); },
       onMap: function () { keyQuiet = Date.now() + 400; open2(); showMap(); }
     });
   }
@@ -319,15 +330,15 @@
     try { n.focus(); } catch (er) {}
   }
 
-  function open() {
-    var a = A(); if (!a || !a.get() || !SH()) return;
-    if (!worldOpen()) { SH().sfx('bad'); toast('先完成天空之島第三層的七個關卡，第四層才會開放喔！'); return; }
+  function open(L) {
+    var a = A(); if (!a || !a.get() || !SH()) return; L = L === 4 || L === 5 ? L : LAYER;
+    if (!layerOpen(L)) { SH().sfx('bad'); toast(L === 5 ? '先完成天空之島第四層的九個關卡，第五層才會開放喔！' : '先完成天空之島第三層的七個關卡，第四層才會開放喔！'); return; }
     ['BraveSky', 'BraveSky2', 'BraveSky3'].forEach(function (k) { if (window[k] && window[k].close) window[k].close(); });
-    build(); isOpen = true; document.documentElement.classList.add('brave-overlay'); root.classList.add('s8-open'); fit(); showMap();
+    build(); isOpen = true; document.documentElement.classList.add('brave-overlay'); root.classList.add('s8-open'); fit(); go(L);
   }
   function close() { stop(); S = null; isOpen = false; document.documentElement.classList.remove('brave-overlay'); if (root) root.classList.remove('s8-open'); }
 
-  window.BraveSky4 = { open: open, close: close, levels: LEVELS, prizes: PRIZES, _prizePopup: function (p) { return prizePopup(p); }, chestIn: function (box, name, onGive) { return chestIn(box, name, onGive); }, allDone: function () { return Prog.allDone(); }, _state: function () { return S; }, _prog: Prog,
+  window.BraveSky4 = { open: open, close: close, levels: L4, levels5: L5, layer: function () { return LAYER; }, layerOpen: layerOpen, spaceOpen: spaceOpen, isOpen: function () { return isOpen; }, prizes: PRIZES, _prizePopup: function (p) { return prizePopup(p); }, chestIn: function (box, name, onGive) { return chestIn(box, name, onGive); }, allDone: function () { return Prog.allDone(4); }, _state: function () { return S; }, _prog: Prog,
     _begin: function (n) { begin(LEVELS[n - 1]); },
     // 測試用：在戰鬥畫面點對／錯的氣球（水晶）
     _answer: function (right) { var st = window.BraveStage4._debug.state(); if (!st || st.busy) return false; var key = st.qs[st.q].key;
@@ -337,7 +348,7 @@
   function route() {
     if (!/^#sky4$/i.test(location.hash) && window.BRAVE_PREVIEW_ROUTE !== 'sky4') return;
     var n = 0;
-    (function go() { var a = A(); if (a && a.get() && SH() && document.querySelector('.game-root')) { a.toMap(); setTimeout(open, 400); return; } if (++n < 300) setTimeout(go, 100); })();
+    (function go() { var a = A(); if (a && a.get() && SH() && document.querySelector('.game-root')) { a.toMap(); setTimeout(function () { open(4); }, 400); return; } if (++n < 300) setTimeout(go, 100); })();
   }
   route(); window.addEventListener('hashchange', route);
 })();
