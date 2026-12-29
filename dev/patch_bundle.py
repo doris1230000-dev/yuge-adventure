@@ -90,7 +90,7 @@ PATCHES = [
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css?v=2">'
 INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css?v=2"><link rel="stylesheet" href="stage6/stage6.css?v=2"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css?v=2"><link rel="stylesheet" href="worldmap/worldmap.css?v=2"><link rel="stylesheet" href="wordcard/wordcard.css?v=4"><link rel="stylesheet" href="skychest/skychest.css">'
 INJECT_BODY = '<script src="stage4/stage4.js?v=6"></script>'
-INJECT_BODY5 = '<script src="words/newwords.js?v=2"></script><script src="skychest/skychest.js?v=3"></script><script src="stage5/stage5.js?v=3"></script><script src="stage6/stage6.js?v=5"></script><script src="stage7/stage7.js?v=6"></script><script src="stage8/stage8.js?v=4"></script><script src="worldmap/worldmap.js?v=4"></script><script src="wordcard/wordcard.js?v=6"></script>'
+INJECT_BODY5 = '<script src="words/newwords.js?v=2"></script><script src="skychest/skychest.js?v=3"></script><script src="stage5/stage5.js?v=3"></script><script src="stage6/stage6.js?v=5"></script><script src="stage7/stage7.js?v=6"></script><script src="stage8/stage8.js?v=4"></script><script src="worldmap/worldmap.js?v=5"></script><script src="wordcard/wordcard.js?v=6"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
 # 家長測試專區（網址 /parent/）：地圖關卡全開放。
@@ -216,7 +216,7 @@ def main():
         k5 = '<link rel="stylesheet" href="stage8/stage8.css?v=2">'; b5 = '<script src="stage8/stage8.js?v=4"></script>'
         assert k5 in INJECT_HEAD5 and b5 in INJECT_BODY5
         INJECT_HEAD5 = INJECT_HEAD5.replace(k5, k5 + '<link rel="stylesheet" href="stage9/stage9.css?v=3">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js?v=6"></script>')
+        INJECT_BODY5 = INJECT_BODY5.replace(b5, b5 + '<script src="stage9/stage9.js?v=7"></script>')
     if '--dino' in sys.argv:  # 恐龍世界
         for name, old, new in DINO_PATCHES:
             o, n = esc(old), esc(new)
@@ -224,10 +224,10 @@ def main():
                 sys.exit('patch %s: expected 1 match, found %d' % (name, s.count(o)))
             s = s.replace(o, n)
             print('ok', name)
-        k6 = '<link rel="stylesheet" href="stage9/stage9.css?v=3">'; b6 = '<script src="stage9/stage9.js?v=6"></script>'
+        k6 = '<link rel="stylesheet" href="stage9/stage9.css?v=3">'; b6 = '<script src="stage9/stage9.js?v=7"></script>'
         assert k6 in INJECT_HEAD5 and b6 in INJECT_BODY5
-        INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css?v=6">')
-        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=11"></script>')
+        INJECT_HEAD5 = INJECT_HEAD5.replace(k6, k6 + '<link rel="stylesheet" href="stage10/stage10.css?v=7">')
+        INJECT_BODY5 = INJECT_BODY5.replace(b6, b6 + '<script src="stage10/stage10.js?v=12"></script>')
     if '--bpmf' in sys.argv:
         for name, old, new in BPMF_PATCHES:
             o, n = esc(old), esc(new)
@@ -236,7 +236,7 @@ def main():
             s = s.replace(o, n)
             print('ok', name)
         INJECT_HEAD5 += '<link rel="stylesheet" href="bpmf/bpmf.css?v=2"><link rel="stylesheet" href="evobig/evobig.css?v=2">'  # evobig 要排最後
-        INJECT_BODY5 += '<script src="bpmf/bpmf.js?v=7"></script>'
+        INJECT_BODY5 += '<script src="bpmf/bpmf.js?v=8"></script>'
     if '--keep' in sys.argv:
         for name, old, new in KEEP_PATCHES:
             o, n = esc(old), esc(new)
@@ -541,12 +541,28 @@ SEA_EVOS2 = [
  ('gold_seahorse', '金焰海龍馬皇', '金焰龍翼', '黃金漩渦', '長出龍翅膀的海龍馬皇，金色的水花像煙火一樣。'),
  ('star_angler', '星光魔燈皇', '星光巨牙', '超新星閃光', '全身鑲滿水晶的魔燈皇，燈光一閃就像星星爆炸。'),
 ]
+# 火星世界 12 隻新怪獸（圖由使用者提供；名字、屬性、數值、招式由 Claude 取，暫定；還沒有進化圖）
+MARS_MONS = [
+ ('red_beetle', '鑽鑽甲蟲', '岩石', 150, 25, '雙鑽突擊', '太陽能衝撞', '背著太陽能板的紅甲蟲，兩支小鑽頭可以挖開火星的岩石。'),
+ ('radar_fox', '雷達沙狐', '風', 130, 28, '風沙利爪', '雷達追蹤', '耳朵裝著雷達的小沙狐，再遠的聲音都聽得到。'),
+ ('rover_turtle', '基地車龜', '草', 165, 21, '車輪衝撞', '溫室守護', '背著小小火星基地的岩石龜，用四個輪子慢慢巡邏。'),
+ ('lava_miner', '熔岩小礦工', '火', 145, 27, '熔岩拳', '岩漿噴發', '戴著礦工帽的熔岩寶寶，黑黑的洞穴也不怕。'),
+ ('gold_pangolin', '黃金鑽甲獸', '岩石', 160, 23, '鑽頭突刺', '黃金鱗甲', '全身金色鱗片的穿山甲，尾巴掛著一盞小燈籠。'),
+ ('obsidian_cub', '黑曜小熊', '火', 150, 26, '黑曜爪擊', '熔岩怒吼', '身體像黑曜石的小熊，裂縫裡有暖暖的熔岩光。'),
+ ('crystal_gecko', '紫晶守宮', '水', 140, 26, '冰晶吐息', '紫晶閃光', '背上長滿水晶的守宮，喜歡趴在冰上曬星光。'),
+ ('comet_bunny', '彗星雪兔', '水', 135, 28, '彗星飛踢', '冰雪噴射', '背著噴射背包的雪兔，跑過去會留下亮亮的彗星尾巴。'),
+ ('nebula_cat', '星雲小貓', '電', 135, 28, '星光貓爪', '星雲旋轉', '身上像有整片星空的小貓，會輕輕飄在空中。'),
+ ('sprout_robot', '綠芽機器人', '草', 160, 22, '藤蔓揮擊', '綠芽治癒', '頭上長出小綠芽的機器人，最喜歡照顧花草。'),
+ ('solar_manta', '太陽飛魟', '風', 135, 28, '太陽風翼', '噴射滑翔', '翅膀會收集陽光的金色飛魟，在太空裡慢慢滑翔。'),
+ ('rocket_crab', '火箭紅蟹', '電', 145, 27, '火箭鉗擊', '電波干擾', '裝了火箭的機器螃蟹，一噴就能飛到軌道上。'),
+]
 DINO_PATCHES = [
-    ('dino-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in DINO_MONS + SEA_MONS] + [e[0] + '_evo' for e in DINO_EVOS + SEA_EVOS] + [e[0] + '_evo2' for e in DINO_EVOS2 + SEA_EVOS2])),
-    ('dino-data', 'kt={star_baby:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in DINO_MONS + SEA_MONS) + ''.join(_evo_entry(e) for e in DINO_EVOS + SEA_EVOS) + ''.join(_evo2_entry(e) for e in DINO_EVOS2 + SEA_EVOS2) + 'star_baby:{'),
+    ('dino-list', '"horndino","magicdragon",', '"horndino","magicdragon",' + ''.join('"%s",' % i for i in [m[0] for m in DINO_MONS + SEA_MONS + MARS_MONS] + [e[0] + '_evo' for e in DINO_EVOS + SEA_EVOS] + [e[0] + '_evo2' for e in DINO_EVOS2 + SEA_EVOS2])),
+    ('dino-data', 'kt={star_baby:{', 'kt={' + ''.join('%s:{id:"%s",n:"%s",t:"%s",fx:"%s",hp:%d,atk:%d,s:["%s","%s"],d:"%s"},' % (m[0], m[0], m[1], m[2], FX[m[2]], m[3], m[4], m[5], m[6], m[7]) for m in DINO_MONS + SEA_MONS + MARS_MONS) + ''.join(_evo_entry(e) for e in DINO_EVOS + SEA_EVOS) + ''.join(_evo2_entry(e) for e in DINO_EVOS2 + SEA_EVOS2) + 'star_baby:{'),
     ('boss-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in BOSS_MONS) + ')\\.png$/.test(p)?"gear/boss/"+p.slice(6,-4)+".webp":'),
     ('dino-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in DINO_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage10/mon/"+p.slice(6,-4)+".webp":'),
     ('sea-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in SEA_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage11/mon/"+p.slice(6,-4)+".webp":'),
+    ('mars-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in MARS_MONS) + ')\\.png$/.test(p)?"stage12/mon/"+p.slice(6,-4)+".webp":'),
 ]
 
 

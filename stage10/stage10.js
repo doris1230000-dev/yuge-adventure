@@ -15,7 +15,7 @@
   // 2026-12-29：恐龍世界第四層換成 9 關新地圖，新增第五層（9 關混合）；大魔王統一在第五層第 9 關。以下是原本的規則
   // 第四層第 7 關：大魔王（和宇宙龍同規則：體力 800、反擊 15、不能捕捉、第一次打倒抽寶箱），四種玩法輪流出現
   // 使用者 2026-12-29：天空之島第三層以後，前 4 關多 1 題、後面的關多 2 題（海底魔王 9 題，其他魔王不變）
-  var PER = { run: 100, bridge: 150, raft: 150, neck: 150, dash: 150, fish: 150, ball: 100, eel: 150, ink: 100, drop: 100, flip: 150 }; // 一題的傷害
+  var PER = { run: 100, bridge: 150, raft: 150, neck: 150, dash: 150, fish: 150, ball: 100, eel: 150, ink: 100, drop: 100, flip: 150, cannon: 100 }; // 一題的傷害
   var DINO_MIX = [['run', 'bridge'], ['raft', 'neck'], ['flip', 'run'], ['bridge', 'raft'], ['neck', 'drop'], ['run', 'raft'], ['bridge', 'neck'], ['flip', 'raft'], ['run', 'bridge', 'raft', 'neck', 'flip']];
   function count(L, w) { w = w || W; return w === WORLDS.dino && L < 4 ? 7 : w.count; }
   function mixOf(l) { return W.mix && LAYER === W.layers ? W.mix[l.n - 1] : null; } // 混合層：這一關輪流的遊戲
@@ -37,9 +37,22 @@
     4: { nodes: [[311, 241], [359, 505], [532, 671], [596, 271], [713, 461], [880, 643], [934, 269], [1070, 465], [1253, 671]], gate: [1228, 73, 165, 215], chest: [718, 588], bp: [[193, 618], [1058, 618]], wm: 1010 },
     5: { nodes: [[312, 257], [309, 509], [540, 668], [588, 306], [720, 468], [875, 639], [904, 279], [1049, 444], [1255, 668]], gate: [1218, 113, 165, 230], chest: [718, 618], bp: [[188, 658], [1058, 598]], wm: 1010 }
   };
+  // 火星世界：和海底一樣的放法（原圖 1344×756、切掉最上面 8，放在上方）
+  var MARS_MAPS = {
+    1: { nodes: [[247, 377], [363, 488], [463, 644], [597, 332], [669, 518], [797, 667], [887, 333], [1054, 577], [1129, 368]], gate: [1248, 182, 200, 270], chest: [978, 682], bp: [[188, 632], [1308, 642]], wm: 1190 },
+    2: { nodes: [[264, 390], [283, 625], [458, 483], [623, 419], [632, 700], [829, 665], [900, 416], [1096, 625], [1142, 419]], gate: [1288, 242, 170, 240], chest: [398, 682], bp: [[180, 528], [1318, 612]], wm: 1190 },
+    3: { nodes: [[291, 631], [417, 472], [568, 679], [627, 373], [772, 520], [848, 678], [874, 378], [1115, 578], [1117, 368]], gate: [1258, 202, 170, 230], chest: [998, 682], bp: [[188, 462], [1358, 632]], wm: 1190 },
+    4: { nodes: [[250, 468], [408, 611], [510, 354], [631, 569], [796, 462], [763, 331], [983, 342], [965, 575], [1318, 634]], gate: [1188, 92, 240, 280], chest: [1128, 692], bp: [[188, 632], [1113, 202]], wm: 1190 },
+    5: { nodes: [[259, 379], [259, 587], [441, 416], [539, 648], [675, 323], [787, 502], [983, 341], [988, 643], [1238, 631]], gate: [1168, 87, 260, 320], chest: [1398, 552], bp: [[378, 552], [828, 192]], wm: 1190, sign: ['恐龍世界入口', 1286, 119, 12] }
+  };
+  var MARS_MIX = [['cannon', 'bridge'], ['eel', 'drop'], ['flip', 'cannon'], ['bridge', 'eel'], ['drop', 'flip'], ['cannon', 'eel'], ['bridge', 'drop'], ['flip', 'eel'], ['cannon', 'bridge', 'eel', 'drop', 'flip']];
   var WORLDS = {
+    // 2026-12-29 使用者：宇宙世界之後改去火星世界（再接恐龍世界）。玩法先用以前的遊戲；魔王先用黑曜小熊代替，等正式圖
+    mars: { id: 'mars', name: '火星世界', icon: '🌋', dir: 'stage12/img/', layers: 5, count: 9, mix: MARS_MIX, stage: 12, src: 'stage12', hps: HPS, maps: MARS_MAPS, modes: ['cannon', 'bridge', 'eel', 'drop'], games: ['', '火星火山大砲', '修太空橋', '能量塔接電', '隕石字母', '混合・魔王火星王'],
+      before: { id: 'space', layers: 5, count: 9, name: '宇宙世界' }, next: '恐龍世界',
+      boss: { id: 'obsidian_cub', name: '火星王', img: 'stage12/img/boss.webp', say: '想通過火星，沒那麼簡單！' } },
     dino: { id: 'dino', name: '恐龍世界', icon: '🦖', dir: DIR, layers: 5, count: 9, mix: DINO_MIX, stage: 10, src: 'stage10', hps: HPS, maps: MAPS, modes: ['run', 'bridge', 'raft', 'neck'], games: ['', '恐龍快跑', '修吊橋', '恐龍漂流', '長頸龍吃果子', '混合・魔王紫金龍帝'],
-      before: { id: 'space', layers: 5, count: 9, name: '宇宙世界' }, next: '海底世界',
+      next: '海底世界',
       boss: { id: 'dino_boss', name: '紫金龍帝', img: DIR + 'boss.webp', say: '想吃我的恐龍蛋糕？', voice: 'stage10/audio/boss_zh.mp3' } },
     // 一層一種（使用者 2026-12-29 選定），魔王五種輪流
     sea: { id: 'sea', bossHp: 1200, name: '海底世界', icon: '🌊', dir: 'stage11/img/', layers: 5, count: 9, stage: 11, src: 'stage11', hps: SEA_HPS, maps: SEA_MAPS, modes: ['dash', 'fish', 'ball', 'eel', 'ink'], games: ['', '海豚大逃亡', '釣字母魚', '海豹頂球', '電鰻接電', '章魚噴墨・魔王'],
@@ -47,7 +60,7 @@
   };
   // 測試網址把海底的圖併在 gift.js（檔案數上限）；正式版直接用圖檔
   function seaImg(p) { return window.BRAVE_ART && window.BRAVE_ART[p] || p; }
-  WORLDS.sea.before = WORLDS.dino; var W = WORLDS.dino;
+  WORLDS.sea.before = WORLDS.dino; WORLDS.dino.before = WORLDS.mars; WORLDS.mars.after = WORLDS.dino; WORLDS.dino.after = WORLDS.sea; var W = WORLDS.dino;
   function eachMap(f) { for (var k in WORLDS) for (var L in WORLDS[k].maps) f(k + L, WORLDS[k].maps[L]); }
   eachMap(function (id, m) { window.BraveSkyChest.spots[id] = [[id + 'a', m.chest[0], m.chest[1]]]; });
   function bpSpots() { var B = window.BraveBpmf; if (B) eachMap(function (id, m) { B.spots[id] = m.bp.map(function (c, i) { return [id + '-' + 'ab'.charAt(i), c[0], c[1]]; }); }); }
@@ -57,10 +70,11 @@
     var d = null, d4 = k === 'bpmf-dino4-v1'; try { d = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) {} if (!d || !d.stars) return { v: d4 ? 2 : 1, stars: {} };
     if (d4 && d.v !== 2) { d.v = 2; if (d.stars[7]) d.old = true; try { localStorage.setItem(k, JSON.stringify(d)); } catch (e) {} } return d;
   }
-  function nextOpen() { return done(LAYER, W) || W === WORLDS.dino && !!read(key(4, W)).old; }
+  function nextOpen() { return done(LAYER, W) || W === WORLDS.dino && !!read(key(4, W)).old || W === WORLDS.mars && window.BraveMole.dinoOld(); } // 舊玩家已經開放的世界不會鎖回去
   function save(d) { try { localStorage.setItem(key(LAYER), JSON.stringify(d)); } catch (e) {} }
   function done(L, w) { var t = read(key(L, w)).stars; for (var n = 1; n <= count(L, w); n++) if (!t[n]) return false; return true; }
-  function layerOpen(L, w) { w = w || W; return !!window.BRAVE_UNLOCK_ALL || (L === 1 ? (w === WORLDS.dino ? window.BraveMole.dinoOpen() : done(w.before.layers, w.before) || !!read(key(4, w.before)).old) : done(L - 1, w)); }
+  function layerOpen(L, w) { w = w || W; return !!window.BRAVE_UNLOCK_ALL || (L === 1 ? (w === WORLDS.mars ? window.BraveMole.marsOpen() : w === WORLDS.dino ? window.BraveMole.dinoOld() || done(5, WORLDS.mars) : done(w.before.layers, w.before) || !!read(key(4, w.before)).old) : done(L - 1, w)); }
+  function topLayer(w) { for (var L = w.layers; L > 1; L--) if (layerOpen(L, w)) return L; return 1; }
   function isLocked(n) { return !window.BRAVE_UNLOCK_ALL && n > 1 && !read(key(LAYER)).stars[n - 1]; }
   function $(id) { return document.getElementById(id); }
   function img(p) { return SH().img(p); }
@@ -86,11 +100,11 @@
     $('dn-play').addEventListener('pointerdown', function (e) { if (S && !e.target.closest('#dn-say,#dn-potion,#dn-back')) { S.keys = false; act(e); } });
     $('dn-potion').addEventListener('click', drink);
     $('dn-back').addEventListener('click', function () { SH().sfx('tap'); showMap(); });
-    $('dn-prev').addEventListener('click', function () { SH().sfx('tap'); if (LAYER > 1) { LAYER--; return showMap(); } if (W === WORLDS.sea) return go(layerOpen(5, WORLDS.dino) ? 5 : 4, WORLDS.dino); close(); window.BraveMole.open(window.BraveMole.layerOpen(5) ? 5 : 4); });
+    $('dn-prev').addEventListener('click', function () { SH().sfx('tap'); if (LAYER > 1) { LAYER--; return showMap(); } if (W !== WORLDS.mars) return go(topLayer(W.before), W.before); close(); window.BraveMole.open(window.BraveMole.layerOpen(5) ? 5 : 4); });
     $('dn-wm').addEventListener('click', function () { window.BraveWorldMap.open(); });
     $('dn-next').addEventListener('click', function () {
       SH().sfx('tap');
-      if (LAYER === W.layers) { if (!window.BRAVE_UNLOCK_ALL && !nextOpen()) { SH().sfx('bad'); return A().toast('先完成' + CN[LAYER] + '的' + NUM[count(LAYER)] + '個關卡，才能前往' + W.next + '喔！'); } if (W === WORLDS.dino) return go(1, WORLDS.sea); return A().toast(W.next + '還在準備中，敬請期待！'); }
+      if (LAYER === W.layers) { if (!window.BRAVE_UNLOCK_ALL && !nextOpen()) { SH().sfx('bad'); return A().toast('先完成' + CN[LAYER] + '的' + NUM[count(LAYER)] + '個關卡，才能前往' + W.next + '喔！'); } if (W.after) return go(1, W.after); return A().toast(W.next + '還在準備中，敬請期待！'); }
       if (!layerOpen(LAYER + 1)) { SH().sfx('bad'); return A().toast('先完成' + CN[LAYER] + '的' + NUM[count(LAYER)] + '個關卡，才能前往' + CN[LAYER + 1] + '喔！'); }
       LAYER++; showMap();
     });
@@ -106,8 +120,8 @@
   function showMap() {
     if (EXT) { var x = EXT; leave(); return x.onMap && x.onMap(); }
     SH().Voice.stop(); S = null; screen('dn-map'); var M = W.maps[LAYER], g = $('dn-next').style, st = read(key(LAYER)).stars, box = $('dn-nodes'), n = 0;
-    root.setAttribute('aria-label', W.name); root.classList.toggle('dn-sea', W === WORLDS.sea); root.classList.toggle('dn-nine', W === WORLDS.dino && LAYER > 3); $('dn-bg').src = seaImg(W.dir + 'map' + LAYER + '.webp'); ['left', 'top', 'width', 'height'].forEach(function (k, i) { g[k] = M.gate[i] + 'px'; }); $('dn-wm').style.left = M.wm + 'px';
-    $('dn-next').setAttribute('aria-label', LAYER < W.layers ? '前往' + W.name + CN[LAYER + 1] : W.next + '入口'); $('dn-prev').textContent = '⬅ ' + (LAYER > 1 ? W.name + CN[LAYER - 1] : W.before.name + CN[W.before.layers]);
+    root.setAttribute('aria-label', W.name); root.classList.toggle('dn-sea', W === WORLDS.sea || W === WORLDS.mars); root.classList.toggle('dn-mars', W === WORLDS.mars); root.classList.toggle('dn-names', W === WORLDS.mars && LAYER > 3); root.classList.toggle('dn-nine', W === WORLDS.dino && LAYER > 3); $('dn-bg').src = seaImg(W.dir + 'map' + LAYER + '.webp'); ['left', 'top', 'width', 'height'].forEach(function (k, i) { g[k] = M.gate[i] + 'px'; }); $('dn-wm').style.left = M.wm + 'px';
+    $('dn-next').setAttribute('aria-label', LAYER < W.layers ? '前往' + W.name + CN[LAYER + 1] : W.next + '入口'); $('dn-prev').textContent = '⬅ ' + (LAYER > 1 ? W.name + CN[LAYER - 1] : W.before.name + CN[W === WORLDS.mars ? 5 : topLayer(W.before)]);
     box.innerHTML = '';
     M.nodes.forEach(function (p, i) {
       var l = level(i + 1), b = document.createElement('button'), lock = isLocked(l.n), got = st[l.n] || 0; if (got) n++;
@@ -116,6 +130,7 @@
       b.addEventListener('click', function () { if (lock) { SH().sfx('bad'); A().toast('先完成 ' + LAYER + '-' + (l.n - 1) + '，才能挑戰 ' + LAYER + '-' + l.n + ' 喔！'); return; } SH().sfxUnlock(); SH().sfx('tap'); gated(l); });
       box.appendChild(b);
     });
+    if (M.sign) { var sg = document.createElement('div'); sg.className = 'dn-sign'; sg.textContent = M.sign[0]; sg.style.cssText = 'left:' + M.sign[1] + 'px;top:' + M.sign[2] + 'px;transform:translate(-50%,-50%) rotate(' + M.sign[3] + 'deg)'; box.appendChild(sg); } // 圖上寫的是還沒做的世界，先蓋上目前的
     window.BraveSkyChest.render(box, W.id + LAYER); // 一般寶箱 ×1、注音寶箱 ×2
     $('dn-tip').textContent = W.name + CN[LAYER] + '進度 ' + n + ' / ' + count(LAYER); focus(box.querySelector('.s9-open') || box.firstChild);
   }
@@ -154,10 +169,13 @@
   // 海底世界 12 隻：第一、二層各 3 隻，第三～五層各 2 隻
   var SEA_NEW = { 1: ['crown_crab', 'castle_turtle', 'rainbow_seabird'], 2: ['gold_seahorse', 'glow_manta', 'ice_narwhal'], 3: ['armor_shark', 'gem_nautilus'], 4: ['flame_lobster', 'crystal_axolotl'], 5: ['star_angler', 'tide_dragon'] };
   var SEAS = [1, 2, 3, 4, 5].reduce(function (a, L) { return a.concat(SEA_NEW[L]); }, []);
-  DINOS.concat(SEAS).forEach(function (id) { var b = window.BraveEvolve && window.BraveEvolve.bases; if (b && b.indexOf(id) < 0) b.push(id); }); // 收服 5 隻可進化
+  // 火星世界 12 隻：第一、二層各 3 隻，第三～五層各 2 隻（照地圖的樣子分）
+  var MARS_NEW = { 1: ['red_beetle', 'radar_fox', 'rover_turtle'], 2: ['lava_miner', 'gold_pangolin', 'obsidian_cub'], 3: ['crystal_gecko', 'comet_bunny'], 4: ['nebula_cat', 'sprout_robot'], 5: ['solar_manta', 'rocket_crab'] };
+  var MARSES = [1, 2, 3, 4, 5].reduce(function (a, L) { return a.concat(MARS_NEW[L]); }, []);
+  DINOS.concat(SEAS, MARSES).forEach(function (id) { var b = window.BraveEvolve && window.BraveEvolve.bases; if (b && b.indexOf(id) < 0) b.push(id); }); // 收服 5 隻可進化
   function foeFor(L, n) {
-    // 海底：1、3、5、7 關輪流出新怪獸，第 9 關從這層的新怪獸抽，雙數關是舊怪獸
-    if (W === WORLDS.sea) { var l = SEA_NEW[L]; return n % 2 ? l[n < 9 ? (n - 1) / 2 % l.length : Math.floor(Math.random() * l.length)] : window.BraveSky.foeFor(12 + L, n); }
+    // 海底、火星：1、3、5、7 關輪流出新怪獸，第 9 關從這層的新怪獸抽，雙數關是舊怪獸
+    if (W !== WORLDS.dino) { var l = (W === WORLDS.mars ? MARS_NEW : SEA_NEW)[L]; return n % 2 ? l[n < 9 ? (n - 1) / 2 % l.length : Math.floor(Math.random() * l.length)] : window.BraveSky.foeFor((W === WORLDS.mars ? 8 : 12) + L, n); }
     if (L === 5 && n % 2) return DINOS[Math.floor(Math.random() * DINOS.length)]; // 第五層單數關：前四層的恐龍隨機
     if (n % 2) return DINO_NEW[L][n < 7 ? (n - 1) / 2 : Math.floor(Math.random() * 3)];
     return window.BraveSky.foeFor(8 + Math.min(L, 4), n); // skyNew 沒有登記恐龍，所以只會抽到舊怪獸
@@ -169,8 +187,8 @@
     $('dn-pbg').src = EXT ? EXT.bg : seaImg(W.dir + 'battle.webp'); root.classList.toggle('dn-sea', !EXT && W === WORLDS.sea);
     if (a.kt[foe] && !(window.BraveGear && window.BraveGear.boss(foe))) { var seen = Object.assign({}, s.seen); seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen })); }
     $('dn-me-img').src = $('dn-hero-img').src = img('/game/' + s.lead + '.png'); $('dn-me-name').textContent = a.kt[s.lead].n + '  Lv.' + a.Kt(s.mons[s.lead] || 0);
-    $('dn-foe-img').src = l.boss ? W.boss.img : EXT && EXT.foeImg || img('/game/' + foe + '.png'); $('dn-foe-name').textContent = EXT ? EXT.label + '　' + (EXT.foeName || '野生 ' + a.kt[foe].n) : LAYER + '-' + l.n + (l.boss ? '　👑 大魔王 ' + W.boss.name : '　野生 ' + a.kt[foe].n); $('dn-hero').className = ''; foeCls('');
-    $('dn-text').textContent = '準備好了嗎？'; $('dn-game').innerHTML = ''; hud(); msg(l.boss ? ((mixOf(l) || W.modes).length === 5 ? '五' : '四') + '種玩法輪流來，準備好！' : GAMES[modeOf(l, 0)].how); wait(1900).then(function () { if (me === S) ask(); });
+    $('dn-foe-img').src = l.boss ? seaImg(W.boss.img) : EXT && EXT.foeImg || img('/game/' + foe + '.png'); $('dn-foe-name').textContent = EXT ? EXT.label + '　' + (EXT.foeName || '野生 ' + a.kt[foe].n) : LAYER + '-' + l.n + (l.boss ? '　👑 大魔王 ' + W.boss.name : '　野生 ' + a.kt[foe].n); $('dn-hero').className = ''; foeCls('');
+    $('dn-text').textContent = '準備好了嗎？'; $('dn-game').innerHTML = ''; hud(); msg(l.boss ? ((mixOf(l) || W.modes).length === 5 ? '五' : '四') + '種玩法輪流來，準備好！' : game(modeOf(l, 0)).how); wait(1900).then(function () { if (me === S) ask(); });
   }
   function draw() { if (!S.list.length) S.list = window.BraveWordRule.deck(words(), SH().shuffle); return S.list.pop(); }
   var ALIKE = [['cup', 'water', 'milk', 'juice'], ['shoes', 'socks']].concat(window.BraveWordRule.alike); // 太像的圖片不同時出現
@@ -181,7 +199,7 @@
   function find(w) { S.w = w; $('dn-text').innerHTML = em(w); }
   // 一層一種；魔王每題換
   function modeOf(l, q) { return EXT ? (EXT.modes ? EXT.modes[q % EXT.modes.length] : 'cannon') : mixOf(l) ? mixOf(l)[q % mixOf(l).length] : W.modes[l.boss ? q % W.modes.length : LAYER - 1]; }
-  function ask() { var m = modeOf(S.l, S.q++); S.wrongNow = 0; S.busy = true; S.mode = m; $('dn-game').className = 'dn-' + m; $('dn-play').setAttribute('data-m', m); if (S.l.boss || !EXT && mixOf(S.l) || EXT && EXT.modes) { foeCls(''); msg(GAMES[m].how); } GAMES[m].ask(S.l.n); }
+  function ask() { var m = modeOf(S.l, S.q++); S.wrongNow = 0; S.busy = true; S.mode = m; $('dn-game').className = 'dn-' + m + (onMars() ? ' dn-mk' : ''); $('dn-play').setAttribute('data-m', m); if (S.l.boss || !EXT && mixOf(S.l) || EXT && EXT.modes) { foeCls(''); msg(game(m).how); } GAMES[m].ask(S.l.n); }
   // 唸完題目才能作答
   function ready() { var me = S; say(); return wait(900).then(function () { if (me !== S) return; S.busy = false; focusCard(); }); }
   function cards() { return [].slice.call($('dn-game').querySelectorAll('.dn-pick:not(:disabled)')); }
@@ -294,7 +312,7 @@
   function askCannon() {
     S.w = abcWord(7); S.at = 0; S.words = 1; S.t = 0; S.full = 0; S.hold = false; S.lift = null; spell();
     var pool = 'abcdefghijklmnopqrstuvwxyz'.split('').filter(function (c) { return S.w.label.indexOf(c) < 0; }), ls = SH().shuffle(S.w.label.split('').concat(SH().shuffle(pool).slice(0, EXTRA))), L = ls.length, gap = Math.min(128, Math.floor(1000 / L)), size = S.size = gap - 12; // 混進 3 個用不到的字母
-    $('dn-game').innerHTML = '<div id="dn-vol">' + art('volcano') + '</div><div id="dn-mouth"></div><div id="dn-balls" style="--s:' + size + 'px;--fs:' + Math.round(size * .64) + 'px">' + ls.map(function (c, i) { return '<button type="button" class="dn-pick dn-e' + i % 4 + '" aria-label="字母 ' + c + '" style="left:' + (700 + (i - (L - 1) / 2) * gap - size / 2) + 'px">' + c + '</button>'; }).join('') + '</div><div id="dn-power"><i></i><u></u></div>';
+    $('dn-game').innerHTML = '<div id="dn-vol">' + (onMars() ? '<img src="' + seaImg('stage12/img/volcano.webp') + '" alt="">' : art('volcano')) + '</div><div id="dn-mouth"></div><div id="dn-balls" style="--s:' + size + 'px;--fs:' + Math.round(size * .64) + 'px">' + ls.map(function (c, i) { return '<button type="button" class="dn-pick dn-e' + i % 4 + '" aria-label="字母 ' + c + '" style="left:' + (700 + (i - (L - 1) / 2) * gap - size / 2) + 'px">' + c + '</button>'; }).join('') + '</div><div id="dn-power"><i></i><u></u></div>';
     [].forEach.call($('dn-balls').children, function (b) { b._k = b.textContent; bindBall(b); }); S.ans = S.w.label[0];
     $('dn-vol').addEventListener('click', function () { if (S && S.lift) drop(S.lift); }); // 先點字母、再點火山也可以
     ready(); loop($('dn-vol'), function (dt) { if (S.full !== 1) return; S.t += dt; var u = S.t / 1.5 % 2; S.p = u > 1 ? 2 - u : u; put($('dn-power').lastChild, 0, -S.p * 330); });
@@ -426,6 +444,7 @@
   /* ==================== 海底世界四種玩法（試玩版；圖暫時用 SVG 畫） ==================== */
   var heroImg = function () { return img(window.BraveGear ? window.BraveGear.hero() : '/game/' + (A().get().hero || 'boy') + '.png'); };
   var DOLPHIN = '<svg viewBox="0 0 260 150"><path d="M14 92C2 78 2 58 10 48c10 4 20 12 26 24 30-34 78-48 122-38 26 6 46 20 58 38l32 8c6 2 6 9 0 11l-34 8c-34 26-84 34-128 20-18-6-34-16-46-28-8 14-18 24-30 28-4-8-2-20 4-27z" fill="#4aa8e0" stroke="#1d5a8a" stroke-width="5"/><path d="M118 34c4-18 18-28 36-30-4 12-2 24 6 34z" fill="#3a8fc8" stroke="#1d5a8a" stroke-width="5"/><path d="M76 108c40 14 88 12 138-14-20 30-84 46-138 14z" fill="#e8f7ff"/><path d="M124 104c-4 18-18 30-36 32 0-16 6-28 18-36z" fill="#3a8fc8" stroke="#1d5a8a" stroke-width="5"/><circle cx="192" cy="68" r="9" fill="#16324a"/><circle cx="195" cy="65" r="3.4" fill="#fff"/><path d="M206 88c8 2 18 0 28-4" fill="none" stroke="#1d5a8a" stroke-width="4" stroke-linecap="round"/><circle cx="182" cy="86" r="8" fill="#ff9fb4" opacity=".7"/></svg>';
+  var BOLT = '<svg x="-70" y="-62" width="140" height="124" viewBox="0 0 140 124"><circle cx="70" cy="62" r="54" fill="#1c3a5a" stroke="#6ff0ff" stroke-width="8"/><path d="M80 18L42 70h24l-8 38 42-54H74z" fill="#ffe04a" stroke="#c87a10" stroke-width="5" stroke-linejoin="round"/></svg>';
   var EEL = '<svg x="-105" y="-46" width="210" height="92" viewBox="0 0 210 92"><path d="M14 58c24-34 44-34 64-10s42 26 62 2 34-24 46-18" fill="none" stroke="#1d5a4a" stroke-width="36" stroke-linecap="round"/><path d="M14 58c24-34 44-34 64-10s42 26 62 2 34-24 46-18" fill="none" stroke="#3fc09a" stroke-width="26" stroke-linecap="round"/><path d="M22 54c20-24 36-22 52-2s46 32 70 4" fill="none" stroke="#ffe04a" stroke-width="6" stroke-dasharray="14 12" stroke-linecap="round"/><circle cx="184" cy="29" r="5" fill="#16324a"/><path d="M182 41c6 2 10 1 14-2" fill="none" stroke="#1d5a4a" stroke-width="4" stroke-linecap="round"/></svg>';
   var FISHC = [['#ffb347', '#c96a10'], ['#ff8fa8', '#c23a5e'], ['#8fe07a', '#3d8f2c'], ['#b9a2ff', '#6448c0']];
   function fishSvg(i) { var c = FISHC[i % 4]; return '<svg viewBox="0 0 190 130"><path d="M136 64l42-38c10 24 10 52 0 78z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="6" stroke-linejoin="round"/><path d="M62 18c14-16 36-16 50-2l-8 18z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="6" stroke-linejoin="round"/><ellipse cx="78" cy="66" rx="70" ry="50" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="6"/><circle cx="82" cy="66" r="37" fill="#fffdf4"/><circle cx="28" cy="54" r="7" fill="#16324a"/><path d="M14 80c6 6 12 7 18 5" fill="none" stroke="' + c[1] + '" stroke-width="5" stroke-linecap="round"/></svg>'; }
@@ -558,7 +577,7 @@
   }
   function link(e) {
     if (!free() || e.disabled) return; heard(null); if (e._k !== S.ans) { return no(e, '不是這個喔！再聽一次'); }
-    var p = S.pic; e.disabled = p.disabled = true; e.classList.add('dn-ok'); p.classList.add('dn-ok'); $('dn-wire').insertAdjacentHTML('beforeend', wire(p, 815, ROWY[e._r] + 86) + '<g class="dn-eel" style="transform:translate(' + 688 + 'px,' + ((ROWY[p._r] + ROWY[e._r]) / 2 + 86) + 'px)">' + EEL + '</g>'); SH().sfx('pop'); good('通電了！'); say(); S.left--; S.busy = true;
+    var p = S.pic; e.disabled = p.disabled = true; e.classList.add('dn-ok'); p.classList.add('dn-ok'); $('dn-wire').insertAdjacentHTML('beforeend', wire(p, 815, ROWY[e._r] + 86) + '<g class="dn-eel" style="transform:translate(' + 688 + 'px,' + ((ROWY[p._r] + ROWY[e._r]) / 2 + 86) + 'px)">' + (onMars() ? BOLT : EEL) + '</g>'); SH().sfx('pop'); good('通電了！'); say(); S.left--; S.busy = true;
     if (S.left) return after(1000, function () { S.wrongNow = 0; choose(S.ep.filter(function (x) { return !x.disabled; })[0]); S.busy = false; if (S.keys) focusCard(); });
     after(900, function () { $('dn-game').classList.add('dn-zap'); SH().sfx('combo'); msg('全部通電，放電攻擊！'); after(700, function () { strike(3); }); });
   }
@@ -586,9 +605,19 @@
     raft: { ask: askRaft, name: '恐龍漂流', how: '照著上面的單字，左右移動吃字母！', d: [['🔤', '看上面亮的字母'], ['↔️', '左右換河道去吃'], ['🪨', '小心石頭！']] },
     neck: { ask: askNeck, name: '長頸龍吃果子', how: '照著單字點字母，幫牠長高！', d: [['🔤', '看上面亮的字母'], ['👆', '點一樣的字母'], ['🍎', '長高吃到果子！']] }
   };
+  // 火星世界：同樣的玩法，換成火星的樣子（使用者 2026-12-29）；外觀在 stage10.css 的 .dn-mk
+  var MARS_LOOK = {
+    cannon: { name: '火星火山大砲', how: '把字母拖進火星火山，轟出去！' },
+    bridge: { name: '修太空橋', how: '照著正確的單字，補上字母，修好熔岩上的太空橋！', d: [['🔤', '和正確的單字比一比'], ['👆', '選少掉的字母'], ['🚀', '修好就過橋攻擊！']] },
+    eel: { voice: null, name: '能量塔接電', how: '把圖片和單字接起來，讓能量塔通電！', d: [['🔊', '聽英文，看亮的圖片'], ['👆', '點單字聽聲音，再點一下接上'], ['⚡', '三條都接好就放電！']] },
+    drop: { name: '隕石字母', how: '照順序點中掉下來的隕石，拼出單字！', d: [['🔤', '看上面亮的字母'], ['☄️', '點對的隕石'], ['💥', '拼好就攻擊！']] },
+    flip: { name: '星門翻翻樂', how: '翻出兩張一樣的卡片，打開星門！' }
+  };
+  function onMars() { return !EXT && W === WORLDS.mars; }
+  function game(m) { return onMars() && MARS_LOOK[m] ? Object.assign({}, GAMES[m], MARS_LOOK[m]) : GAMES[m]; }
   // 每層第 1 關：先看三格玩法圖
   function howTo(l) {
-    var o = GAMES[modeOf(l, 0)], b = $('dn-how'); b.innerHTML = '<div class="s9-howcard"><h2>' + o.name + '怎麼玩？</h2><div class="s9-demo">' + o.d.map(function (x, i) { return '<div><b>' + (i + 1) + '</b>' + x[0] + '<span>' + x[1] + '</span></div>'; }).join('<i>➜</i>') + '</div><div class="s9-howrow">' + (o.voice ? '<button class="s5-btn s5-sub" id="dn-how-say" type="button">🔊 再聽一次</button>' : '') + '<button class="s5-btn s5-go" id="dn-how-go" type="button">我會了，開始！</button></div></div>';
+    var o = game(modeOf(l, 0)), b = $('dn-how'); b.innerHTML = '<div class="s9-howcard"><h2>' + o.name + '怎麼玩？</h2><div class="s9-demo">' + o.d.map(function (x, i) { return '<div><b>' + (i + 1) + '</b>' + x[0] + '<span>' + x[1] + '</span></div>'; }).join('<i>➜</i>') + '</div><div class="s9-howrow">' + (o.voice ? '<button class="s5-btn s5-sub" id="dn-how-say" type="button">🔊 再聽一次</button>' : '') + '<button class="s5-btn s5-go" id="dn-how-go" type="button">我會了，開始！</button></div></div>';
     b.className = 's5-overlay s5-show'; $('dn-how-go').addEventListener('click', function () { SH().Voice.stop(); SH().sfxUnlock(); SH().sfx('tap'); b.className = 's5-overlay'; begin(l); }); focus($('dn-how-go'));
     function talk() { SH().Voice.play(o.voice); } if (o.voice) { $('dn-how-say').addEventListener('click', function () { SH().sfxUnlock(); talk(); }); talk(); } // 使用者自己錄的中文說明
   }
@@ -697,7 +726,7 @@
       var row = $('wm-' + w.id); row.innerHTML = '';
       Object.keys(w.maps).map(Number).forEach(function (L) {
         var ok = layerOpen(L, w), here = isOpen && W === w && LAYER === L, why = L === 1 ? '先完成' + w.before.name + CN[w.before.layers] : '先完成' + CN[L - 1] + '的' + NUM[count(L - 1, w)] + '個關卡', b = document.createElement('button');
-        b.type = 'button'; b.className = 'wm-item wm-dino' + (w === WORLDS.sea ? ' wm-sea' : '') + (ok ? '' : ' wm-lock') + (here ? ' wm-here' : ''); b.innerHTML = (ok ? '' : '🔒 ') + w.name + ' ' + CN[L] + '<small>' + (!ok ? why : here ? '目前位置' : w.games[L]) + '</small>';
+        b.type = 'button'; b.className = 'wm-item wm-dino' + (w === WORLDS.dino ? '' : ' wm-' + w.id) + (ok ? '' : ' wm-lock') + (here ? ' wm-here' : ''); b.innerHTML = (ok ? '' : '🔒 ') + w.name + ' ' + CN[L] + '<small>' + (!ok ? why : here ? '目前位置' : w.games[L]) + '</small>';
         b.addEventListener('click', function () {
           if (!ok) { SH().sfx('bad'); A().toast(why); return; } SH().sfx('tap'); window.BraveWorldMap.close();
           if (window.BraveStage4 && window.BraveStage4.close) window.BraveStage4.close();
@@ -709,9 +738,10 @@
     new MutationObserver(fill).observe(sky, { childList: true });
   }
   window.BraveDino = { homes: DINO_NEW, _seaOpen: function () { return layerOpen(1, WORLDS.sea); }, layerOpen: function (L) { return layerOpen(L, WORLDS.dino); }, _levels: function (L) { var a = LAYER, b = W, r = []; LAYER = L; W = WORLDS.dino; for (var n = 1; n <= count(L); n++) r.push(level(n)); LAYER = a; W = b; return r; }, mons: DINOS, foeFor: foeFor, battle: battle, isExt: function () { return !!EXT; }, layer: function () { return LAYER; }, open: function (L) { open(L, WORLDS.dino); }, close: close, _state: function () { return S; } };
+  window.BraveMars = { homes: MARS_NEW, mons: MARSES, done: function () { return done(5, WORLDS.mars); }, layerOpen: function (L) { return layerOpen(L, WORLDS.mars); }, foeFor: foeFor, open: function (L) { open(L, WORLDS.mars); }, close: close, isOpen: function () { return isOpen && W === WORLDS.mars; }, layer: function () { return LAYER; }, _state: function () { return S; } };
   window.BraveSea = { homes: SEA_NEW, mons: SEAS, foeFor: foeFor, open: function (L) { open(L, WORLDS.sea); }, close: close, isOpen: function () { return isOpen && W === WORLDS.sea; }, layer: function () { return LAYER; }, _state: function () { return S; } };
 
   // 正式入口：宇宙世界第四層的傳送門、大地圖選單；測試網址另有地圖上方按鈕
-  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#s9-next') && window.BraveMole.layer() === 5 && layerOpen(1, WORLDS.dino)) { e.preventDefault(); e.stopPropagation(); SH().sfx('tap'); open(1, WORLDS.dino); } }, true);
-  (function entry() { if (!document.body || !A() || !A().get() || !SH()) return setTimeout(entry, 200); if (!window.BRAVE_UNLOCK_ALL) return; for (var k in WORLDS) (function (w) { var b = document.createElement('button'); b.id = w.id === 'dino' ? 'dn-enter' : 'dn-enter-sea'; b.type = 'button'; b.textContent = w.icon + ' ' + w.name + '試玩'; b.addEventListener('click', function () { open(1, w); }); document.body.appendChild(b); })(WORLDS[k]); })();
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#s9-next') && window.BraveMole.layer() === 5 && layerOpen(1, WORLDS.mars)) { e.preventDefault(); e.stopPropagation(); SH().sfx('tap'); open(1, WORLDS.mars); } }, true);
+  (function entry() { if (!document.body || !A() || !A().get() || !SH()) return setTimeout(entry, 200); if (!window.BRAVE_UNLOCK_ALL) return; for (var k in WORLDS) (function (w) { var b = document.createElement('button'); b.id = w.id === 'dino' ? 'dn-enter' : 'dn-enter-' + w.id; b.type = 'button'; b.textContent = w.icon + ' ' + w.name + '試玩'; b.addEventListener('click', function () { open(1, w); }); document.body.appendChild(b); })(WORLDS[k]); })();
 })();

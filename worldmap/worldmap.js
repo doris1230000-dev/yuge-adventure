@@ -121,7 +121,7 @@
     var N = window.BraveSky ? window.BraveSky.skyNew : {}; // 1～4 天空、5～8 宇宙
     for (L in N) if (+L <= 8 && N[L].indexOf(b) >= 0) r = { home: (L < 5 ? '天空之島 ' + CN[L] : '宇宙世界 ' + CN[L - 4]), also: '後面的地圖也遇得到' };
     if (r) return r;
-    [['BraveDino', '恐龍世界 ', '恐龍世界 第五層也遇得到'], ['BraveSea', '海底世界 ', '']].forEach(function (w) { var m = window[w[0]] && window[w[0]].homes; for (var l in m) if (m[l].indexOf(b) >= 0) r = { home: w[1] + CN[l], also: w[2] }; });
+    [['BraveDino', '恐龍世界 ', '恐龍世界 第五層也遇得到'], ['BraveSea', '海底世界 ', ''], ['BraveMars', '火星世界 ', '']].forEach(function (w) { var m = window[w[0]] && window[w[0]].homes; for (var l in m) if (m[l].indexOf(b) >= 0) r = { home: w[1] + CN[l], also: w[2] }; });
     return r;
   }
   function known(id) { var g = window.__braveApi.get(); return !!g && (g.mons[id] != null || !!(g.seen || {})[id]); } // 還沒遇過的不先說出名字

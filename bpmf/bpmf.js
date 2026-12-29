@@ -19,7 +19,8 @@
   // 有勇者皇冠時，每張地圖多一個（第 3 個）：皇冠寶箱
   var CROWN = { 1: [1270, 560], 2: [1290, 680], 3: [605, 600], 4: [66, 455], 5: [66, 455], space1: [1090, 590], space2: [1070, 640], space3: [1200, 640], space4: [66, 455], space5: [66, 505],
     dino1: [1100, 660], dino2: [620, 580], dino3: [1035, 712], dino4: [1015, 700], dino5: [1030, 705],
-    sea1: [1113, 308], sea2: [458, 98], sea3: [458, 538], sea4: [463, 118], sea5: [458, 128] };
+    sea1: [1113, 308], sea2: [458, 98], sea3: [458, 538], sea4: [463, 118], sea5: [458, 128],
+    mars1: [428, 392], mars2: [1010, 200], mars3: [735, 240], mars4: [610, 170], mars5: [690, 680] };
   // c：國字、a：子音（ㄧㄨㄩ開頭的字沒有）、b：韻母（兩個符號是結合韻；ㄕㄗㄔ 等自己成音，沒有）、t：聲調 1～4，0＝輕聲
   // lv 1：兩音組合　2：混合　3：結合韻較多。全部是遊戲裡原有的單字與圖片
   function w(zh, img, voice, lv, x, y) { function c(ch, z) { return { c: ch, a: z[0], b: z[1], t: z[2] }; } return { zh: zh, img: img, voice: voice, lv: lv, s: [c(zh[0], x), c(zh[1], y)] }; }
@@ -245,7 +246,7 @@
 
   /* ---------- 完成：三個寶箱抽一個 ---------- */
   var COIN = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ffc928" stroke="#a86400" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="none" stroke="#e8a317" stroke-width="3"/><path d="M32 17l4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L32 40.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5z" fill="#fff6c2" stroke="#d98a00" stroke-width="1.5"/></svg>';
-  function pool(id) { var kt = A().kt, l = window.BraveEvolve ? window.BraveEvolve.bases : []; return l.filter(function (m) { return kt[m] && (/^space/.test(id) || COSMIC.indexOf(m) < 0) && !(window.BraveDino && window.BraveDino.mons.concat(window.BraveSea.mons).indexOf(m) >= 0); /* 恐龍、海底怪獸只在自己的世界遇到 */ }); }
+  function pool(id) { var kt = A().kt, l = window.BraveEvolve ? window.BraveEvolve.bases : []; return l.filter(function (m) { return kt[m] && (/^space/.test(id) || COSMIC.indexOf(m) < 0) && !(window.BraveDino && window.BraveDino.mons.concat(window.BraveSea.mons, window.BraveMars.mons).indexOf(m) >= 0); /* 火星、恐龍、海底怪獸只在自己的世界遇到 */ }); }
   // 進化好夥伴：已經有的基本型怪獸，優先挑還沒集滿進化數量的
   function buddies() {
     var E = window.BraveEvolve, v = A().get(); if (!E) return [];

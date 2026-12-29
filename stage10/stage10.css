@@ -175,3 +175,21 @@
 /* 電鰻：點過、正在聽的單字 */
 .dn-ew.dn-heard{border-color:#ff8a1e!important;background:#fff1c9!important}
 .dn-ew.dn-heard:after{content:"🔊 再點一下接上";position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);padding:5px 16px;border-radius:99px;background:#ff8a1e;color:#fff;font-size:27px;line-height:1.25;white-space:nowrap;pointer-events:none}
+
+/* 火星世界（地圖和海底同一種排法） */
+#dn.dn-mars{background:#3a1c22}#dn.dn-mars #dn-intro{background:#2e141cee}#dn.dn-mars .s9-tip{color:#a0431c}
+#dn-enter-mars{position:fixed;left:50%;top:178px;transform:translateX(-50%);z-index:45;background:linear-gradient(#e8683a,#a5321a);color:#fff;border:4px solid #fff;border-radius:999px;padding:8px 22px;font-size:20px;font-weight:900;cursor:pointer}.brave-overlay #dn-enter-mars{display:none}
+#wm .wm-item.wm-mars:not(.wm-lock){background:linear-gradient(#ee7a48,#b03c1c);box-shadow:0 6px 0 #6e2210}
+.dn-sign{position:absolute;padding:9px 12px;border-radius:12px;border:4px solid #e0a848;background:#17344e;color:#ffe9b0;font-size:23px;font-weight:900;line-height:1.35;white-space:nowrap;pointer-events:none;z-index:2}
+@media (min-width:900px){#wm .wm-item{white-space:nowrap}}
+#dn.dn-mars .s9-tag{top:106px}#dn.dn-mars.dn-names .s9-tag{top:145px}#dn.dn-mars.dn-names .s9-node{height:160px;margin-top:5px}
+/* 火星外觀：太空橋、能量塔、隕石、星門卡（只用漸層和 transform，不加濾鏡） */
+.dn-mk #dn-bridge:before{border-color:#7f94ac;border-top-color:#6ff0ff}
+.dn-mk #dn-bridge:after{content:"";position:absolute;left:-14px;right:-14px;top:54px;height:46px;border-radius:0 0 40px 40px;background:radial-gradient(ellipse at 20% 40%,#ffe07a 0 8%,transparent 22%),radial-gradient(ellipse at 62% 55%,#ffd24a 0 7%,transparent 20%),radial-gradient(ellipse at 88% 35%,#ffe07a 0 5%,transparent 16%),linear-gradient(#ff8a1e,#c8300e);z-index:-1}
+.dn-mk #dn-bridge i{background:#1a2c4466}.dn-mk #dn-bridge i.dn-on{border-color:#4a6078;background:linear-gradient(#6ff0ff 0 7px,transparent 7px),repeating-linear-gradient(90deg,#b4c4d6 0 60px,#8a9eb6 60px 66px)}
+.dn-mk #dn-wire>path{stroke:#6ff0ff}.dn-mk .dn-ep,.dn-mk .dn-ew{border-color:#4a7ea8!important;background:#f4fbff!important}.dn-mk .dn-ew.dn-heard{border-color:#ff8a1e!important;background:#fff1c9!important}
+.dn-mk #dn-drop .s6-block{border-radius:50%!important;border:6px solid #5a2c1c!important;background:radial-gradient(circle at 26% 72%,#8a4a30 0 10%,transparent 11%),radial-gradient(circle at 76% 80%,#8a4a30 0 8%,transparent 9%),radial-gradient(circle at 80% 24%,#8a4a30 0 7%,transparent 8%),radial-gradient(circle at 38% 30%,#d8885c,#a8583a)!important;overflow:visible!important}
+.dn-mk #dn-drop .s6-block:before{content:"";position:absolute;left:12px;right:12px;top:-58px;bottom:auto;width:auto;height:84px;border-radius:0;background:linear-gradient(transparent,#ffb21e 55%,#ff6a1e);clip-path:polygon(50% 0,64% 34%,82% 12%,100% 100%,0 100%,20% 18%,36% 40%);z-index:-1;opacity:1;transform:none}
+.dn-mk .s7-back{background:radial-gradient(circle at 50% 50%,#ffe9a0 0 9%,#c050e0 10% 24%,#4a2a9a 25% 36%,#7f94ac 37% 46%,transparent 47%),linear-gradient(#b8502e,#7a2a1a)!important;border-color:#e0a848!important}.dn-mk .s7-rune{opacity:0}
+/* 六個世界要一頁放得下 */
+@media (min-width:900px){#wm .wm-row .wm-item.wm-mars,#wm .wm-row .wm-item.wm-mars.wm-lock{font-size:min(23px,2.6vh)}#wm .wm-card{max-height:95vh}#wm .wm-sec{margin-top:min(3px,.3vh)}#wm .wm-item{padding:min(4px,.45vh) 4px}#wm .wm-sec h2{font-size:min(22px,2.4vh);margin-bottom:min(2px,.2vh)}}
