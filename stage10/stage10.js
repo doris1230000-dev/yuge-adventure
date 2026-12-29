@@ -35,8 +35,10 @@
       boss: { id: 'dino_boss', name: '紫金龍帝', img: DIR + 'boss.webp', say: '想吃我的恐龍蛋糕？', voice: 'stage10/audio/boss_zh.mp3' } },
     // 一層一種（使用者 2026-12-29 選定），魔王五種輪流
     sea: { id: 'sea', name: '海底世界', icon: '🌊', dir: 'stage11/img/', layers: 5, count: 9, stage: 11, src: 'stage11', hps: SEA_HPS, maps: SEA_MAPS, modes: ['dash', 'fish', 'ball', 'eel', 'ink'], games: ['', '海豚大逃亡', '釣字母魚', '海豹頂球', '電鰻接電', '章魚噴墨・魔王'],
-      next: '魚人島世界', boss: { id: 'sea_boss', name: '深海龍王', img: 'stage11/img/boss.webp', say: '想吃我的甜甜圈和海鮮大餐？', voice: '' } }
+      next: '魚人島世界', boss: { id: 'sea_boss', name: '深海龍王', img: 'stage11/img/boss.webp', say: '想吃我的甜甜圈和海鮮大餐？', voice: 'stage11/audio/how6.mp3' } }
   };
+  // 測試網址把海底的圖併在 gift.js（檔案數上限）；正式版直接用圖檔
+  function seaImg(p) { return window.BRAVE_ART && window.BRAVE_ART[p] || p; }
   WORLDS.sea.before = WORLDS.dino; var W = WORLDS.dino;
   function eachMap(f) { for (var k in WORLDS) for (var L in WORLDS[k].maps) f(k + L, WORLDS[k].maps[L]); }
   eachMap(function (id, m) { window.BraveSkyChest.spots[id] = [[id + 'a', m.chest[0], m.chest[1]]]; });
@@ -91,7 +93,7 @@
   function showMap() {
     if (EXT) { var x = EXT; leave(); return x.onMap && x.onMap(); }
     SH().Voice.stop(); S = null; screen('dn-map'); var M = W.maps[LAYER], g = $('dn-next').style, st = read(key(LAYER)).stars, box = $('dn-nodes'), n = 0;
-    root.setAttribute('aria-label', W.name); root.classList.toggle('dn-sea', W === WORLDS.sea); $('dn-bg').src = W.dir + 'map' + LAYER + '.webp'; ['left', 'top', 'width', 'height'].forEach(function (k, i) { g[k] = M.gate[i] + 'px'; }); $('dn-wm').style.left = M.wm + 'px';
+    root.setAttribute('aria-label', W.name); root.classList.toggle('dn-sea', W === WORLDS.sea); $('dn-bg').src = seaImg(W.dir + 'map' + LAYER + '.webp'); ['left', 'top', 'width', 'height'].forEach(function (k, i) { g[k] = M.gate[i] + 'px'; }); $('dn-wm').style.left = M.wm + 'px';
     $('dn-next').setAttribute('aria-label', LAYER < W.layers ? '前往' + W.name + CN[LAYER + 1] : W.next + '入口'); $('dn-prev').textContent = '⬅ ' + (LAYER > 1 ? W.name + CN[LAYER - 1] : W.before.name + CN[W.before.layers]);
     box.innerHTML = '';
     M.nodes.forEach(function (p, i) {
@@ -110,7 +112,7 @@
 
   function begin0(l) { begin(l); }
   function bossIntro(l) {
-    var b = $('dn-intro'); $('dn-intro-img').src = W.boss.img; $('dn-intro-t').innerHTML = '我是大魔王' + W.boss.name + '！<br>' + W.boss.say + '<br>先打贏我再說！'; b.className = 's5-overlay s5-show'; $('dn-go').onclick = function () { SH().Voice.stop(); SH().sfxUnlock(); SH().sfx('tap'); b.className = 's5-overlay'; begin(l); }; focus($('dn-go'));
+    var b = $('dn-intro'); $('dn-intro-img').src = seaImg(W.boss.img); $('dn-intro-t').innerHTML = '我是大魔王' + W.boss.name + '！<br>' + W.boss.say + '<br>先打贏我再說！'; b.className = 's5-overlay s5-show'; $('dn-go').onclick = function () { SH().Voice.stop(); SH().sfxUnlock(); SH().sfx('tap'); b.className = 's5-overlay'; begin(l); }; focus($('dn-go'));
     SH().sfxUnlock(); SH().sfx('bad'); wait(500).then(function () { if (isOpen && W.boss.voice && b.classList.contains('s5-show')) SH().Voice.play(W.boss.voice); });
   }
   function foeCls(c) { $('dn-foe').className = c + (S && S.l.boss ? ' dn-boss' + (S.mode === 'neck' ? ' dn-up' : '') : ''); }
@@ -150,7 +152,7 @@
     var a = A(), s = a.get(), keys = S && S.keys, me; if (SH().HP.get(STAGE()).hp <= 0) SH().HP.restart(STAGE());
     var foe = EXT ? EXT.foe : l.boss ? W.boss.id : foeFor(LAYER, l.n);
     screen('dn-play'); me = S = { l: l, foe: foe, foeHp: l.hp, list: [], w: null, wrongs: 0, wrongNow: 0, combo: 0, maxCombo: 0, busy: true, results: {}, keys: keys, q: 0 };
-    $('dn-pbg').src = EXT ? EXT.bg : W.dir + 'battle.webp'; root.classList.toggle('dn-sea', !EXT && W === WORLDS.sea);
+    $('dn-pbg').src = EXT ? EXT.bg : seaImg(W.dir + 'battle.webp'); root.classList.toggle('dn-sea', !EXT && W === WORLDS.sea);
     if (a.kt[foe] && !(window.BraveGear && window.BraveGear.boss(foe))) { var seen = Object.assign({}, s.seen); seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen })); }
     $('dn-me-img').src = $('dn-hero-img').src = img('/game/' + s.lead + '.png'); $('dn-me-name').textContent = a.kt[s.lead].n + '  Lv.' + a.Kt(s.mons[s.lead] || 0);
     $('dn-foe-img').src = l.boss ? W.boss.img : EXT && EXT.foeImg || img('/game/' + foe + '.png'); $('dn-foe-name').textContent = EXT ? EXT.label + '　' + (EXT.foeName || '野生 ' + a.kt[foe].n) : LAYER + '-' + l.n + (l.boss ? '　👑 大魔王 ' + W.boss.name : '　野生 ' + a.kt[foe].n); $('dn-hero').className = ''; foeCls('');
@@ -503,11 +505,11 @@
   }
 
   var GAMES = {
-    dash: { ask: askDash, name: '海豚大逃亡', how: '照著單字點字母，快快甩開鯊魚！', d: [['🔤', '看上面亮的字母'], ['👆', '點一樣的字母'], ['🐬', '海豚加速，甩開鯊魚！']] },
-    fish: { ask: askFish, name: '釣字母魚', how: '對準字母魚，放下魚鉤！', d: [['🔤', '看上面亮的字母'], ['🚣', '等小船划到牠上面'], ['🎣', '按一下放魚鉤！']] },
-    ink: { ask: askInk, name: '章魚噴墨', how: '聽英文，噴中對的圖片魚！', d: [['🔊', '聽英文'], ['🐟', '圖片魚會游過來'], ['🐙', '點對的那隻噴墨！']] },
-    ball: { ask: askBall, name: '海豹頂球', how: '聽英文，移動海豹去頂對的球！', d: [['🔊', '聽英文'], ['↔️', '左右移動海豹'], ['🏐', '把對的球頂回去！']] },
-    eel: { ask: askEel, name: '電鰻接電', how: '把圖片和單字連起來！', d: [['🔊', '聽英文，看亮的圖片'], ['👆', '點一樣的單字'], ['⚡', '三條都接好就放電！']] },
+    dash: { ask: askDash, voice: 'stage11/audio/how1.mp3', name: '海豚大逃亡', how: '照著單字點字母，快快甩開鯊魚！', d: [['🔤', '看上面亮的字母'], ['👆', '點一樣的字母'], ['🐬', '海豚加速，甩開鯊魚！']] },
+    fish: { ask: askFish, voice: 'stage11/audio/how2.mp3', name: '釣字母魚', how: '對準字母魚，放下魚鉤！', d: [['🔤', '看上面亮的字母'], ['🚣', '等小船划到牠上面'], ['🎣', '按一下放魚鉤！']] },
+    ink: { ask: askInk, voice: 'stage11/audio/how5.mp3', name: '章魚噴墨', how: '聽英文，噴中對的圖片魚！', d: [['🔊', '聽英文'], ['🐟', '圖片魚會游過來'], ['🐙', '點對的那隻噴墨！']] },
+    ball: { ask: askBall, voice: 'stage11/audio/how3.mp3', name: '海豹頂球', how: '聽英文，移動海豹去頂對的球！', d: [['🔊', '聽英文'], ['↔️', '左右移動海豹'], ['🏐', '把對的球頂回去！']] },
+    eel: { ask: askEel, voice: 'stage11/audio/how4.mp3', name: '電鰻接電', how: '把圖片和單字連起來！', d: [['🔊', '聽英文，看亮的圖片'], ['👆', '點一樣的單字'], ['⚡', '三條都接好就放電！']] },
     run: { ask: askRun, name: '恐龍快跑', how: '聽到的單字跑過來，就跳起來吃掉！', d: [['🔊', '聽英文'], ['🦖', '圖片會跑過來'], ['⬆️', '對的就跳起來吃！']] },
     bridge: { ask: askBridge, name: '修吊橋', how: '照著正確的單字，補上字母修橋！', d: [['🔤', '和正確的單字比一比'], ['👆', '選少掉的字母'], ['🌉', '修好就過橋攻擊！']] },
     cannon: { ask: askCannon, name: '火山大砲', how: '把字母拖進火山口，轟出去！', d: [['🔤', '把對的字母拖到火山口'], ['🌋', '裝滿會搖晃'], ['🔥', '越高越強，綠色會被反擊']] },
@@ -516,8 +518,9 @@
   };
   // 每層第 1 關：先看三格玩法圖
   function howTo(l) {
-    var o = GAMES[modeOf(l, 0)], b = $('dn-how'); b.innerHTML = '<div class="s9-howcard"><h2>' + o.name + '怎麼玩？</h2><div class="s9-demo">' + o.d.map(function (x, i) { return '<div><b>' + (i + 1) + '</b>' + x[0] + '<span>' + x[1] + '</span></div>'; }).join('<i>➜</i>') + '</div><div class="s9-howrow"><button class="s5-btn s5-go" id="dn-how-go" type="button">我會了，開始！</button></div></div>';
-    b.className = 's5-overlay s5-show'; $('dn-how-go').addEventListener('click', function () { SH().sfxUnlock(); SH().sfx('tap'); b.className = 's5-overlay'; begin(l); }); focus($('dn-how-go'));
+    var o = GAMES[modeOf(l, 0)], b = $('dn-how'); b.innerHTML = '<div class="s9-howcard"><h2>' + o.name + '怎麼玩？</h2><div class="s9-demo">' + o.d.map(function (x, i) { return '<div><b>' + (i + 1) + '</b>' + x[0] + '<span>' + x[1] + '</span></div>'; }).join('<i>➜</i>') + '</div><div class="s9-howrow">' + (o.voice ? '<button class="s5-btn s5-sub" id="dn-how-say" type="button">🔊 再聽一次</button>' : '') + '<button class="s5-btn s5-go" id="dn-how-go" type="button">我會了，開始！</button></div></div>';
+    b.className = 's5-overlay s5-show'; $('dn-how-go').addEventListener('click', function () { SH().Voice.stop(); SH().sfxUnlock(); SH().sfx('tap'); b.className = 's5-overlay'; begin(l); }); focus($('dn-how-go'));
+    function talk() { SH().Voice.play(o.voice); } if (o.voice) { $('dn-how-say').addEventListener('click', function () { SH().sfxUnlock(); talk(); }); talk(); } // 使用者自己錄的中文說明
   }
 
   /* ---------- 過關、捕捉、休息（和宇宙世界相同） ---------- */
@@ -565,7 +568,7 @@
   function onKey(e) {
     if (!isOpen || !root.classList.contains('dn-open') || window.BraveSky.popupKey(e)) return; var k = e.key, cur = document.activeElement, play = $('dn-play').classList.contains('s5-on'), l, i;
     if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || e.keyCode === 461) { e.preventDefault(); e.stopPropagation(); if (!EXT && $('dn-result').querySelector('.s8-draw') && $('dn-result').classList.contains('s5-show')) return; /* 抽寶箱時不能跳走 */ if (play || $('dn-intro').classList.contains('s5-show') || $('dn-how').classList.contains('s5-show')) showMap(); else close(); return; }
-    if (!/^Arrow/.test(k)) return; e.preventDefault(); e.stopPropagation(); if (S) S.keys = true; if ($('dn-how').classList.contains('s5-show')) return $('dn-how-go').focus(); if ($('dn-intro').classList.contains('s5-show')) return $('dn-go').focus();
+    if (!/^Arrow/.test(k)) return; e.preventDefault(); e.stopPropagation(); if (S) S.keys = true; if ($('dn-how').classList.contains('s5-show')) return $(document.activeElement === $('dn-how-go') && $('dn-how-say') ? 'dn-how-say' : 'dn-how-go').focus(); if ($('dn-intro').classList.contains('s5-show')) return $('dn-go').focus();
     if ($('dn-result').classList.contains('s5-show')) l = [].slice.call($('dn-result').querySelectorAll('button:not(:disabled)'));
     else if (!play) l = window.BraveSky.mapButtons($('dn-map'), $('dn-nodes'));
     else { // 上下換排：再聽一次／藥水 → 答案 → 回地圖；左右選答案
