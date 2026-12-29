@@ -33,8 +33,8 @@
     dino: { id: 'dino', name: '恐龍世界', icon: '🦖', dir: DIR, layers: 4, count: 7, stage: 10, src: 'stage10', hps: HPS, maps: MAPS, modes: ['run', 'bridge', 'raft', 'neck'], games: ['', '恐龍快跑', '修吊橋', '恐龍漂流', '長頸龍吃果子'],
       before: { id: 'space', layers: 4, count: 7, name: '宇宙世界' }, next: '海底世界',
       boss: { id: 'dino_boss', name: '紫金龍帝', img: DIR + 'boss.webp', say: '想吃我的恐龍蛋糕？', voice: 'stage10/audio/boss_zh.mp3' } },
-    // 四種海底玩法是試玩版，等使用者決定去留；第五層四種輪流
-    sea: { id: 'sea', name: '海底世界', icon: '🌊', dir: 'stage11/img/', layers: 5, count: 9, stage: 11, src: 'stage11', hps: SEA_HPS, maps: SEA_MAPS, modes: ['dash', 'fish', 'ink', 'eel'], games: ['', '海豚大逃亡', '釣字母魚', '章魚噴墨・海豹頂球', '電鰻接電', '混合・魔王深海龍王'],
+    // 一層一種（使用者 2026-12-29 選定），魔王五種輪流
+    sea: { id: 'sea', name: '海底世界', icon: '🌊', dir: 'stage11/img/', layers: 5, count: 9, stage: 11, src: 'stage11', hps: SEA_HPS, maps: SEA_MAPS, modes: ['dash', 'fish', 'ball', 'eel', 'ink'], games: ['', '海豚大逃亡', '釣字母魚', '海豹頂球', '電鰻接電', '章魚噴墨・魔王'],
       next: '魚人島世界', boss: { id: 'sea_boss', name: '深海龍王', img: 'stage11/img/boss.webp', say: '想吃我的甜甜圈和海鮮大餐？', voice: '' } }
   };
   WORLDS.sea.before = WORLDS.dino; var W = WORLDS.dino;
@@ -106,7 +106,7 @@
   }
   // 進關卡前先看一張單字魔法卡（和前面的世界相同）
   function gated(l) { if (window.BraveHunger && window.BraveHunger.block(function () { gated(l); })) return; // 夥伴餓了先餵飽
-    if (l.boss) return bossIntro(l); var begin = (l.n === 1 && LAYER <= W.modes.length) || (l.n === 2 && W === WORLDS.sea && LAYER === 3) ? howTo : begin0, wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
+    if (l.boss) return bossIntro(l); var begin = l.n === 1 ? howTo : begin0, wc = window.BraveWordCard; if (wc && wc.gate) wc.gate(function () { begin(l); }); else begin(l); }
 
   function begin0(l) { begin(l); }
   function bossIntro(l) {
@@ -154,7 +154,7 @@
     if (a.kt[foe] && !(window.BraveGear && window.BraveGear.boss(foe))) { var seen = Object.assign({}, s.seen); seen[foe] = 1; a.set(Object.assign({}, s, { seen: seen })); }
     $('dn-me-img').src = $('dn-hero-img').src = img('/game/' + s.lead + '.png'); $('dn-me-name').textContent = a.kt[s.lead].n + '  Lv.' + a.Kt(s.mons[s.lead] || 0);
     $('dn-foe-img').src = l.boss ? W.boss.img : EXT && EXT.foeImg || img('/game/' + foe + '.png'); $('dn-foe-name').textContent = EXT ? EXT.label + '　' + (EXT.foeName || '野生 ' + a.kt[foe].n) : LAYER + '-' + l.n + (l.boss ? '　👑 大魔王 ' + W.boss.name : '　野生 ' + a.kt[foe].n); $('dn-hero').className = ''; foeCls('');
-    $('dn-text').textContent = '準備好了嗎？'; $('dn-game').innerHTML = ''; hud(); msg(l.boss ? '四種玩法輪流來，準備好！' : GAMES[modeOf(l, 0)].how); wait(1900).then(function () { if (me === S) ask(); });
+    $('dn-text').textContent = '準備好了嗎？'; $('dn-game').innerHTML = ''; hud(); msg(l.boss ? (W.modes.length === 5 ? '五' : '四') + '種玩法輪流來，準備好！' : GAMES[modeOf(l, 0)].how); wait(1900).then(function () { if (me === S) ask(); });
   }
   function draw() { if (!S.list.length) S.list = window.BraveWordRule.deck(words(), SH().shuffle); return S.list.pop(); }
   var ALIKE = [['cup', 'water', 'milk', 'juice'], ['shoes', 'socks']].concat(window.BraveWordRule.alike); // 太像的圖片不同時出現
@@ -163,9 +163,8 @@
   function fill(ws, n, no) { SH().shuffle(pics()).forEach(function (x) { if (ws.length < n && (!no || no.indexOf(x.key) < 0) && !ws.some(function (y) { return y.key === x.key || ALIKE.some(function (g) { return g.indexOf(x.key) >= 0 && g.indexOf(y.key) >= 0; }); })) ws.push(x); }); return ws; }
   function em(w) { return '<em>' + w.label + '</em>'; }
   function find(w) { S.w = w; $('dn-text').innerHTML = em(w); }
-  // 一層一種；魔王每題換，海底第五層每關換
-  // 試玩比較：海底第三層單數關章魚噴墨、雙數關海豹頂球
-  function modeOf(l, q) { return EXT ? 'cannon' : W === WORLDS.sea && LAYER === 3 && l.n % 2 === 0 ? 'ball' : W.modes[l.boss ? q % 4 : LAYER > W.modes.length ? (l.n - 1) % 4 : LAYER - 1]; }
+  // 一層一種；魔王每題換
+  function modeOf(l, q) { return EXT ? 'cannon' : W.modes[l.boss ? q % W.modes.length : LAYER - 1]; }
   function ask() { var m = modeOf(S.l, S.q++); S.wrongNow = 0; S.busy = true; S.mode = m; $('dn-game').className = 'dn-' + m; $('dn-play').setAttribute('data-m', m); if (S.l.boss) { foeCls(''); msg(GAMES[m].how); } GAMES[m].ask(S.l.n); }
   // 唸完題目才能作答
   function ready() { var me = S; say(); return wait(900).then(function () { if (me !== S) return; S.busy = false; focusCard(); }); }
@@ -389,21 +388,21 @@
   }
 
   /* ---------- 釣字母魚：小船左右划，按一下放魚鉤；沒釣到不扣血，釣錯字母才會 ---------- */
-  var FISHX = [430, 610, 790, 970], LINE = 330;
+  var FISHX = [345, 535, 725, 915];
   function askFish(n) {
     S.w = abcWord(5); S.at = 0; S.words = 1; S.bx = 700; S.dir = 1; S.speed = 150 + 9 * n; S.drop = 0; spell();
     $('dn-game').innerHTML = '<div id="dn-surf"></div><div id="dn-boat"><div id="dn-line"><div id="dn-reel"><i></i><b>' + '<svg viewBox="0 0 50 60"><path d="M25 0v30a13 13 0 1 1-22 4l8 6" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></b></div></div><img src="' + heroImg() + '" alt=""><svg viewBox="0 0 220 70"><path d="M8 8h204c-6 34-28 54-58 54H66C36 62 14 42 8 8z" fill="#c98a48" stroke="#7a4a1c" stroke-width="7" stroke-linejoin="round"/><path d="M20 28h180" stroke="#8a5a2a" stroke-width="5"/></svg></div><div id="dn-fishes"></div>' + actBtn('🎣 放魚鉤');
     school(); bindAct(); ready();
-    loop($('dn-boat'), function (dt) { if (S.drop) return; S.bx += S.dir * S.speed * dt; if (S.bx > 1040) { S.bx = 1040; S.dir = -1; } if (S.bx < 505) { S.bx = 505; S.dir = 1; } put($('dn-boat'), S.bx - 110, 0); aim(); });
+    loop($('dn-boat'), function (dt) { if (S.drop) return; S.bx += S.dir * S.speed * dt; if (S.bx > 1001) { S.bx = 1001; S.dir = -1; } if (S.bx < 431) { S.bx = 431; S.dir = 1; } put($('dn-boat'), S.bx - 110, 0); aim(); });
   }
   // 魚鉤掛在船中間；離魚夠近時那條魚會亮框，孩子看得出來現在放會釣到誰
   function under() { var b = -1, d = 999; S.fish.forEach(function (f, i) { var x = Math.abs(f.x - S.bx); if (x < d) { d = x; b = i; } }); return d < 78 ? b : -1; }
   function aim() { var u = under(); if (u !== S.aim) { S.aim = u; S.fish.forEach(function (f, i) { f.e.classList.toggle('dn-aim', i === u); }); } S.fish.forEach(function (f) { f.e.classList.toggle('dn-lit', S.wrongNow >= 2 && f.k === S.w.label[S.at]); }); }
   function school() {
-    var box = $('dn-fishes'); box.innerHTML = ''; S.aim = -2; S.fish = picks(S.w.label[S.at], 4).map(function (k, i) { var e = document.createElement('div'); e.className = 'dn-fi dn-f' + i; e.style.left = (FISHX[i] - 20) + 'px'; e.style.top = (S.at + i) % 2 ? '470px' : '540px'; e.innerHTML = '<div>' + fishSvg(i + S.at) + '<b>' + k + '</b></div>'; box.appendChild(e); return { e: e, k: k, x: FISHX[i] + 58, y: (S.at + i) % 2 ? 470 : 540 }; });
+    var box = $('dn-fishes'); box.innerHTML = ''; S.aim = -2; S.fish = picks(S.w.label[S.at], 4).map(function (k, i) { var e = document.createElement('div'); e.className = 'dn-fi dn-f' + i; e.style.left = FISHX[i] + 'px'; e.style.top = (S.at + i) % 2 ? '455px' : '525px'; e.innerHTML = '<div>' + fishSvg(i + S.at) + '<b>' + k + '</b></div>'; box.appendChild(e); return { e: e, k: k, x: FISHX[i] + 86, y: (S.at + i) % 2 ? 455 : 525 }; });
   }
   function cast() {
-    if (S.drop) return; S.drop = 1; var u = under(), f = S.fish[u], r = $('dn-reel'), len = f ? f.y - 330 : 330; SH().sfx('tap'); if (f) { S.bx = f.x; put($('dn-boat'), S.bx - 110, 0); } r.style.transform = 'translateY(' + len + 'px)';
+    if (S.drop) return; S.drop = 1; var u = under(), f = S.fish[u], r = $('dn-reel'), len = f ? f.y - 335 : 300; SH().sfx('tap'); if (f) { S.bx = f.x; put($('dn-boat'), S.bx - 110, 0); } r.style.transform = 'translateY(' + len + 'px)';
     after(520, function () {
       if (!f) { msg('沒有釣到，再試一次！'); r.style.transform = ''; return after(420, function () { S.drop = 0; }); }
       if (f.k !== S.w.label[S.at]) { f.e.classList.add('dn-no'); r.style.transform = ''; setTimeout(function () { f.e.classList.remove('dn-no'); }, 800); S.drop = 0; return wrong('不是 ' + f.k + ' 喔！看看上面亮的字母'); }
@@ -414,13 +413,14 @@
   }
 
   /* ---------- 章魚噴墨：圖片魚一隻隻游過來，點聽到的那隻，章魚就噴墨；讓牠游走不扣血，點錯才會 ---------- */
-  var INKY = [205, 345, 485];
+  var INKY = [192, 338, 484];
   function askInk(n) {
-    find(drawPic()); S.words = 1; S.ans = S.w.key; S.miss = 0; S.since = 0; S.lane = Math.floor(Math.random() * 3); S.c = 0; S.items = []; S.speed = 78 + 5 * n; S.next = 235;
+    find(drawPic()); S.words = 1; S.ans = S.w.key; S.miss = 0; S.since = 0; S.lane = Math.floor(Math.random() * 3); S.c = 0; S.items = []; S.speed = 78 + 5 * n; S.next = 265;
     $('dn-game').innerHTML = '<div id="dn-oct"><img src="' + img('/game/octopus.png') + '" alt=""></div>';
-    [500, 740, 980].forEach(swimIn); ready();
+    // 魔王比較大，魚從牠前面出來
+    S.x0 = S.l.boss ? 875 : 940; [510, 255, 0].forEach(function (d, i) { swimIn(S.x0 - d, i === 0); }); ready();
     loop($('dn-oct'), function (dt) {
-      S.next -= S.speed * dt; if (S.next <= 0) { swimIn(980); S.next = 235; }
+      S.next -= S.speed * dt; if (S.next <= 0) { swimIn(S.x0); S.next = 265; }
       S.items = S.items.filter(function (o) {
         o.x -= S.speed * dt; put(o.e, o.x, 0); if (o.x > 345) return true;
         if (o.w === S.w) { S.miss++; msg('游走了，再聽一次！'); say(); } gone(o); return false;
@@ -428,18 +428,18 @@
       if (S.keys && document.activeElement === document.body) focusCard();
     });
   }
-  function swimIn(x) {
-    var live = S.items.map(function (o) { return o.w.key; }), has = live.indexOf(S.w.key) >= 0, ok = !has && (S.since >= 2 || Math.random() < .4), w = S.w, e = document.createElement('button');
+  function swimIn(x, first) { // 開場最左邊那隻很快就游走，不放答案
+    var live = S.items.map(function (o) { return o.w.key; }), has = live.indexOf(S.w.key) >= 0, ok = !has && !first && (S.since >= 2 || Math.random() < .4), w = S.w, e = document.createElement('button');
     if (!ok) w = fill([S.w], 9).slice(1).filter(function (v) { return live.indexOf(v.key) < 0; })[0]; S.since = ok ? 0 : S.since + 1; S.lane = (S.lane + 1 + Math.floor(Math.random() * 2)) % 3; // 不和前一隻同一排
     e.type = 'button'; e.className = 'dn-pick dn-if' + (ok && S.wrongNow + S.miss >= 2 ? ' dn-hint' : ''); e._k = w.key; e.style.top = INKY[S.lane] + 'px'; e.setAttribute('aria-label', '圖片魚');
-    e.innerHTML = '<span>' + fishSvg(S.c++).replace('r="37"', 'r="44"') + '<img src="' + img(w.img) + '" alt=""></span>';
+    e.innerHTML = '<span>' + fishSvg(S.c++).replace('r="37"', 'r="47"') + '<img src="' + img(w.img) + '" alt=""></span>';
     var o = { e: e, w: w, x: x, y: INKY[S.lane] }; put(e, x, 0); e.addEventListener('pointerdown', function () { if (free()) ink(o); }); e.addEventListener('click', function (v) { if (v.detail === 0 && free()) ink(o); }); // 遙控器確認鍵
     $('dn-game').appendChild(e); S.items.push(o);
   }
   function gone(o) { o.e.disabled = true; o.e.classList.add('dn-out'); setTimeout(function () { o.e.remove(); }, 400); }
   function ink(o) {
     var b = document.createElement('div'), oc = $('dn-oct'), right = o.w === S.w; S.busy = true; SH().sfx('tap'); oc.className = ''; void oc.offsetWidth; oc.className = 'dn-spit';
-    b.id = 'dn-blob'; put(b, 722, 630); $('dn-game').appendChild(b); void b.offsetWidth; b.className = 'dn-fly'; put(b, o.x + 62, o.y + 45);
+    b.id = 'dn-blob'; put(b, 722, 630); $('dn-game').appendChild(b); void b.offsetWidth; b.className = 'dn-fly'; put(b, o.x + 85, o.y + 66);
     after(300, function () {
       b.remove(); S.items = S.items.filter(function (x) { return x !== o; }); o.e.disabled = true; o.e.classList.add('dn-inked'); o.e.insertAdjacentHTML('beforeend', '<svg class="dn-splat" viewBox="0 0 200 160"><path d="M96 20c20-14 34 2 32 18 18-10 40-4 36 14-2 10-14 12-12 20 16 0 34 12 24 28-10 14-28 2-38 10 2 18-10 34-26 28-10-4-10-18-20-18-8 16-28 24-40 12-10-12 4-22-2-32-18 4-40-2-36-20 4-14 22-8 28-16-10-14-8-34 10-36 16-2 22 14 32 10 4-6 4-12 12-18z" fill="#3a2458"/><circle cx="30" cy="34" r="9" fill="#3a2458"/><circle cx="176" cy="30" r="7" fill="#3a2458"/><circle cx="170" cy="132" r="9" fill="#3a2458"/></svg>');
       setTimeout(function () { gone(o); }, 650);
@@ -452,17 +452,17 @@
   var SEALX = [480, 745, 1010];
   var SEAL = '<svg viewBox="0 0 200 180"><path d="M148 158c22-10 40-8 50 4-14 12-36 14-54 6zM52 158c-22-10-40-8-50 4 14 12 36 14 54 6z" fill="#6f8ea6" stroke="#2c4a60" stroke-width="6" stroke-linejoin="round"/><path d="M100 88c40 0 56 36 54 66-2 20-106 20-108 0-2-30 14-66 54-66z" fill="#9dbcd2" stroke="#2c4a60" stroke-width="6"/><path d="M100 108c24 0 32 22 30 42-2 12-58 12-60 0-2-20 6-42 30-42z" fill="#f2f8fc"/><path d="M56 118c-18 4-34 18-38 34 16 6 34 0 44-12zM144 118c18 4 34 18 38 34-16 6-34 0-44-12z" fill="#6f8ea6" stroke="#2c4a60" stroke-width="6" stroke-linejoin="round"/><ellipse cx="100" cy="56" rx="58" ry="50" fill="#9dbcd2" stroke="#2c4a60" stroke-width="6"/><circle cx="74" cy="50" r="11" fill="#16242e"/><circle cx="126" cy="50" r="11" fill="#16242e"/><circle cx="78" cy="46" r="4" fill="#fff"/><circle cx="130" cy="46" r="4" fill="#fff"/><ellipse cx="100" cy="74" rx="25" ry="17" fill="#f2f8fc"/><ellipse cx="100" cy="64" rx="11" ry="8" fill="#1c2a34"/><path d="M88 78c4 6 10 6 12 0 2 6 8 6 12 0" fill="none" stroke="#2c4a60" stroke-width="4" stroke-linecap="round"/><circle cx="58" cy="68" r="8" fill="#ff9fb4" opacity=".75"/><circle cx="142" cy="68" r="8" fill="#ff9fb4" opacity=".75"/></svg>';
   function askBall(n) {
-    find(drawPic()); S.words = 1; S.lane = 1; S.speed = 44 + 3 * n; S.balls = [];
+    find(drawPic()); S.words = 1; S.lane = 1; S.speed = 36 + 2.4 * n; S.balls = [];
     $('dn-game').innerHTML = '<div id="dn-lane"></div><div id="dn-toss"></div><button id="dn-seal" class="dn-pick" type="button" aria-label="海豹"><span>' + SEAL + '</span></button><button class="dn-ar" id="dn-left" type="button" tabindex="-1" aria-label="往左">⬅</button><button class="dn-ar" id="dn-right" type="button" tabindex="-1" aria-label="往右">➡</button>';
     focus($('dn-seal')); seal(1); toss(); ready();
     loop($('dn-seal'), function (dt) {
       if (!S.balls.length) return toss(); // 頂錯以後，怪獸重新丟三顆
-      S.y += S.speed * dt; S.balls.forEach(function (o) { put(o.e, SEALX[o.l] - 75, S.y); }); if (S.y >= 402) head();
+      S.y += S.speed * dt; S.balls.forEach(function (o) { put(o.e, SEALX[o.l] - 95, S.y); }); if (S.y >= 372) head();
     });
   }
   function toss() {
-    var ws = SH().shuffle(fill([S.w], 3)); S.y = 142;
-    S.balls = ws.map(function (w, i) { var e = document.createElement('div'); e.className = 'dn-bl b' + i + (S.wrongNow >= 2 && w === S.w ? ' dn-lit' : ''); e.innerHTML = '<div><img src="' + img(w.img) + '" alt=""></div>'; put(e, SEALX[i] - 75, S.y); $('dn-toss').appendChild(e); return { e: e, w: w, l: i }; });
+    var ws = SH().shuffle(fill([S.w], 3)); S.y = 150;
+    S.balls = ws.map(function (w, i) { var e = document.createElement('div'); e.className = 'dn-bl b' + i + (S.wrongNow >= 2 && w === S.w ? ' dn-lit' : ''); e.innerHTML = '<div><img src="' + img(w.img) + '" alt=""></div>'; put(e, SEALX[i] - 95, S.y); $('dn-toss').appendChild(e); return { e: e, w: w, l: i }; });
   }
   function seal(i) { S.lane = Math.max(0, Math.min(2, i)); put($('dn-seal'), SEALX[S.lane] - 100, 0); put($('dn-lane'), SEALX[S.lane] - 90, 0); $('dn-left').classList.toggle('dn-end', S.lane === 0); $('dn-right').classList.toggle('dn-end', S.lane === 2); }
   function swim2(e) { // 箭頭：移一格；直接點哪一排：過去那一排
@@ -477,18 +477,18 @@
   }
 
   /* ---------- 電鰻接電：聽單字，把圖片和單字連起來；三條都通電就放電 ---------- */
-  var ROWY = [170, 345, 520];
+  var ROWY = [150, 338, 526];
   function askEel() {
     var l = fill([drawPic()], 3), a = SH().shuffle(l), b = SH().shuffle(l); while (b.every(function (x, i) { return x === a[i]; })) b = SH().shuffle(l); S.words = 3; S.left = 3; S.pic = null; $('dn-text').textContent = '連到一樣的單字！';
-    $('dn-game').innerHTML = '<svg id="dn-wire" viewBox="0 0 1600 900"></svg>' + b.map(function (x, i) { return '<button type="button" class="dn-pick dn-ew" style="top:' + ROWY[i] + 'px' + (x.label.length > 7 ? ';font-size:' + Math.floor(470 / x.label.length) + 'px' : '') + '">' + x.label + '</button>'; }).join('') + a.map(function (x, i) { return '<button type="button" class="dn-pick dn-ep" aria-label="圖片 ' + (i + 1) + '" style="top:' + ROWY[i] + 'px"><img src="' + img(x.img) + '" alt=""></button>'; }).join('');
+    $('dn-game').innerHTML = '<svg id="dn-wire" viewBox="0 0 1600 900"></svg>' + b.map(function (x, i) { return '<button type="button" class="dn-pick dn-ew" style="top:' + ROWY[i] + 'px' + (x.label.length > 7 ? ';font-size:' + Math.floor(540 / x.label.length) + 'px' : '') + '">' + x.label + '</button>'; }).join('') + a.map(function (x, i) { return '<button type="button" class="dn-pick dn-ep" aria-label="圖片 ' + (i + 1) + '" style="top:' + ROWY[i] + 'px"><img src="' + img(x.img) + '" alt=""></button>'; }).join('');
     S.ew = [].slice.call($('dn-game').querySelectorAll('.dn-ew')); S.ep = [].slice.call($('dn-game').querySelectorAll('.dn-ep')); S.ew.forEach(function (e, i) { e._k = b[i].key; e._r = i; e.addEventListener('click', function () { if (S.pic) link(e); }); }); S.ep.forEach(function (e, i) { e._w = a[i]; e._r = i; bindPic(e); });
     choose(S.ep[0], true); ready();
   }
-  function wire(e, x, y, id) { var y0 = ROWY[e._r] + 75, m = (560 + x) / 2; return '<path ' + (id ? 'id="' + id + '" ' : '') + 'd="M560 ' + y0 + 'C' + m + ' ' + (y0 + 34) + ' ' + m + ' ' + (y - 34) + ' ' + x + ' ' + y + '"/>'; }
+  function wire(e, x, y, id) { var y0 = ROWY[e._r] + 86, m = (560 + x) / 2; return '<path ' + (id ? 'id="' + id + '" ' : '') + 'd="M560 ' + y0 + 'C' + m + ' ' + (y0 + 34) + ' ' + m + ' ' + (y - 34) + ' ' + x + ' ' + y + '"/>'; }
   function choose(e, quiet) { if (!e) return; S.pic = e; S.w = e._w; S.ans = S.w.key; S.wrongNow = 0; S.ep.forEach(function (x) { x.classList.toggle('dn-sel', x === e); }); S.ew.forEach(function (x) { x.classList.remove('dn-hint'); }); if (!quiet) say(); }
   function link(e) {
     if (!free() || e.disabled) return; if (e._k !== S.ans) { return no(e, '不是這個喔！再聽一次'); }
-    var p = S.pic; e.disabled = p.disabled = true; e.classList.add('dn-ok'); p.classList.add('dn-ok'); $('dn-wire').insertAdjacentHTML('beforeend', wire(p, 830, ROWY[e._r] + 75) + '<g class="dn-eel" style="transform:translate(' + 695 + 'px,' + ((ROWY[p._r] + ROWY[e._r]) / 2 + 75) + 'px)">' + EEL + '</g>'); SH().sfx('pop'); good('通電了！'); say(); S.left--; S.busy = true;
+    var p = S.pic; e.disabled = p.disabled = true; e.classList.add('dn-ok'); p.classList.add('dn-ok'); $('dn-wire').insertAdjacentHTML('beforeend', wire(p, 815, ROWY[e._r] + 86) + '<g class="dn-eel" style="transform:translate(' + 688 + 'px,' + ((ROWY[p._r] + ROWY[e._r]) / 2 + 86) + 'px)">' + EEL + '</g>'); SH().sfx('pop'); good('通電了！'); say(); S.left--; S.busy = true;
     if (S.left) return after(1000, function () { S.wrongNow = 0; choose(S.ep.filter(function (x) { return !x.disabled; })[0]); S.busy = false; if (S.keys) focusCard(); });
     after(900, function () { $('dn-game').classList.add('dn-zap'); SH().sfx('combo'); msg('全部通電，放電攻擊！'); after(700, function () { strike(3); }); });
   }
