@@ -37,6 +37,8 @@
     { n: 6, hp: 250 },
     { n: 7, hp: 300 }
   ];
+  // 使用者 2026-12-29：天空之島第三層以後，前 4 關多 1 題、後面的關多 2 題（魔王不變）
+  LEVELS.forEach(function (l) { l.hp += DMG * (l.n < 5 ? 1 : 2); });
   LEVELS.forEach(function (l) { l.diff = ACTIVE_DIFF; l.pairs = DIFF[ACTIVE_DIFF]; l.hits = Math.ceil(l.hp / DMG); });
   // 地圖上七個星星的位置（1600×900，對應地圖圖片）
   var NODES = [[172, 380], [388, 285], [737, 262], [1053, 330], [421, 605], [790, 607], [1118, 607]];
@@ -116,7 +118,7 @@
     document.body.appendChild(root);
     stage = $('s7-stage');
     $('s7-back1').addEventListener('click', function () { tap(); close(); if (window.BraveSky2) window.BraveSky2.open(); });
-    $('s7-next').addEventListener('click', function () { tap(); if (Prog.allDone() && window.BraveSky4) { close(); window.BraveSky4.open(); return; } toast(Prog.allDone() ? '天空之島第四層還在準備中，敬請期待！' : '先完成第三層的七個關卡喔！'); });
+    $('s7-next').addEventListener('click', function () { tap(); if (Prog.allDone() && window.BraveSky4) { close(); window.BraveSky4.open(4); return; } toast(Prog.allDone() ? '天空之島第四層還在準備中，敬請期待！' : '先完成第三層的七個關卡喔！'); });
     $('s7-back').addEventListener('click', function () { tap(); showMap(); });
     $('s7-potion').addEventListener('click', drinkPotion);
     [].forEach.call(root.querySelectorAll('.s5-dock-btn'), function (b) { b.addEventListener('click', function () { dock(b.getAttribute('data-label')); }); });

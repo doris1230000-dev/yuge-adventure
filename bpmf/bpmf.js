@@ -10,15 +10,16 @@
     1: [['sky1-a', 1020, 632], ['sky1-b', 1290, 300]],
     2: [['sky2-a', 890, 680], ['sky2-b', 1480, 470]],
     3: [['sky3-a', 960, 190], ['sky3-b', 1410, 720]],
-    4: [['sky4-a', 960, 270], ['sky4-b', 1010, 625]],
+    4: [['sky4-a', 1175, 200], ['sky4-b', 1530, 480]], 5: [['sky5-a', 1175, 200], ['sky5-b', 1530, 480]],
     space1: [['space1-a', 760, 570], ['space1-b', 1420, 570]],
     space2: [['space2-a', 700, 610], ['space2-b', 1440, 610]],
     space3: [['space3-a', 910, 665], ['space3-b', 1490, 625]],
-    space4: [['space4-a', 850, 684], ['space4-b', 1215, 650]]
+    space4: [['space4-a', 1175, 200], ['space4-b', 1530, 480]], space5: [['space5-a', 1165, 235], ['space5-b', 1510, 480]]
   };
   // 有勇者皇冠時，每張地圖多一個（第 3 個）：皇冠寶箱
-  var CROWN = { 1: [1270, 560], 2: [1290, 680], 3: [605, 600], 4: [1370, 650], space1: [1090, 590], space2: [1070, 640], space3: [1200, 640], space4: [980, 175],
-    dino1: [1100, 660], dino2: [620, 580], dino3: [1035, 712], dino4: [1030, 705] };
+  var CROWN = { 1: [1270, 560], 2: [1290, 680], 3: [605, 600], 4: [66, 455], 5: [66, 455], space1: [1090, 590], space2: [1070, 640], space3: [1200, 640], space4: [66, 455], space5: [66, 505],
+    dino1: [1100, 660], dino2: [620, 580], dino3: [1035, 712], dino4: [1015, 700], dino5: [1030, 705],
+    sea1: [1113, 308], sea2: [458, 98], sea3: [458, 538], sea4: [463, 118], sea5: [458, 128] };
   // c：國字、a：子音（ㄧㄨㄩ開頭的字沒有）、b：韻母（兩個符號是結合韻；ㄕㄗㄔ 等自己成音，沒有）、t：聲調 1～4，0＝輕聲
   // lv 1：兩音組合　2：混合　3：結合韻較多。全部是遊戲裡原有的單字與圖片
   function w(zh, img, voice, lv, x, y) { function c(ch, z) { return { c: ch, a: z[0], b: z[1], t: z[2] }; } return { zh: zh, img: img, voice: voice, lv: lv, s: [c(zh[0], x), c(zh[1], y)] }; }
@@ -102,7 +103,7 @@
   function opened(id) { return !!load().opened[id]; }
   // 依地圖選 5 個詞：森林＝第 1～2 級、其他世界＝全部；沒玩過的先出，再來是最久沒玩到的，全部輪完才會重複；「某子」一次最多 2 個
   function pick(id) {
-    var lv = /^(sky|space|dino)/.test(id) ? 3 : 2, rec = load().recent, zi = 0, out = [];
+    var lv = /^(sky|space|dino|sea)/.test(id) ? 3 : 2, rec = load().recent, zi = 0, out = [];
     function age(x) { var i = rec.indexOf(x.zh); return i < 0 ? 999 : i; } // 越大＝越久沒玩
     var l = SH().shuffle(WORDS.filter(function (x) { return x.lv <= lv; })).sort(function (x, y) { return age(y) - age(x); });
     l.forEach(function (x) { var z = x.zh[1] === '子'; if (out.length < COUNT && (!z || zi < 2)) { out.push(x); if (z) zi++; } });
@@ -244,7 +245,7 @@
 
   /* ---------- 完成：三個寶箱抽一個 ---------- */
   var COIN = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#ffc928" stroke="#a86400" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="none" stroke="#e8a317" stroke-width="3"/><path d="M32 17l4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L32 40.6l-9.3 4.9 1.8-10.3-7.5-7.3 10.4-1.5z" fill="#fff6c2" stroke="#d98a00" stroke-width="1.5"/></svg>';
-  function pool(id) { var kt = A().kt, l = window.BraveEvolve ? window.BraveEvolve.bases : []; return l.filter(function (m) { return kt[m] && (/^space/.test(id) || COSMIC.indexOf(m) < 0) && !(window.BraveDino && window.BraveDino.mons.indexOf(m) >= 0); /* 恐龍只在恐龍世界遇到 */ }); }
+  function pool(id) { var kt = A().kt, l = window.BraveEvolve ? window.BraveEvolve.bases : []; return l.filter(function (m) { return kt[m] && (/^space/.test(id) || COSMIC.indexOf(m) < 0) && !(window.BraveDino && window.BraveDino.mons.concat(window.BraveSea.mons).indexOf(m) >= 0); /* 恐龍、海底怪獸只在自己的世界遇到 */ }); }
   // 進化好夥伴：已經有的基本型怪獸，優先挑還沒集滿進化數量的
   function buddies() {
     var E = window.BraveEvolve, v = A().get(); if (!E) return [];

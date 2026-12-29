@@ -126,3 +126,11 @@
 #s9-hero.s9-shoot img{animation:s6k-recoil .25s}
 #s9-big{position:absolute;left:50%;top:230px;transform:translateX(-50%);z-index:8;display:none;flex-direction:column;align-items:center;background:#fff;border:6px solid #ffd84a;border-radius:36px;padding:18px 50px}
 #s9-big.s9-show{display:flex}#s9-big img{width:220px;height:220px;object-fit:contain}#s9-big b{font-size:72px;color:#2a5aa0;letter-spacing:6px}
+
+/* 2026-12-29 新地圖（第四、五層，9 關） */
+#s9.s9-nine .s9-back4{left:24px;right:auto;top:22px;bottom:auto}#s9.s9-nine .s9-tip{left:50%;right:auto;top:112px;bottom:auto;transform:translateX(-50%);padding:4px 24px;font-size:24px;white-space:nowrap}
+#s9.s9-nine .s9-node{width:150px;height:150px;transform:translate(-50%,-86%)}#s9.s9-nine .s9-node .s9-tag{top:136px}#s9.s9-nine .wm-inmap{top:20px}
+#s9.s9-nine .s5-dock{left:8px;bottom:0;gap:0}#s9.s9-nine .s5-dock-btn{width:104px;height:104px}
+#s9.s9-nine .sc-chest{width:96px;height:78px}#s9.s9-nine .sc-chest img{width:96px;height:72px}#s9.s9-nine .bp-mapbox{width:112px;height:94px}#s9.s9-nine .bp-mapbox img{width:112px;height:94px}#s9.s9-nine .bp-mapbox span,#s9.s9-nine .sc-chest .sc-tag{font-size:17px;padding:0 10px;border-width:2px}
+#s9.s9-nine.s9-l5 .s9-tip{top:136px}
+#s9-foehp{white-space:nowrap}#s9 .s9-foebox .s5-foebar>div{min-width:60px;flex-shrink:1}
