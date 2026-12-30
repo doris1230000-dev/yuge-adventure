@@ -321,7 +321,9 @@
     var bd = s.bossDefeated || {};
     var reach = { 1: true, 2: !!bd.dawn || zi >= 1, 3: !!bd.creek || zi >= 2 };
     var st = Stats.all();
-    return list.filter(function (w) { return (reach[w.stage] || !!st[w.key]) && DROP.indexOf(w.key) < 0; }).concat(extraWords()).concat(EXT ? skyWords() : []);
+    var more = extraWords().concat(EXT ? skyWords() : []), mk = more.map(function (w) { return w.key; });
+    // 森林前三階段的題庫也有獅子、雞蛋、太陽…（2026-12-30），同一個字只留一份
+    return list.filter(function (w) { return (reach[w.stage] || !!st[w.key]) && DROP.indexOf(w.key) < 0 && mk.indexOf(w.key) < 0; }).concat(more);
   }
   // 第四階段（森林）與天空之島的英文題：移除香蕉、橘子、蘋果、貓、狗；加入新單字獅子、長頸鹿、雞蛋、雞腿
   // （只影響第四階段起的出題，森林第一～三階段的原題目不變）
@@ -380,7 +382,10 @@
     return chosen;
   }
   function distractors(answer, count, pool) {
-    return shuffle(pool.filter(function (w) { return w.key !== answer.key; })).slice(0, count);
+    var al = (window.BraveWordRule ? window.BraveWordRule.alike : []).concat([['bird', 'duck']]); // 聲音太像、容易混淆的不和答案同時出現
+    var ok = function (w) { return !al.some(function (g) { return g.indexOf(answer.key) >= 0 && g.indexOf(w.key) >= 0; }); };
+    var all = shuffle(pool.filter(function (w) { return w.key !== answer.key; })), good = all.filter(ok);
+    return (good.length >= count ? good : all).slice(0, count);
   }
 
   /* =========================================================

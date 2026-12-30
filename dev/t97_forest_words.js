@@ -1,0 +1,26 @@
+// 森林加入現有新單字（2026-12-30）：t97 [網址] [組 dawn|boss|creek|castle|frost]
+const {chromium}=require('playwright');const O=process.env.SHOTS,U=process.argv[2]||'http://localhost:8766/integrated/index.html',G=process.argv[3];let bad=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)bad++};
+const NEW={dawn:['bear','duck','lion'],creek:['mouth','hair','leg'],castle:['rice','egg','sun','moon','star']};
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+const mk=async z=>{const p=await(await b.newContext({viewport:{width:1280,height:720}})).newPage();p.on('pageerror',e=>ok(false,'錯誤 '+e.message));p.on('response',r=>{if(r.status()>=400&&!/favicon/.test(r.url()))ok(false,'缺檔 '+r.url())});
+ await p.addInitScript(z=>{if(!localStorage['bpmf-hero-v2'])localStorage['bpmf-hero-v2']=JSON.stringify({v:2,hero:'boy',lead:'fox',mons:{fox:0},seen:{fox:1},gold:500,balls:9,food:5,correct:5,wins:7,crown:false,done:{},coach:true,zoneWins:{},items:{},bossDefeated:{dawn:z!=='dawn',creek:z==='castle'||z==='frost',castle:z==='frost'},zone:z==='frost'?'castle':z,x:.4,y:.58,areas:{}})},z);
+ await p.goto(U);await p.waitForFunction(()=>window.__braveApi&&__braveApi.get()&&window.BraveWordCard&&window.BraveStage4,null,{timeout:50000});await p.waitForTimeout(1500);await p.evaluate(()=>{if(window.BraveWordCard)BraveWordCard.gate=f=>f()});return p};
+const battle=(z,boss)=>async()=>{const p=await mk(z),want=NEW[z],nm=boss?z+' 魔王':z;
+ await p.evaluate(()=>{const o=window.__braveWordLog;window.__q=null;window.__snd=[];window.__braveWordLog=function(q,k,b){__q={w:q.word,a:q.answer,c:q.choices,b};return o&&o.apply(this,arguments)};const pl=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){const m=/english\/words\/(\w+)/.exec(this.src);if(m)__snd.push(m[1]);return pl.call(this)};__braveApi.kt.fox.atk=.001});
+ await p.evaluate(()=>__braveApi.toMap());await p.waitForSelector('.spot',{timeout:15000});await p.waitForTimeout(800);
+ const started=await p.evaluate(boss=>{const s=[...document.querySelectorAll('.spot')],x=s.find(x=>boss?/魔|王|boss/i.test(x.className+x.textContent+x.getAttribute('aria-label')):x.querySelector('.mystery'));if(x)x.click();return s.map(x=>x.className+'|'+x.textContent.slice(0,12))},boss);
+ await p.waitForTimeout(1500);await p.evaluate(()=>{const g=[...document.querySelectorAll('button')].find(x=>/^(挑戰|開始戰鬥.*)$/.test(x.textContent.trim()));g&&g.click()});
+ await p.waitForSelector('.qbtn',{timeout:15000}).catch(()=>console.log('INFO 沒進戰鬥',started));const seen={},pairs=[];let shot=0,miss=[],en=0,nosnd=[];const t0=Date.now();
+ while(Date.now()-t0<56000){const has=await p.evaluate(()=>{const l=[...document.querySelectorAll('.qbtn:not(:disabled)')];if(!l.length)return 0;__q=null;l[0].click();return 1});if(!has){await p.waitForTimeout(60);continue}await p.waitForTimeout(60);const q=await p.evaluate(()=>__q);if(!q)continue;
+  const w=(q.w||'').toLowerCase();if(/^\/game\//.test(q.a)){en++;seen[w]=(seen[w]||0)+1;pairs.push([w,q.c.join()]);if(want.includes(w)){const im=await p.evaluate(async()=>{const l=[...document.querySelectorAll('.qbtn img')];await Promise.all(l.map(i=>i.decode().catch(()=>0)));return l.map(i=>i.naturalWidth)});if(im.length!==3||im.some(x=>!x))miss.push(w+im);if(shot<want.length&&seen[w]===1){shot++;await p.screenshot({path:O+'/fw_'+w+'.png'})}}}
+  if(q.a!==q.c[0])await p.evaluate(a=>{const i=__q.c.indexOf(a),l=document.querySelectorAll('.qbtn');l[i]&&l[i].click()},q.a);await p.waitForTimeout(500);await p.evaluate(()=>{})}
+ const snd=await p.evaluate(()=>[...new Set(__snd)]);
+ ok(want.every(w=>seen[w])&&want.every(w=>snd.includes(w)),nm+'：新單字有出現、有 Lauren 語音 '+want.map(w=>w+'×'+(seen[w]||0)));ok(!miss.length&&pairs.every(x=>new Set(x[1].split(',')).size===3),nm+'：三張圖都有、不重複 '+miss);
+ ok(pairs.every(([w,c])=>!(w==='bird'&&/en-duck/.test(c)||w==='duck'&&/en-bird/.test(c))),nm+'：鳥和鴨子不同題');console.log('INFO',en,'題英文',JSON.stringify(seen))};
+const J={dawn:battle('dawn'),creek:battle('creek'),castle:battle('castle'),
+frost:async()=>{const p=await mk('frost');const r=await p.evaluate(()=>{const D=BraveStage4._debug,L=D.learned().map(w=>w.key),c={};for(let i=0;i<300;i++)D.pickRound().forEach(w=>c[w.key]=(c[w.key]||0)+1);const f=k=>D.learned().find(w=>w.key===k);return{L,c,aud:D.learned().map(w=>w.audio),sky:window.BraveSky2._words().map(w=>w.key),s3:BraveSky3._words().map(w=>w.key),sp:BraveMole.words().map(w=>w.key)}});
+ const all=Object.values(NEW).flat();ok(new Set(r.L).size===r.L.length&&all.every(k=>r.L.includes(k)&&r.c[k]),'冰霜山谷：11 個新單字都會出、沒有重複（共 '+r.L.length+' 個）');ok(!['banana','orange','apple','cat','dog'].some(k=>r.L.includes(k)),'冰霜山谷：拿掉的 5 個簡單字沒有跑回來');
+ ok([r.sky,r.s3,r.sp].every(l=>new Set(l).size===l.length),'天空、宇宙的單字沒有重複');const m=await p.evaluate(async a=>{const o=[];for(const u of a){const x=await fetch(u);if(!x.ok)o.push(u)}return o},r.aud);ok(!m.length,'冰霜山谷每個單字都有語音 '+m);
+ const im=await p.evaluate(async()=>{const o=[];for(const w of BraveStage4._debug.learned()){const i=new Image();i.src=BraveShared.img(w.img);try{await i.decode()}catch(e){o.push(w.key)}}return o});ok(!im.length,'冰霜山谷每個單字都有圖 '+im)}};
+for(const g of G?[G]:Object.keys(J))try{await J[g]()}catch(e){ok(false,g+' '+e.message.slice(0,200))}
+console.log(bad?'有失敗':'全過');await b.close();process.exit(bad?1:0)})();

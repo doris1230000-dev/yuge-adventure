@@ -89,7 +89,7 @@ PATCHES = [
 
 INJECT_HEAD = '<link rel="stylesheet" href="stage4/stage4.css?v=2">'
 INJECT_HEAD5 = '<link rel="stylesheet" href="stage5/stage5.css?v=2"><link rel="stylesheet" href="stage6/stage6.css?v=2"><link rel="stylesheet" href="stage7/stage7.css"><link rel="stylesheet" href="stage8/stage8.css?v=2"><link rel="stylesheet" href="worldmap/worldmap.css?v=2"><link rel="stylesheet" href="wordcard/wordcard.css?v=4"><link rel="stylesheet" href="skychest/skychest.css">'
-INJECT_BODY = '<script src="stage4/stage4.js?v=6"></script>'
+INJECT_BODY = '<script src="stage4/stage4.js?v=7"></script>'
 INJECT_BODY5 = '<script src="words/newwords.js?v=2"></script><script src="skychest/skychest.js?v=3"></script><script src="stage5/stage5.js?v=3"></script><script src="stage6/stage6.js?v=5"></script><script src="stage7/stage7.js?v=6"></script><script src="stage8/stage8.js?v=4"></script><script src="worldmap/worldmap.js?v=5"></script><script src="wordcard/wordcard.js?v=6"></script>'
 PREVIEW_HEAD = '<script src="stage4/preview.js"></script>'
 
@@ -594,6 +594,14 @@ DINO_PATCHES = [
     ('boss-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in BOSS_MONS) + ')\\.png$/.test(p)?"gear/boss/"+p.slice(6,-4)+".webp":'),
     ('dino-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in DINO_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage10/mon/"+p.slice(6,-4)+".webp":'),
     ('sea-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in SEA_MONS) + ')(_evo2?)?\\.png$/.test(p)?"stage11/mon/"+p.slice(6,-4)+".webp":'),
+    # 森林第一～三階段加入現有的新單字（使用者 2026-12-30）；圖用 words/img，語音用 audio/english/words
+    ('fw-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/en-(bear|duck|lion|mouth|hair|leg|rice|egg|sun|moon|star)\\.png$/.test(p)?"words/img/"+p.slice(9,-4)+".webp":'),
+    ('fw-1', '["Shoes","\\u978B\\u5B50","shoes"]]', '["Shoes","\\u978B\\u5B50","shoes"],["Bear","\\u718A","bear"],["Duck","\\u9D28\\u5B50","duck"],["Lion","\\u7345\\u5B50","lion"]]'),
+    ('fw-1pick', 'a=t[Math.floor(Math.random()*t.length)];Mc=[...Mc,a.id].slice(-5);let r=ig([a,...ig(rg.filter(e=>e.id!==a.id))', 'nw=t.filter(e=>e.id>15),u=nw.length&&Math.random()<.3?nw:t,a=u[Math.floor(Math.random()*u.length)];Mc=[...Mc,a.id].slice(-5);let r=ig([a,...ig(rg.filter(e=>e.id!==a.id&&!(a.img==="bird"&&e.img==="duck")&&!(a.img==="duck"&&e.img==="bird")))'),
+    ('fw-2', '{id:105,en:"Milk",zh:"\\u725B\\u5976",img:"/game/en-milk.png"}]', '{id:105,en:"Milk",zh:"\\u725B\\u5976",img:"/game/en-milk.png"},{id:401,en:"Mouth",zh:"\\u5634\\u5DF4",img:"/game/en-mouth.png"},{id:402,en:"Hair",zh:"\\u982D\\u9AEE",img:"/game/en-hair.png"},{id:403,en:"Leg",zh:"\\u817F",img:"/game/en-leg.png"}]'),
+    ('fw-2pick', 'a=(t.length?t:vn)[Math.floor(Math.random()*(t.length?t.length:vn.length))];', 'nw=t.filter(e=>e.id>400),u=nw.length&&Math.random()<.3?nw:t.length?t:vn,a=u[Math.floor(Math.random()*u.length)];'),
+    ('fw-3', 'wrong:[Y("en2-ear"),Y("en2-eye")]}]', 'wrong:[Y("en2-ear"),Y("en2-eye")]}' + ''.join(',{id:%d,en:"%s",zh:"%s",img:Y("en-%s"),fresh:!0,wrong:[Y("%s"),Y("%s")]}' % (n, e, z, e.lower(), a, b) for n, e, z, a, b in [
+        (501, 'Rice', '\\u7C73\\u98EF', 'en2-plate', 'en2-cup'), (502, 'Egg', '\\u96DE\\u86CB', 'en2-plate', 'en-rice'), (503, 'Sun', '\\u592A\\u967D', 'en-moon', 'en-star'), (504, 'Moon', '\\u6708\\u4EAE', 'en-sun', 'en-star'), (505, 'Star', '\\u661F\\u661F', 'en-sun', 'en-moon')]) + ']'),
     ('mars-img', '__img(p){return __I[p]||(', '__img(p){return __I[p]||(/^\\/game\\/(' + '|'.join(m[0] for m in MARS_MONS) + '|mars_boss)(_evo2?)?\\.png$/.test(p)?"stage12/mon/"+p.slice(6,-4)+".webp":'),
 ]
 
