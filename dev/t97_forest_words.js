@@ -1,6 +1,6 @@
 // 森林加入現有新單字（2026-12-30）：t97 [網址] [組 dawn|boss|creek|castle|frost]
 const {chromium}=require('playwright');const O=process.env.SHOTS,U=process.argv[2]||'http://localhost:8766/integrated/index.html',G=process.argv[3];let bad=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)bad++};
-const NEW={dawn:['bear','duck','lion'],creek:['mouth','hair','leg'],castle:['rice','egg','sun','moon','star']};
+const NEW={dawn:['bear','duck','lion'],creek:['mouth','hair','leg','eye'],castle:['rice','egg','sun','moon','star','knife']};
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 const mk=async z=>{const p=await(await b.newContext({viewport:{width:1280,height:720}})).newPage();p.on('pageerror',e=>ok(false,'錯誤 '+e.message));p.on('response',r=>{if(r.status()>=400&&!/favicon/.test(r.url()))ok(false,'缺檔 '+r.url())});
  await p.addInitScript(z=>{if(!localStorage['bpmf-hero-v2'])localStorage['bpmf-hero-v2']=JSON.stringify({v:2,hero:'boy',lead:'fox',mons:{fox:0},seen:{fox:1},gold:500,balls:9,food:5,correct:5,wins:7,crown:false,done:{},coach:true,zoneWins:{},items:{},bossDefeated:{dawn:z!=='dawn',creek:z==='castle'||z==='frost',castle:z==='frost'},zone:z==='frost'?'castle':z,x:.4,y:.58,areas:{}})},z);
@@ -19,7 +19,7 @@ const battle=(z,boss)=>async()=>{const p=await mk(z),want=NEW[z],nm=boss?z+' 魔
  ok(pairs.every(([w,c])=>!(w==='bird'&&/en-duck/.test(c)||w==='duck'&&/en-bird/.test(c))),nm+'：鳥和鴨子不同題');console.log('INFO',en,'題英文',JSON.stringify(seen))};
 const J={dawn:battle('dawn'),creek:battle('creek'),castle:battle('castle'),
 frost:async()=>{const p=await mk('frost');const r=await p.evaluate(()=>{const D=BraveStage4._debug,L=D.learned().map(w=>w.key),c={};for(let i=0;i<300;i++)D.pickRound().forEach(w=>c[w.key]=(c[w.key]||0)+1);const f=k=>D.learned().find(w=>w.key===k);return{L,c,aud:D.learned().map(w=>w.audio),sky:window.BraveSky2._words().map(w=>w.key),s3:BraveSky3._words().map(w=>w.key),sp:BraveMole.words().map(w=>w.key)}});
- const all=Object.values(NEW).flat();ok(new Set(r.L).size===r.L.length&&all.every(k=>r.L.includes(k)&&r.c[k]),'冰霜山谷：11 個新單字都會出、沒有重複（共 '+r.L.length+' 個）');ok(!['banana','orange','apple','cat','dog'].some(k=>r.L.includes(k)),'冰霜山谷：拿掉的 5 個簡單字沒有跑回來');
+ const all=Object.values(NEW).flat();ok(new Set(r.L).size===r.L.length&&all.every(k=>r.L.includes(k)&&r.c[k]),'冰霜山谷：13 個新單字都會出、沒有重複（共 '+r.L.length+' 個）');ok(!['banana','orange','apple','cat','dog'].some(k=>r.L.includes(k)),'冰霜山谷：拿掉的 5 個簡單字沒有跑回來');
  ok([r.sky,r.s3,r.sp].every(l=>new Set(l).size===l.length),'天空、宇宙的單字沒有重複');const m=await p.evaluate(async a=>{const o=[];for(const u of a){const x=await fetch(u);if(!x.ok)o.push(u)}return o},r.aud);ok(!m.length,'冰霜山谷每個單字都有語音 '+m);
  const im=await p.evaluate(async()=>{const o=[];for(const w of BraveStage4._debug.learned()){const i=new Image();i.src=BraveShared.img(w.img);try{await i.decode()}catch(e){o.push(w.key)}}return o});ok(!im.length,'冰霜山谷每個單字都有圖 '+im)}};
 for(const g of G?[G]:Object.keys(J))try{await J[g]()}catch(e){ok(false,g+' '+e.message.slice(0,200))}

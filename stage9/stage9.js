@@ -54,7 +54,7 @@
   function prog() { return data(LAYER); }
   function isLocked(n) { return !window.BRAVE_UNLOCK_ALL && n > 1 && !prog().stars[n - 1]; } // 測試網址：七關全開放
   var OLD = ['ball', 'bed', 'book', 'car', 'chair', 'cup', 'ear', 'fish', 'fork', 'juice', 'milk', 'nose', 'plate', 'rabbit', 'shoes', 'socks', 'spoon', 'table', 'water'];
-  var NEW = ['lion', 'giraffe', 'egg', 'chickenleg', 'sun', 'moon', 'star', 'mouth', 'hair', 'leg', 'bear', 'duck', 'rice'];
+  var NEW = ['lion', 'giraffe', 'egg', 'chickenleg', 'sun', 'moon', 'star', 'mouth', 'hair', 'leg', 'bear', 'duck', 'rice', 'eye', 'knife'];
   var ALIKE = [['cup', 'water', 'milk', 'juice'], ['shoes', 'socks']].concat(window.BraveWordRule.alike); // 太像的圖片不同時出現
   function $(id) { return document.getElementById(id); }
   function img(p) { return SH().img(p); }

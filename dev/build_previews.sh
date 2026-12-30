@@ -17,7 +17,7 @@ cp trial/gift.js preview-all/stage9/gift.js
 # 測試網址一版最多 512 個檔：海底怪獸 36 張圖併進 gift.js（正式版照樣用 stage11/mon/ 的圖檔）；# 後面留檔名給 evobig.css 認
 python3 - <<'PY'
 import base64,glob,os,json
-o={'/game/'+os.path.basename(f)[:-5]+'.png':'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()+'#'+f[11:] for f in sorted(glob.glob('integrated/stage1[12]/mon/*.webp'))}
+o={'/game/'+os.path.basename(f)[:-5]+'.png':'data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()+'#'+f[11:] for f in sorted(glob.glob('integrated/stage1[012]/mon/*.webp'))}
 for f in sorted(glob.glob('integrated/stage1[12]/img/*.webp')): o[f[11:]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()+'#'+f[11:]
 for f in sorted(glob.glob('integrated/stage8/img/sky5-*.webp')+['integrated/stage9/img/map5.webp','integrated/stage10/img/map5.webp']): o[f[11:]]='data:image/webp;base64,'+base64.b64encode(open(f,'rb').read()).decode()+'#'+f[11:]
 # 海底地圖、天空第五層也併進去，空出位置放語音

@@ -22,8 +22,8 @@
     table: ['a', 'TABLE', '桌子'], bed: ['a', 'BED', '床'], car: ['a', 'CAR', '車子']
   };
   // 新單字（獅子、長頸鹿、雞蛋、雞腿、腳踏車）；香蕉已移除
-  // 嘴巴、頭髮、腿不能「拿給我」，這一層不出
-  (window.BraveNewWords || []).forEach(function (w) { if (['mouth', 'hair', 'leg'].indexOf(w.key) < 0) ITEM[w.key] = [w.article, w.label, w.zh]; });
+  // 嘴巴、頭髮、腿、眼睛不能「拿給我」，也不教孩子去拿刀子，這一層不出
+  (window.BraveNewWords || []).forEach(function (w) { if (['mouth', 'hair', 'leg', 'eye', 'knife'].indexOf(w.key) < 0) ITEM[w.key] = [w.article, w.label, w.zh]; });
   // 七關，每關 5 個不同物品（物品逐關增加）；戰鬥約 6 回合；第 2～7 關的第 6 回合是新單字太陽／月亮／星星
   var PLAN = [
     ['cup', 'ball', 'book', 'car', 'egg', 'duck'],
