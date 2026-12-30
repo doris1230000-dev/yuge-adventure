@@ -17,7 +17,10 @@ window.BraveNewWords = [
   { key: 'leg', label: 'LEG', zh: '腿', article: 'a', img: 'words/img/leg.webp', sky: true, fresh: true },
   { key: 'bear', label: 'BEAR', zh: '熊', article: 'a', img: 'words/img/bear.webp', sky: true, fresh: true },
   { key: 'duck', label: 'DUCK', zh: '鴨子', article: 'a', img: 'words/img/duck.webp', sky: true, fresh: true },
-  { key: 'rice', label: 'RICE', zh: '米飯', article: 'some', img: 'words/img/rice.webp', sky: true, fresh: true }
+  { key: 'rice', label: 'RICE', zh: '米飯', article: 'some', img: 'words/img/rice.webp', sky: true, fresh: true },
+  // 2026-12-30 使用者加眼睛、刀子（圖由原題庫的 en2-eye、en2-knife 修補）
+  { key: 'eye', label: 'EYE', zh: '眼睛', article: 'an', img: 'words/img/eye.webp', sky: true, fresh: true },
+  { key: 'knife', label: 'KNIFE', zh: '刀子', article: 'a', img: 'words/img/knife.webp', sky: true, fresh: true }
 ];
 // 天空之島以後共用的出題規則
 window.BraveWordRule = (function () {

@@ -12,7 +12,7 @@
   /* ---------- 單字資料庫（之後加字只要加一筆） ---------- */
   function W(id, en, zh, anim, enabled) {
     return { id: id, en: en, zh: zh, enAudio: DIR + id + '_en.mp3', zhAudio: DIR + id + '_zh.mp3',
-      img: ({ egg: 1, chickenleg: 1, bicycle: 1, sun: 1, moon: 1, star: 1, mouth: 1, hair: 1, leg: 1, bear: 1, duck: 1, rice: 1 })[id] ? 'words/img/' + id + '.webp' : '/game/en2-' + id + '.png', anim: anim, enabled: enabled };
+      img: ({ egg: 1, chickenleg: 1, bicycle: 1, sun: 1, moon: 1, star: 1, mouth: 1, hair: 1, leg: 1, bear: 1, duck: 1, rice: 1, eye: 1, knife: 1 })[id] ? 'words/img/' + id + '.webp' : '/game/en2-' + id + '.png', anim: anim, enabled: enabled };
   }
   var BANK = [
     W('table', 'Table', '桌子', 'table', true),
@@ -37,6 +37,8 @@
     sky(W('bear', 'Bear', '熊', 'pop', true)),
     sky(W('duck', 'Duck', '鴨子', 'pop', true)),
     sky(W('rice', 'Rice', '米飯', 'pop', true)),
+    sky(W('eye', 'Eye', '眼睛', 'pop', true)),
+    sky(W('knife', 'Knife', '刀子', 'pop', true)),
     // 之後預計加入（目前「不啟用」，也尚未備音檔）
     { id: 'bed', en: 'Bed', zh: '床', enAudio: null, zhAudio: null, img: '/game/en2-bed.png', anim: 'generic', enabled: false },
     { id: 'bowl', en: 'Bowl', zh: '碗', enAudio: null, zhAudio: null, img: '/game/en2-bowl.png', anim: 'generic', enabled: false },
