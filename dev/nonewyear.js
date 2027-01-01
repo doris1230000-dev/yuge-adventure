@@ -1,0 +1,2 @@
+// 1/1 跑打招呼測試用：只標記新年禮物領過
+const pw=require('playwright'),L=pw.chromium.launch.bind(pw.chromium);pw.chromium.launch=async o=>{const b=await L(o),N=b.newContext.bind(b);b.newContext=async c=>{const x=await N(c);await x.addInitScript(()=>{try{localStorage['bpmf-newyear-v1']='{"2027":{"at":1}}'}catch(e){}});return x};const P=b.newPage.bind(b);b.newPage=async c=>(await b.newContext(c)).newPage();return b};

@@ -78,8 +78,8 @@
   }, true);
   (function start() {
     if (!document.body || !A() || !SH() || !window.BraveBpmf || !window.BraveDino || !window.BraveSea || !window.BraveMars) return setTimeout(start, 200);
-    setInterval(function () { // 主畫面才跳；沒有存檔（還沒選主角）先不跳
-      if (ov || !isDay() || got() || A().screen() !== 'title' || !A().get() || [].some.call(document.querySelectorAll('.sheet,.overlay,.reward-overlay,[role=dialog]'), function (e) { return e.offsetWidth > 0; })) return; open();
+    setInterval(function () { // 主畫面或森林地圖（新玩家、測試網址直接進地圖）才跳；沒有存檔先不跳；等別的視窗關掉
+      if (ov || !isDay() || got() || !A().get() || !(A().screen() === 'title' || A().screen() === 'map' && A().get().coach && !document.documentElement.classList.contains('brave-overlay')) || [].some.call(document.querySelectorAll('.sheet,.overlay,.reward-overlay,[role=dialog]'), function (e) { return e.offsetWidth > 0; })) return; open();
     }, 500);
     (function add() { if (!window.BRAVE_UNLOCK_ALL) return; var t = document.getElementById('gr-try'); if (!t) return setTimeout(add, 300); var b = document.createElement('button'); b.type = 'button'; b.textContent = '🎁 新年禮物'; b.onclick = open; t.appendChild(b); })(); // 測試網址：隨時再試
   })();

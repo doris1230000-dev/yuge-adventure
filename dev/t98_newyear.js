@@ -18,7 +18,10 @@ T(name+'：關掉後還在主畫面、有語音、沒有錯誤',!a.open&&a.scr==
 if(keys)return;await p.reload();await p.waitForFunction(()=>window.BraveNewYear&&window.BraveMars,null,{timeout:45000});await p.waitForTimeout(2500);T(name+'：同一天再打開不會重複送',!await p.evaluate(()=>BraveNewYear.isOpen()))}
 async function no(n,d,h){const p=await page(d,h);await p.waitForTimeout(2500);T(n,!await p.evaluate(()=>BraveNewYear.isOpen()));
 if(!h)return;await p.close()}
-const G=process.argv[3];
+async function map(n){const p=await page('2027-01-01T10:00:00',HERO);if(await p.evaluate(()=>__braveApi.screen())!=='map')await p.evaluate(()=>{const f=()=>__braveApi.toMap();BraveNewYear.isOpen()?0:f()});await p.waitForSelector('#gr-skip,#ny',{timeout:9000});
+if(await p.$('#gr-skip')){T(n+'：打招呼時不會疊在一起',!await p.$('#ny'));await p.click('#gr-skip')}await p.waitForSelector('#ny .ny-btn',{timeout:9000});const g0=await p.evaluate(()=>__braveApi.get().gold);await p.waitForTimeout(450);await p.click('.ny-btn');await p.click('.ny-gift');await p.waitForSelector('.ny-coin');await p.waitForTimeout(2200);await p.click('.ny-btn');await p.waitForSelector('.ny-dark');await p.waitForSelector('.ny-btn',{timeout:9000});await p.waitForTimeout(600);await shot(p,n);const w=await p.evaluate(()=>{const i=document.querySelector('.ny-mon img');return i.naturalWidth});await p.click('.ny-btn');await p.waitForTimeout(700);
+const r=await p.evaluate(()=>({g:__braveApi.get().gold,d:JSON.parse(localStorage['bpmf-newyear-v1'])[2027],o:BraveNewYear.isOpen(),m:__braveApi.get().mons}));T(n+'：地圖上也領得到',r.g===g0+r.d.gold&&r.m[r.d.mon]!=null&&!r.o&&w>0&&!p.bad.length,JSON.stringify(r.d)+p.bad.slice(0,2));}
+const G=process.argv[3];if(G==='map'){await map('地圖');console.log(f?f+' 項失敗':'全過');await b.close();process.exit(f?1:0)}
 if(G!=='2'){await Promise.all([full('電腦',undefined),full('遙控器',{width:1920,height:1080},true)])}
 if(G!=='1'){await Promise.all([full('手機直',{width:390,height:844}),full('手機橫',{width:740,height:340})]);
 await Promise.all([no('1/2 不會跳出來','2027-01-02T00:05:00',HERO),no('12/31 不會跳出來','2026-12-31T23:50:00',HERO),no('還沒選主角先不跳','2027-01-01T10:00:00',null)])}
