@@ -268,6 +268,8 @@ def main():
             print('ok', name)
         INJECT_HEAD5 += '<link rel="stylesheet" href="greet/greet.css?v=4">'
         INJECT_BODY5 += '<script src="greet/greet.js?v=6"></script>'
+        INJECT_HEAD5 += '<link rel="stylesheet" href="newyear/newyear.css?v=1">'  # 新年禮物（1/1 主畫面）
+        INJECT_BODY5 += '<script src="newyear/newyear.js?v=1"></script>'
     parent = '--parent' in sys.argv  # 家長測試專區：輸出到 parent/index.html
     if parent:
         preview = True
